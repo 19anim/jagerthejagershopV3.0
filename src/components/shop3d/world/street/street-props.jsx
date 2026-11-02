@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import {
-  CatmullRomCurve3, CylinderGeometry, IcosahedronGeometry, Matrix4, MeshStandardMaterial,
-  QuadraticBezierCurve3, Quaternion, TorusGeometry, TubeGeometry, Vector3,
+  CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, IcosahedronGeometry, Matrix4, MeshStandardMaterial,
+  QuadraticBezierCurve3, Quaternion, SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from "three";
 import MergedMeshes from "../geometry/merged-meshes";
 import { partMatrix, UNIT_BOX, UNIT_PLANE } from "../geometry/merge";
@@ -18,6 +18,10 @@ const ARMS = { 1: arm(1), "-1": arm(-1) };
 const TRUNK = new CylinderGeometry(0.1, 0.16, 3.4, 8);
 const BLOB = new IcosahedronGeometry(1, 1);
 const WHEEL = new TorusGeometry(0.26, 0.08, 10, 20);
+const HUB = new CylinderGeometry(0.1, 0.1, 0.14, 12);
+const BALL = new SphereGeometry(1, 16, 10); // scaled into the scooter's rounded panels
+const ROD = new CylinderGeometry(1, 1, 1, 10);
+const SEAT_PAD = new CapsuleGeometry(0.085, 0.42, 4, 12);
 const STOOL = new CylinderGeometry(0.15, 0.19, 0.46, 16);
 const SEAT = new CylinderGeometry(0.17, 0.17, 0.02, 16);
 
@@ -50,18 +54,39 @@ const treeParts = (t) => {
   return parts;
 };
 
+// A parked step-through scooter, +x forward: oval rear body, padded seat, raked
+// fork behind a leg shield, headlight cowl with bar, grips and mirrors.
+const RAKE = 0.21;
 const bikeParts = (m, i) => {
   const base = framed(m.x, m.z, m.rot);
   const body = `bike${i}`;
-  return [
+  const bar = [0.45, 1.17];
+  const parts = [
     local(base, WHEEL, "tyre", [-0.62, 0.34, 0]),
     local(base, WHEEL, "tyre", [0.62, 0.34, 0]),
-    local(base, UNIT_BOX, body, [0, 0.66, 0], [1.0, 0.28, 0.3]),
-    local(base, UNIT_BOX, "tyre", [-0.15, 0.85, 0], [0.55, 0.1, 0.3]),
-    local(base, UNIT_BOX, body, [0.55, 0.78, 0], [0.14, 0.7, 0.32], [0, 0, -0.35]),
-    local(base, UNIT_BOX, "alu", [0.72, 1.15, 0], [0.06, 0.06, 0.6]),
-    local(base, UNIT_BOX, "tyre", [0.1, 0.42, 0], [0.5, 0.05, 0.28]),
+    local(base, HUB, "alu", [-0.62, 0.34, 0], [1, 1, 1], [Math.PI / 2, 0, 0]),
+    local(base, HUB, "alu", [0.62, 0.34, 0], [1, 1, 1], [Math.PI / 2, 0, 0]),
+    local(base, BALL, body, [-0.32, 0.7, 0], [0.48, 0.2, 0.17]), // rear body
+    local(base, BALL, "black", [-0.35, 0.42, 0.04], [0.25, 0.12, 0.12]), // engine and swing arm
+    local(base, BALL, "black", [0.12, 0.44, 0], [0.3, 0.05, 0.17]), // floorboard
+    local(base, SEAT_PAD, "tyre", [-0.28, 0.93, 0], [0.7, 1, 1.4], [0, 0, Math.PI / 2]),
+    local(base, BALL, body, [0.44, 0.72, 0], [0.09, 0.36, 0.2], [0, 0, RAKE]), // leg shield
+    local(base, BALL, body, [0.66, 0.63, 0], [0.26, 0.06, 0.1], [0, 0, 0.15]), // front mudguard
+    local(base, BALL, body, [0.5, 1.12, 0], [0.13, 0.09, 0.16]), // headlight cowl
+    local(base, BALL, "bikeLens", [0.62, 1.11, 0], [0.03, 0.05, 0.08]),
+    local(base, BALL, "bikeTail", [-0.8, 0.78, 0], [0.03, 0.04, 0.08]),
+    local(base, ROD, "alu", [bar[0], bar[1], 0], [0.016, 0.66, 0.016], [Math.PI / 2, 0, 0]), // handlebar
+    local(base, ROD, "alu", [-0.4, 0.38, -0.2], [0.04, 0.45, 0.04], [0, 0, Math.PI / 2 - 0.15]), // exhaust
   ];
+  for (const side of [1, -1]) {
+    parts.push(
+      local(base, ROD, "alu", [0.535, 0.73, side * 0.09], [0.025, 0.8, 0.025], [0, 0, RAKE]), // fork leg
+      local(base, ROD, "tyre", [bar[0], bar[1], side * 0.3], [0.022, 0.1, 0.022], [Math.PI / 2, 0, 0]), // grip
+      local(base, ROD, "alu", [0.44, 1.28, side * 0.27], [0.008, 0.22, 0.008], [side * 0.2, 0, 0]), // mirror stalk
+      local(base, BALL, "black", [0.43, 1.39, side * 0.29], [0.02, 0.05, 0.07]) // mirror
+    );
+  }
+  return parts;
 };
 
 const stoolParts = (s, i) => [
@@ -104,6 +129,8 @@ const StreetProps = () => {
   const extra = useMemo(() => {
     const m = {};
     STREET_PROPS.motorbikes.forEach((b, i) => (m[`bike${i}`] = new MeshStandardMaterial({ color: b.color, metalness: 0.4, roughness: 0.35 })));
+    m.bikeLens = new MeshStandardMaterial({ color: "#f4f1e6", emissive: "#fff3d6", emissiveIntensity: 0.25, roughness: 0.15 });
+    m.bikeTail = new MeshStandardMaterial({ color: "#7a0f0f", emissive: "#ff2a1a", emissiveIntensity: 0.2, roughness: 0.3 });
     STREET_PROPS.stools.forEach((s, i) => (m[`stool${i}`] = new MeshStandardMaterial({ color: s.color, roughness: 0.6 })));
     m.chalkSign = new MeshStandardMaterial({
       map: textTexture({ text: "HÔM NAY\nJÄGERMEISTER\nƯỚP LẠNH", width: 256, height: 384, bg: "#1c1f1d", fg: "#f3efe3", font: "700 30px 'Segoe Print', 'Comic Sans MS', cursive" }),
