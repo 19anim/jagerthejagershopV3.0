@@ -42,4 +42,15 @@ describe("people paths", () => {
     expect(r.moving).toBe(false);
     expect(r.walker.s).toBe(4);
   });
+
+  it("steps in place and reuses its result instead of allocating per frame", () => {
+    const w = createWalker({ points: line, speed: 1 });
+    const first = stepWalker(w, 1, [9, 9]);
+    const second = stepWalker(w, 1, [9, 9]);
+    expect(second).toBe(first);
+    expect(second.walker).toBe(w);
+    expect(second.position[0]).toBeCloseTo(2);
+    const copy = { ...w };
+    expect(stepWalker(copy, 1, null)).not.toBe(first); // a spread copy gets its own result
+  });
 });
