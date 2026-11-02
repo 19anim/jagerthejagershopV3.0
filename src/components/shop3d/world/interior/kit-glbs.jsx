@@ -5,7 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { partMatrix } from "../geometry/merge";
 import { useMats } from "../materials/materials-context";
 import { getGlbUrl } from "../../../../utils/shop3d.assets";
-import { COUNTER, FLOOR_Y, TASTING_BAR } from "../../../../utils/shop3d/layout";
+import { BASKETS, COUNTER, FLOOR_Y, TASTING_BAR } from "../../../../utils/shop3d/layout";
 
 // The old flat-colour kit GLBs reuse the shared PBR set by material name.
 const REMAP = { metal_gold: "brass", dark: "black", paint_green: "green", paint_midgreen: "greenMid", accent_orange: "orange", glass_smoked: "smokedGlass" };
@@ -77,7 +77,7 @@ const PLACE = {
   pos: [{ position: [3.3, COUNTER.top, 2.75], rotationY: -Math.PI / 2 }], // screen faces the customer (−x)
   phone: [{ position: [3.5, COUNTER.top, 3.3], rotationY: 1.35 }],
   gift: [{ position: [3.45, COUNTER.top, 1.35], rotationY: -Math.PI / 2 }],
-  baskets: [0, 1, 2].map((i) => ({ position: [1.1, FLOOR_Y + i * 0.09, 4.95], rotationY: 0.2 })), // a nested stack by the door
+  baskets: [0, 1, 2].map((i) => ({ position: [BASKETS.x, FLOOR_Y + i * 0.09, BASKETS.z], rotationY: BASKETS.rotY })),
   glasses: [{ position: [3.0, T, BAR_Z] }, { position: [3.14, T, BAR_Z + 0.05] }],
   jigger: [{ position: [3.4, T, BAR_Z] }],
   pourer: [{ position: [3.62, T, BAR_Z] }],

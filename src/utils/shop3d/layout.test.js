@@ -3,6 +3,7 @@ import {
   ROOM, DOOR, FLOOR_Y, SIDEWALK_Y, groundHeight, isInsideShop,
   SHELF_RUNS, INTERIOR_COLLIDERS, OUTSIDE_COLLIDERS, INSIDE_BOUNDS, OUTSIDE_BOUNDS,
   START_POSE, INTERIOR_POSE, ENTER_PATH, EXIT_PATH, clearances, PEOPLE, ANCHORS, DECOR,
+  THEME_COLLIDERS, FRONT_FACE_Z,
 } from "./layout";
 
 const overlaps = (a, b) =>
@@ -102,6 +103,27 @@ describe("layout", () => {
     for (const d of [DECOR.chalkboardInside, ...DECOR.plants]) {
       expect(d.x - d.r).toBeGreaterThan(ROOM.minX);
       expect(d.x + d.r).toBeLessThan(ROOM.maxX);
+    }
+  });
+
+  it("keeps seasonal floor props off fixtures, out of the doorway and off the walking routes", () => {
+    const centre = (c) => [(c.min[0] + c.max[0]) / 2, (c.min[1] + c.max[1]) / 2];
+    const doorway = { min: [DOOR.x0 + 0.3, 3.6], max: [DOOR.x1 - 0.3, FRONT_FACE_Z + 1.5] }; // what a 0.3 m player needs
+    for (const boxes of Object.values(THEME_COLLIDERS)) {
+      for (const t of boxes) {
+        const inside = isInsideShop(...centre(t));
+        for (const c of inside ? INTERIOR_COLLIDERS : []) expect(overlaps(t, c)).toBe(false);
+        expect(overlaps(inflate(t, 0.3), doorway)).toBe(false);
+        for (const pose of [START_POSE, INTERIOR_POSE, ...ENTER_PATH, ...EXIT_PATH])
+          expect(contains(inflate(t, 0.3), pose.position[0], pose.position[2])).toBe(false);
+        for (const p of PEOPLE.filter((q) => q.path && q.inside === inside))
+          for (let i = 1; i < p.path.length; i++) {
+            const [a, b] = [p.path[i - 1], p.path[i]];
+            const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25);
+            for (let k = 0; k <= steps; k++)
+              expect(contains(inflate(t, 0.2), a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps)).toBe(false);
+          }
+      }
     }
   });
 });

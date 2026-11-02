@@ -83,7 +83,7 @@ const Halloween = () => {
       <Pumpkin position={doorSides[1]} scale={1.1} rotationY={1} />
       <Pumpkin position={sidewalkByDoor} scale={0.8} rotationY={2} />
       {shelfEnds.map((p, i) => (
-        <Pumpkin key={i} position={[p[0], p[1], p[2] + 0.12]} scale={0.8} glowing={i === 0} rotationY={i} />
+        <Pumpkin key={i} position={p} scale={0.8} glowing={i === 0} rotationY={i} />
       ))}
       <Pumpkin position={counterTop} scale={0.5} glowing />
       {ceilingCorners.map((p, i) => (
