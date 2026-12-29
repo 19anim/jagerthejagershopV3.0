@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import {
-  CatmullRomCurve3, Color, CylinderGeometry, ExtrudeGeometry, IcosahedronGeometry, LatheGeometry,
-  Matrix4, MeshBasicMaterial, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
+  CylinderGeometry, ExtrudeGeometry, IcosahedronGeometry, LatheGeometry,
+  Matrix4, MeshStandardMaterial, Shape, SphereGeometry, Vector2, Vector3,
 } from "three";
 import { textTexture } from "../materials/canvas-textures";
 import { useMats } from "../materials/materials-context";
@@ -16,12 +16,6 @@ export const glowMaterial = (colour, power = 0.9) =>
   cached(`glow:${colour}:${power}`, () => new MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: power, roughness: 0.7 }));
 export const plainMaterial = (colour, roughness = 0.6, metalness = 0) =>
   cached(`plain:${colour}:${roughness}:${metalness}`, () => new MeshStandardMaterial({ color: colour, roughness, metalness }));
-
-export const catenary = (from, to, sag, n = 24) =>
-  Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n;
-    return new Vector3(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - Math.sin(Math.PI * t) * sag, from[2] + (to[2] - from[2]) * t);
-  });
 
 const LANTERN = new LatheGeometry(
   Array.from({ length: 11 }, (_, i) => {
@@ -47,38 +41,6 @@ export const Lantern = ({ position, colour = "#c8102e", scale = 1, cord = 0.3 })
   );
 };
 
-const BULB = new SphereGeometry(0.022, 8, 6);
-const BULB_MATERIAL = new MeshBasicMaterial({ toneMapped: false });
-// Bright little bulbs at the given points: one instanced draw call, colour per bulb.
-export const Bulbs = ({ points, colours = ["#ffd27a"], drop = 0 }) => {
-  const ref = useRef();
-  useLayoutEffect(() => {
-    const m = new Matrix4();
-    const c = new Color();
-    points.forEach((p, i) => {
-      ref.current.setMatrixAt(i, m.makeTranslation(p.x, p.y - drop, p.z));
-      ref.current.setColorAt(i, c.set(colours[i % colours.length]).multiplyScalar(2.2));
-    });
-    ref.current.instanceMatrix.needsUpdate = true;
-    ref.current.instanceColor.needsUpdate = true;
-    ref.current.computeBoundingSphere();
-  }, [points, colours, drop]);
-  return <instancedMesh ref={ref} args={[BULB, BULB_MATERIAL, points.length]} />;
-};
-
-// Bulbs hanging along a sagging wire.
-export const StringLights = ({ from, to, sag = 0.2, count = 36, colours = ["#ffd27a"] }) => {
-  const points = useMemo(() => catenary(from, to, sag, count - 1), [from, to, sag, count]);
-  const wire = useMemo(() => new TubeGeometry(new CatmullRomCurve3(points), count * 2, 0.004, 4), [points, count]);
-  const mats = useMats();
-  return (
-    <group>
-      <mesh geometry={wire} material={mats.black} />
-      <Bulbs points={points} colours={colours} drop={0.03} />
-    </group>
-  );
-};
-
 // Gift box with a ribbon cross and a bow.
 export const GiftBox = ({ position, size = [0.3, 0.22, 0.3], colour = "#c8102e", ribbon = "#f2c14e", rotationY = 0 }) => {
   const [w, h, d] = size;
@@ -95,7 +57,10 @@ export const GiftBox = ({ position, size = [0.3, 0.22, 0.3], colour = "#c8102e",
 // Text banner (a plane with a canvas texture), 2 mm in front of whatever it hangs on.
 export const Banner = ({ position, rotationY = 0, text, width, height, bg, fg, font }) => {
   const material = useMemo(
-    () => new MeshStandardMaterial({ map: textTexture({ text, width: 1024, height: Math.round((1024 * height) / width), bg, fg, font }), roughness: 0.7 }),
+    () => {
+      const map = textTexture({ text, width: 1024, height: Math.round((1024 * height) / width), bg, fg, font });
+      return new MeshStandardMaterial({ map, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.45, roughness: 0.7 }); // readable at dusk
+    },
     [text, width, height, bg, fg, font]
   );
   return (
@@ -149,5 +114,3 @@ export const starGeometry = (outer = 0.22, inner = 0.09, depth = 0.05) =>
     shape.closePath();
     return new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 1 }).translate(0, 0, -depth / 2);
   });
-
-export const TORUS = (radius, tube) => cached(`torus:${radius}:${tube}`, () => new TorusGeometry(radius, tube, 10, 36));

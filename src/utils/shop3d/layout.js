@@ -193,7 +193,9 @@ export const ANCHORS = {
   ceilingCorners: [[-4.7, CEILING_Y, -5.45], [4.7, CEILING_Y, -5.45]],
   shelfEnds: [[-2.2, FLOOR_Y, 1.42], [0.3, FLOOR_Y, 1.42]],
   sidewalkByDoor: [3.7, SIDEWALK_Y, 6.4],
-  facadeBand: { x0: -5.0, x1: 5.0, y: 4.35, z: FRONT_FACE_Z + 0.14 },
+  christmasTree: [4.4, SIDEWALK_Y, 6.35], // the big street tree, under the right end of the awning
+  // bannerZ clears the first-floor window sills, which stick out 0.25 m and would cut a banner in half
+  facadeBand: { x0: -5.0, x1: 5.0, y: 4.35, z: FRONT_FACE_Z + 0.14, bannerZ: FRONT_FACE_Z + 0.3 },
   skyMoon: [70, 22, 12], // low over the far end of the street (+x), opposite the setting sun
 };
 
@@ -207,7 +209,11 @@ export const THEME_COLLIDERS = {
     around(ANCHORS.doorSides[1], 0.35), // kumquat trees
     around(ANCHORS.sidewalkByDoor, 0.3),
   ],
-  christmas: [around(ANCHORS.windowInside, 0.55)], // tree and the gifts under it
+  christmas: [
+    around(ANCHORS.windowInside, 0.55), // tree and the gifts under it
+    around(ANCHORS.christmasTree, 0.62),
+    around(ANCHORS.doorSides[0], 0.3), // small tree by the door
+  ],
   midautumn: [...ANCHORS.doorSides, ANCHORS.windowInside].map((a) => around(a, 0.2)), // star lanterns on poles
   halloween: [
     around(ANCHORS.doorSides[0], 0.3),
