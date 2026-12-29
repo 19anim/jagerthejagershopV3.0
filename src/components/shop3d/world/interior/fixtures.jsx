@@ -21,7 +21,7 @@ const box = (mat, position, scale, keepUV = false) => ({ geo: UNIT_BOX, mat, pos
 const shelfFace = (parts, { P, S, lc, len, front, sign, dc, depth, levels }) => {
   for (const y of levels) {
     parts.push(box("darkWood", P(lc, y - 0.015, dc), S(len, 0.03, depth)));
-    parts.push(box("brass", P(lc, y + 0.004, front + sign * 0.006), S(len, 0.035, 0.012)));
+    parts.push(box("brassTrim", P(lc, y + 0.004, front + sign * 0.006), S(len, 0.035, 0.012)));
     parts.push(box("led", P(lc, y - 0.034, front - sign * 0.04), S(len - 0.1, 0.008, 0.02)));
   }
 };
@@ -47,7 +47,7 @@ const wallBayParts = (bay) => {
     box("green", P(lc, (FLOOR_Y + PLINTH_TOP) / 2, dc), S(len, PLINTH_TOP - FLOOR_Y, depth)),
     box("darkWood", P(lc, (PLINTH_TOP + WALL_BAY_TOP) / 2, back + sign * 0.012), S(len, WALL_BAY_TOP - PLINTH_TOP, 0.02)),
     box("green", P(lc, WALL_BAY_TOP + 0.125, dc + sign * 0.025), S(len, 0.25, depth + 0.05)),
-    box("brass", P(lc, WALL_BAY_TOP + 0.06, front + sign * 0.056), S(len, 0.04, 0.012)),
+    box("brassTrim", P(lc, WALL_BAY_TOP + 0.06, front + sign * 0.056), S(len, 0.04, 0.012)),
   ];
   const uprights = Math.max(1, Math.round(len / 1.2));
   for (let i = 0; i <= uprights; i++) {
@@ -67,8 +67,8 @@ const gondolaParts = (g) => {
     box("green", [g.x, (FLOOR_Y + PLINTH_TOP) / 2, zc], [g.width, PLINTH_TOP - FLOOR_Y, len]),
     box("darkWood", [g.x, (PLINTH_TOP + GONDOLA_TOP) / 2, zc], [0.04, GONDOLA_TOP - PLINTH_TOP, len]),
     box("green", [g.x, GONDOLA_TOP + 0.03, zc], [g.width + 0.04, 0.06, len + 0.04]),
-    box("brass", [g.x - half - 0.026, GONDOLA_TOP + 0.03, zc], [0.012, 0.04, len + 0.04]),
-    box("brass", [g.x + half + 0.026, GONDOLA_TOP + 0.03, zc], [0.012, 0.04, len + 0.04]),
+    box("brassTrim", [g.x - half - 0.026, GONDOLA_TOP + 0.03, zc], [0.012, 0.04, len + 0.04]),
+    box("brassTrim", [g.x + half + 0.026, GONDOLA_TOP + 0.03, zc], [0.012, 0.04, len + 0.04]),
     box("green", [g.x, (FLOOR_Y + GONDOLA_TOP) / 2, g.z0 - 0.02], [g.width + 0.04, GONDOLA_TOP - FLOOR_Y, 0.04]),
     box("green", [g.x, (FLOOR_Y + GONDOLA_TOP) / 2, g.z1 + 0.02], [g.width + 0.04, GONDOLA_TOP - FLOOR_Y, 0.04]),
   ];
@@ -91,10 +91,10 @@ const counterParts = () => {
   const parts = [
     box("green", [cx, (FLOOR_Y + COUNTER.top - 0.05) / 2, cz], [COUNTER.x1 - COUNTER.x0, COUNTER.top - 0.05 - FLOOR_Y, len]),
     box("darkWood", [cx - 0.02, COUNTER.top - 0.025, cz], [COUNTER.x1 - COUNTER.x0 + 0.14, 0.05, len + 0.14]),
-    box("brass", [COUNTER.x0 - 0.096, COUNTER.top - 0.025, cz], [0.012, 0.05, len + 0.14]),
+    box("brassTrim", [COUNTER.x0 - 0.096, COUNTER.top - 0.025, cz], [0.012, 0.05, len + 0.14]),
     box("black", [COUNTER.x0 - 0.01, FLOOR_Y + 0.05, cz], [0.02, 0.1, len]),
   ];
-  for (const z of [COUNTER.z0 + 0.45, cz, COUNTER.z1 - 0.45]) parts.push(box("brass", [COUNTER.x0 - 0.006, 0.6, z], [0.012, 0.8, 0.04]));
+  for (const z of [COUNTER.z0 + 0.45, cz, COUNTER.z1 - 0.45]) parts.push(box("brassTrim", [COUNTER.x0 - 0.006, 0.6, z], [0.012, 0.8, 0.04]));
   // three green pendant lamps above the counter
   for (const z of [COUNTER.z0 + 0.6, cz, COUNTER.z1 - 0.6]) {
     parts.push({ geo: SHADE, mat: "green", position: [cx, 2.62, z] });

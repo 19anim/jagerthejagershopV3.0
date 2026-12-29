@@ -72,6 +72,9 @@ export const MaterialsProvider = ({ children }) => {
       chalk: std({ color: "#1c1f1d", roughness: 0.95 }),
       interiorCard: std({ color: "#000000", emissive: "#ffffff", emissiveMap: roomCards, emissiveIntensity: 0.8 }),
     };
+    // Thin brass lips and rails: same look, but too thin to cast a useful shadow.
+    m.brassTrim = m.brass.clone();
+    m.brassTrim.userData.noShadow = true;
     m.led.userData.noShadow = true;
     m.coolLight.userData.noShadow = true;
     m.lampHead.userData.noShadow = true;

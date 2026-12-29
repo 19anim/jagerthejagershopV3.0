@@ -63,6 +63,13 @@ const useEnvironments = () => {
     strip(0, -5, 8, 0.3, "#ffcf8a", 3);
     const result = { outdoor: pmrem.fromScene(outdoor, 0.04).texture, indoor: pmrem.fromScene(indoor, 0.04).texture };
     pmrem.dispose();
+    // The source scenes are only needed for the bake.
+    for (const temp of [outdoor, indoor]) {
+      temp.traverse((o) => {
+        o.geometry?.dispose();
+        o.material?.dispose();
+      });
+    }
     return result;
   }, [gl]);
   useEffect(() => () => {
@@ -159,7 +166,11 @@ const Bloom = () => {
     composer.setPixelRatio(gl.getPixelRatio());
     composer.setSize(size.width, size.height);
   }, [composer, gl, size]);
-  useEffect(() => () => composer.dispose(), [composer]);
+  // EffectComposer.dispose() frees only its own targets, not the passes'.
+  useEffect(() => () => {
+    composer.passes.forEach((pass) => pass.dispose());
+    composer.dispose();
+  }, [composer]);
   useFrame(() => composer.render(), 1); // priority 1: the composer takes over rendering
   return null;
 };

@@ -44,7 +44,7 @@ const decorParts = () => {
   // stag antlers on a dark-wood shield with a brass plaque (back wall, above the bay crown)
   const antler = framed([DECOR.antler[0], DECOR.antler[1], DECOR.antler[2] + 0.001]);
   parts.push(local(antler, UNIT_BOX, "darkWood", [0, 0, 0.025], [0.42, 0.5, 0.05]));
-  parts.push(local(antler, UNIT_BOX, "brass", [0, -0.16, 0.053], [0.2, 0.06, 0.006]));
+  parts.push(local(antler, UNIT_BOX, "brassTrim", [0, -0.16, 0.053], [0.2, 0.06, 0.006]));
   ANTLERS.forEach((geo) => parts.push(local(antler, geo, "bone", [0, 0, 0])));
 
   // posters: dark-wood frame with the print 2 mm in front

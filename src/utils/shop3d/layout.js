@@ -72,6 +72,7 @@ export const CHILLER = { x0: 4.15, x1: 4.75, z0: -2.6, z1: -1.4, height: 2.0, le
 export const TASTING_BAR = { x0: 2.8, x1: 4.4, z0: -5.0, z1: -4.45, top: 1.06 };
 export const PROMO_BARREL = { x: -2.6, z: 4.7, radius: 0.4, height: 0.95 };
 export const CRATES = { x: -1.45, z: 4.85, w: 0.6, d: 0.45 };
+export const BASKETS = { x: 1.15, z: 4.95, rotY: 0.2, w: 0.46, d: 0.36 }; // nested stack by the door
 
 export const DECOR = {
   antler: [-1.0, 3.3, ROOM.minZ],
@@ -120,6 +121,7 @@ export const INTERIOR_COLLIDERS = [
   box(TASTING_BAR.x0, TASTING_BAR.z0 - 0.1, TASTING_BAR.x1, TASTING_BAR.z1 + 0.35), // bar + stools
   box(PROMO_BARREL.x - PROMO_BARREL.radius, PROMO_BARREL.z - PROMO_BARREL.radius, PROMO_BARREL.x + PROMO_BARREL.radius, PROMO_BARREL.z + PROMO_BARREL.radius),
   box(CRATES.x - CRATES.w / 2, CRATES.z - CRATES.d / 2, CRATES.x + CRATES.w / 2, CRATES.z + CRATES.d / 2),
+  box(BASKETS.x - BASKETS.w / 2, BASKETS.z - BASKETS.d / 2, BASKETS.x + BASKETS.w / 2, BASKETS.z + BASKETS.d / 2),
   box(DECOR.chalkboardInside.x - DECOR.chalkboardInside.r, DECOR.chalkboardInside.z - DECOR.chalkboardInside.r, DECOR.chalkboardInside.x + DECOR.chalkboardInside.r, DECOR.chalkboardInside.z + DECOR.chalkboardInside.r),
   ...DECOR.plants.map((p) => box(p.x - p.r, p.z - p.r, p.x + p.r, p.z + p.r)),
 ];
@@ -189,8 +191,28 @@ export const ANCHORS = {
   ],
   ceiling: [[-2.2, CEILING_Y, -1.3], [0.3, CEILING_Y, -1.3], [-1.0, CEILING_Y, 2.8], [2.3, CEILING_Y, 3.6]],
   ceilingCorners: [[-4.7, CEILING_Y, -5.45], [4.7, CEILING_Y, -5.45]],
-  shelfEnds: [[-2.2, FLOOR_Y, 1.3], [0.3, FLOOR_Y, 1.3]],
+  shelfEnds: [[-2.2, FLOOR_Y, 1.42], [0.3, FLOOR_Y, 1.42]],
   sidewalkByDoor: [3.7, SIDEWALK_Y, 6.4],
   facadeBand: { x0: -5.0, x1: 5.0, y: 4.35, z: FRONT_FACE_Z + 0.14 },
   skyMoon: [70, 22, 12], // low over the far end of the street (+x), opposite the setting sun
+};
+
+// Floor-standing seasonal props block the walk like any fixture; footprints are
+// radii around the anchors each theme puts something on.
+const around = ([x, , z], r) => box(x - r, z - r, x + r, z + r);
+export const THEME_COLLIDERS = {
+  tet: [
+    around(ANCHORS.windowInside, 0.3), // peach blossom vase
+    around(ANCHORS.doorSides[0], 0.3), // apricot blossom vase
+    around(ANCHORS.doorSides[1], 0.35), // kumquat trees
+    around(ANCHORS.sidewalkByDoor, 0.3),
+  ],
+  christmas: [around(ANCHORS.windowInside, 0.55)], // tree and the gifts under it
+  midautumn: [...ANCHORS.doorSides, ANCHORS.windowInside].map((a) => around(a, 0.2)), // star lanterns on poles
+  halloween: [
+    around(ANCHORS.doorSides[0], 0.3),
+    around(ANCHORS.doorSides[1], 0.25),
+    around(ANCHORS.sidewalkByDoor, 0.2),
+    ...ANCHORS.shelfEnds.map((a) => around(a, 0.2)),
+  ],
 };

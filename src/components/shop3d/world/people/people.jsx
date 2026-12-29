@@ -46,12 +46,14 @@ const Walker = ({ spec }) => {
   const ref = useRef();
   const walker = useRef(createWalker({ points: spec.path, speed: spec.speed, endPause: spec.endPause }));
   const anim = useRef(null);
+  const player = useRef([0, 0]);
   const y = spec.inside ? FLOOR_Y : SIDEWALK_Y;
   useFrame(({ camera }, delta) => {
     const p = ref.current;
     if (!p) return;
-    const r = stepWalker(walker.current, Math.min(delta, 0.1), [camera.position.x, camera.position.z]);
-    walker.current = r.walker;
+    player.current[0] = camera.position.x;
+    player.current[1] = camera.position.z;
+    const r = stepWalker(walker.current, Math.min(delta, 0.1), player.current);
     p.root.position.set(r.position[0], y, r.position[1]);
     const working = !r.moving && r.walker.wait > 0;
     const yaw = working && spec.endYaws ? spec.endYaws[r.walker.dir < 0 ? 1 : 0] : r.heading;
