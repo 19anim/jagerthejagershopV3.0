@@ -53,7 +53,7 @@ const Tet = () => {
       {awningLanterns.map((p, i) => (
         <Lantern key={`a${i}`} position={p} cord={0.12} />
       ))}
-      <Banner position={[0, facadeBand.y + 0.3, facadeBand.z]} text="CHÚC MỪNG NĂM MỚI" width={6.4} height={0.6} bg="#b3001b" fg="#f6d36b" font="700 74px Georgia, serif" />
+      <Banner position={[0, facadeBand.y + 0.3, facadeBand.bannerZ]} text="CHÚC MỪNG NĂM MỚI" width={6.4} height={0.6} bg="#b3001b" fg="#f6d36b" font="700 74px Georgia, serif" />
       <BlossomVase position={windowInside} colour="#f49ac2" />
       <BlossomVase position={doorSides[0]} colour="#ffd23f" />
       <PottedTree position={doorSides[1]} fruit="#f39c12" />
