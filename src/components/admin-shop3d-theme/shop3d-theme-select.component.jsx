@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import mai from "../../assets/season/mai.webp";
+import baubleRed from "../../assets/season/bauble-red.webp";
+import starRed from "../../assets/season/star-red.webp";
+import pumpkin from "../../assets/season/pumpkin.webp";
 import { useLocale } from "../../context/locale.context";
 import { settingsApi } from "../../services/settings.api";
-import { THEME_SETTINGS } from "../../utils/shop3d/themes";
+import { THEME_SETTINGS, themeByDate } from "../../utils/shop3d/themes";
+import SeasonChoice from "../season/season-choice.component";
 
-// Admin control for the 3D shop's seasonal decor.
+const ART = { tet: mai, christmas: baubleRed, midautumn: starRed, halloween: pumpkin };
+const ICONS = { auto: "calendar-outline", none: "ban-outline" };
+
+// Admin control for the seasonal decor of the whole shop, 2D and 3D. A click saves.
 const Shop3dThemeSelect = () => {
   const { t } = useLocale();
   const [value, setValue] = useState("auto");
@@ -17,9 +25,8 @@ const Shop3dThemeSelect = () => {
       .catch(() => {});
   }, []);
 
-  const handleChange = async (event) => {
+  const change = async (next) => {
     touched.current = true;
-    const next = event.target.value;
     const previous = value;
     setValue(next);
     setStatus("");
@@ -32,23 +39,18 @@ const Shop3dThemeSelect = () => {
     }
   };
 
+  const today = themeByDate(new Date());
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-3 border border-edge bg-mainGreen p-4 rounded-[20px]">
-      <label htmlFor="shop3d-theme" className="font-heading text-sm font-bold text-cream">
-        {t("shop3dTheme")}
-      </label>
-      <select id="shop3d-theme" value={value} onChange={handleChange} className="border border-edge bg-ink px-3 py-2 text-cream rounded-[14px]">
-        {THEME_SETTINGS.map((option) => (
-          <option key={option} value={option}>
-            {t(`shop3dTheme_${option}`)}
-          </option>
-        ))}
-      </select>
-      {status && (
-        <span role="status" className="text-sm text-soft">
-          {status}
-        </span>
-      )}
+    <div className="brand-panel p-5 md:p-7">
+      <SeasonChoice
+        name="shop-theme"
+        legend={t("shop3dTheme")}
+        help={t("shop3dThemeHelp").replace("{today}", t(`shop3dTheme_${today || "none"}`))}
+        options={THEME_SETTINGS.map((option) => ({ value: option, label: t(`shop3dTheme_${option}`), art: ART[option], icon: ICONS[option] }))}
+        value={value}
+        onChange={change}
+      />
+      <p role="status" className="mt-3 min-h-6 text-sm text-soft">{status}</p>
     </div>
   );
 };

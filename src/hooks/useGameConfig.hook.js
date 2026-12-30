@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { gameApi } from "../services/game.api";
 
 // Until the answer is here, or if it never comes, the game can be played but promises nothing.
-const UNKNOWN = { isLoading: true, enabled: true, rewardsEnabled: false, voucherDays: 0, tiers: [] };
+const UNKNOWN = { isLoading: true, enabled: true, theme: "", rewardsEnabled: false, voucherDays: 0, tiers: [] };
 let request; // one for the whole visit: the menu, the home page, the cart and the game all ask
 
 export const useGameConfig = () => {

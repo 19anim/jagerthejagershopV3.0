@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import GamePage from "./game.page";
@@ -19,17 +19,21 @@ vi.mock("../components/game/runner-canvas.component", () => ({
     return null;
   },
 }));
+vi.mock("../utils/game/music", () => ({ startMusic: vi.fn(), stopMusic: vi.fn(), setMusicParty: vi.fn() }));
 vi.mock("../utils/game/sound", () => ({ play: vi.fn(), isMuted: () => true, setMuted: vi.fn() }));
+
+const shop = { theme: null, isLoading: false };
+vi.mock("../hooks/useShop3dTheme.hook", () => ({ useShop3dSettings: () => shop }));
 
 const TIERS = [
   { score: 500, type: "SHIPPING", amount: 20000, percent: 0, maxDiscount: 0, minOrder: 0, categories: [] },
   { score: 2000, type: "BILL", amount: 0, percent: 10, maxDiscount: 100000, minOrder: 0, categories: [] },
 ];
 
-const open = async ({ rewards = true, enabled = true, isLoggedIn = true } = {}) => {
-  gameApi.config.mockResolvedValue({ enabled, rewardsEnabled: rewards, voucherDays: 7, tiers: TIERS });
+const open = async ({ rewards = true, enabled = true, isLoggedIn = true, theme = "tet", search = "" } = {}) => {
+  gameApi.config.mockResolvedValue({ enabled, theme, rewardsEnabled: rewards, voucherDays: 7, tiers: TIERS });
   render(
-    <MemoryRouter initialEntries={["/vi/game"]}>
+    <MemoryRouter initialEntries={[`/vi/game${search}`]}>
       <LocaleProvider>
         <UserContext.Provider value={{ isLoggedIn, isAuthLoading: false }}>
           <Routes>
@@ -43,10 +47,11 @@ const open = async ({ rewards = true, enabled = true, isLoggedIn = true } = {}) 
   await act(async () => {});
 };
 const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
-const playUntil = async (score) => {
+const STATS = { small: 0, big: 0, party: 0, smash: 0, close: 0, clean: 0 };
+const playUntil = async (score, stats) => {
   click("Chơi ngay");
   await waitFor(() => expect(mocks.canvas.run).toBeTruthy());
-  await act(async () => mocks.canvas.onOver({ score, presses: [30, 90] }));
+  await act(async () => mocks.canvas.onOver({ score, presses: [30, 90], stats: { ...STATS, ...stats } }));
 };
 
 describe("GamePage", () => {
@@ -136,6 +141,41 @@ describe("GamePage", () => {
     expect(mocks.canvas.paused).toBe(false);
     fireEvent.keyDown(window, { code: "Escape" });
     expect(mocks.canvas.paused).toBe(true);
+  });
+
+  it("wears the season the admin chose, or the one in the address", async () => {
+    await open({ theme: "halloween" });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hươu đêm Halloween");
+    expect(mocks.canvas.theme).toBe("halloween");
+    cleanup();
+    await open({ theme: "halloween", search: "?theme=christmas" });
+    expect(mocks.canvas.theme).toBe("christmas");
+    expect(localStorage.getItem("game_theme")).toBe("halloween");
+  });
+
+  it("follows the shop's decorations, and stays with Tết when there are none", async () => {
+    shop.theme = "midautumn";
+    await open({ theme: "season" });
+    expect(mocks.canvas.theme).toBe("midautumn");
+    cleanup();
+    shop.theme = null;
+    forgetGameConfig();
+    await open({ theme: "season" });
+    expect(mocks.canvas.theme).toBe("tet");
+  });
+
+  it("opens the golden deer with six stars", async () => {
+    await open();
+    expect(screen.getByRole("radio", { name: /Hươu vàng/ })).toBeDisabled();
+    cleanup();
+    localStorage.setItem("game_missions", JSON.stringify({ day: 1, done: [], stars: 5 }));
+    await open();
+    await playUntil(1200, { small: 90, big: 9, party: 5, smash: 9, close: 9, clean: 9999 });
+    expect(await screen.findByText("Bạn đã mở được Hươu vàng!")).toBeInTheDocument();
+    cleanup();
+    sessionStorage.clear();
+    await open();
+    expect(screen.getByRole("radio", { name: "Hươu vàng" })).toBeEnabled();
   });
 
   it("closes when the admin turns it off", async () => {
