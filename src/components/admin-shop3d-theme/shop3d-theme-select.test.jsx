@@ -16,6 +16,8 @@ const renderSelect = () =>
     </BrowserRouter>
   );
 
+const choice = (name) => screen.getByRole("radio", { name });
+
 describe("Shop3dThemeSelect", () => {
   beforeEach(() => {
     vi.mocked(settingsApi.getShop3dTheme).mockResolvedValue({ shop3dTheme: "christmas" });
@@ -24,17 +26,15 @@ describe("Shop3dThemeSelect", () => {
 
   it("shows the current setting and every choice", async () => {
     renderSelect();
-    const select = screen.getByLabelText("Chủ đề cửa hàng 3D");
-    await waitFor(() => expect(select).toHaveValue("christmas"));
-    expect(screen.getAllByRole("option")).toHaveLength(6);
+    await waitFor(() => expect(choice("Giáng Sinh")).toBeChecked());
+    expect(screen.getAllByRole("radio")).toHaveLength(6);
   });
 
   it("saves a new choice", async () => {
     vi.mocked(settingsApi.setShop3dTheme).mockResolvedValue({ shop3dTheme: "tet" });
     renderSelect();
-    const select = screen.getByLabelText("Chủ đề cửa hàng 3D");
-    await waitFor(() => expect(select).toHaveValue("christmas"));
-    fireEvent.change(select, { target: { value: "tet" } });
+    await waitFor(() => expect(choice("Giáng Sinh")).toBeChecked());
+    fireEvent.click(choice(/Tết/));
     expect(settingsApi.setShop3dTheme).toHaveBeenCalledWith("tet");
     expect(await screen.findByRole("status")).toHaveTextContent("Đã lưu chủ đề.");
   });
@@ -42,10 +42,9 @@ describe("Shop3dThemeSelect", () => {
   it("reverts and says so when saving fails", async () => {
     vi.mocked(settingsApi.setShop3dTheme).mockImplementation(() => Promise.reject(new Error("403")));
     renderSelect();
-    const select = screen.getByLabelText("Chủ đề cửa hàng 3D");
-    await waitFor(() => expect(select).toHaveValue("christmas"));
-    fireEvent.change(select, { target: { value: "none" } });
+    await waitFor(() => expect(choice("Giáng Sinh")).toBeChecked());
+    fireEvent.click(screen.getAllByRole("radio").find((radio) => !radio.checked));
     expect(await screen.findByRole("status")).toHaveTextContent("Không lưu được chủ đề.");
-    expect(select).toHaveValue("christmas");
+    expect(choice("Giáng Sinh")).toBeChecked();
   });
 });

@@ -1,16 +1,20 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import GameMissions from "../components/game/game-missions.component";
 import GameResult from "../components/game/game-result.component";
 import RunnerCanvas from "../components/game/runner-canvas.component";
 import RunnerImage from "../components/game/runner-image.component";
 import { CategoriesContext } from "../context/categories.context";
 import { useLocale } from "../context/locale.context";
 import { useGameConfig } from "../hooks/useGameConfig.hook";
+import { useGameTheme } from "../hooks/useGameTheme.hook";
 import { SHOP_MODE, useShopMode } from "../hooks/useShopMode.hook";
 import { errorText, gameApi } from "../services/game.api";
 import { clearAfterSignIn } from "../utils/after-sign-in";
 import { categoryTitle } from "../utils/category.utils";
-import { HEARTS } from "../utils/game/engine";
+import { HEARTS, PARTY_FULL, PARTY_TICKS } from "../utils/game/engine";
+import { STARS_FOR_GOLD, finishMissions, hasGold, readMissions } from "../utils/game/missions";
+import { startMusic, stopMusic } from "../utils/game/music";
 import { rewardTerms, rewardText } from "../utils/game/rewards";
 import { RUNNERS, clearPending, readBest, readPending, readRunner, saveBest, savePending, saveRunner } from "../utils/game/session";
 import { isMuted, play, setMuted } from "../utils/game/sound";
@@ -29,6 +33,7 @@ const GamePage = () => {
   const config = useGameConfig();
   const navigate = useNavigate();
 
+  const wantedTheme = useGameTheme();
   const [outcome, setOutcome] = useState(() => {
     const pending = readPending();
     return pending && { ...pending, status: "ready" };
@@ -38,9 +43,15 @@ const GamePage = () => {
   const [paused, setPaused] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [runner, setRunner] = useState(readRunner);
+  const [progress, setProgress] = useState(readMissions);
   const [muted, setMutedState] = useState(isMuted);
   const names = Object.fromEntries(categories.map((category) => [category._id, categoryTitle(category)]));
   const best = readBest();
+
+  // Settings may arrive late; the scene never changes under a player's feet.
+  const shownTheme = useRef(wantedTheme);
+  if (screen === "menu" && !isStarting) shownTheme.current = wantedTheme;
+  const theme = shownTheme.current;
 
   // A run the server has signed, asked for early because the server may need a while to wake up.
   const ticket = useRef(null);
@@ -80,10 +91,11 @@ const GamePage = () => {
     }
   };
 
-  const onOver = async ({ score, presses }) => {
+  const onOver = async ({ score, presses, stats }) => {
     const isBest = score > readBest();
     if (isBest) saveBest(score);
     const done = { score, presses, isBest, token: run.token };
+    setProgress(finishMissions({ score, stats }));
     const hasReward = config.rewardsEnabled && score >= config.tiers[0].score;
     if (hasReward && run.token) check(done);
     else setOutcome({ ...done, status: "local" });
@@ -93,9 +105,15 @@ const GamePage = () => {
   };
 
   // The numbers on screen change too often for React, so they are written straight to the page.
-  const scoreRef = useRef(null), heartsRef = useRef(null), nextRef = useRef(null), reachedRef = useRef(0);
-  const onChange = (game) => {
+  const scoreRef = useRef(null), heartsRef = useRef(null), partyRef = useRef(null), nextRef = useRef(null), reachedRef = useRef(0);
+  const shownScore = useRef(-1);
+  const onFrame = (game) => {
     if (!scoreRef.current) return;
+    const partyLeft = Math.max(0, game.partyUntil - game.tick) / PARTY_TICKS;
+    partyRef.current.dataset.on = partyLeft > 0;
+    partyRef.current.firstChild.style.transform = `scaleX(${partyLeft || game.party / PARTY_FULL})`;
+    if (shownScore.current === game.score && heartsRef.current.dataset.left === String(game.hearts)) return;
+    shownScore.current = game.score;
     scoreRef.current.textContent = game.score.toLocaleString("vi-VN");
     if (heartsRef.current.dataset.left !== String(game.hearts)) {
       heartsRef.current.dataset.left = game.hearts;
@@ -112,6 +130,12 @@ const GamePage = () => {
   };
 
   const isPlaying = screen === "play";
+  const hasMusic = isPlaying && !paused && !muted;
+  useEffect(() => {
+    if (hasMusic) startMusic(theme);
+    return stopMusic;
+  }, [hasMusic, theme]);
+
   useEffect(() => {
     if (!isPlaying) return undefined;
     const pause = () => setPaused(true);
@@ -142,9 +166,9 @@ const GamePage = () => {
   };
 
   return (
-    <div className="game" data-season="tet" data-screen={screen}>
+    <div className="game" data-theme={theme} data-screen={screen}>
       <div className="game-stage">
-        <RunnerCanvas run={isPlaying || screen === "result" ? run : null} runner={runner} paused={paused || !isPlaying} onChange={onChange} onOver={onOver} />
+        <RunnerCanvas run={isPlaying || screen === "result" ? run : null} runner={runner} theme={theme} paused={paused || !isPlaying} onFrame={onFrame} onOver={onOver} />
       </div>
 
       <div className="game-bar">
@@ -154,6 +178,7 @@ const GamePage = () => {
             <p ref={heartsRef} className="game-hearts" role="img" data-left={HEARTS} aria-label={t("gameHearts").replace("{n}", HEARTS)}>
               {Array.from({ length: HEARTS }, (_, i) => <ion-icon key={i} name="heart" aria-hidden="true"></ion-icon>)}
             </p>
+            <p ref={partyRef} className="game-party" aria-hidden="true"><i /></p>
             <p ref={nextRef} className="game-next"></p>
           </div>
         ) : (
@@ -170,8 +195,12 @@ const GamePage = () => {
       {screen === "menu" && (
         <main className="game-menu">
           <div>
-            <h1 className="game-title">{t("gameTitle")}</h1>
-            <p className="game-how">{t(config.enabled ? "gameHow" : "gameClosed")}</p>
+            <h1 className="game-title">{t(`gameTitle_${theme}`)}</h1>
+            <p className="game-how">
+              {config.enabled
+                ? t("gameHow").replace("{small}", t(`gameSmall_${theme}`)).replace("{big}", t(`gameBig_${theme}`)).replace("{hang}", t(`gameHang_${theme}`))
+                : t("gameClosed")}
+            </p>
             {config.enabled && config.rewardsEnabled && (
               <ul className="game-tiers">
                 {config.tiers.map((tier) => (
@@ -188,19 +217,23 @@ const GamePage = () => {
               <fieldset className="game-runners">
                 <legend className="sr-only">{t("gamePickRunner")}</legend>
                 {RUNNERS.map((name) => (
-                  <label key={name}>
-                    <input type="radio" name="runner" className="sr-only" checked={runner === name} onChange={() => choose(name)} />
+                  <label key={name} data-locked={name === "gold" && !hasGold()}>
+                    <input type="radio" name="runner" className="sr-only" disabled={name === "gold" && !hasGold()} checked={runner === name} onChange={() => choose(name)} />
                     <RunnerImage name={name} />
-                    {t(`runner_${name}`)}
+                    <span>
+                      {t(`runner_${name}`)}
+                      {name === "gold" && !hasGold() && <small>{t("gameLocked").replace("{n}", STARS_FOR_GOLD - progress.stars)}</small>}
+                    </span>
                   </label>
                 ))}
               </fieldset>
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <button type="button" className="brand-button min-w-40" disabled={isStarting} onClick={start}>{t(isStarting ? "gameStarting" : "gamePlay")}</button>
-                {best > 0 && <p className="text-sm text-[#f0d9c4]">{t("gameBest")} {best.toLocaleString("vi-VN")}</p>}
+                {best > 0 && <p className="text-sm text-[var(--mist)]">{t("gameBest")} {best.toLocaleString("vi-VN")}</p>}
               </div>
             </div>
           )}
+          {config.enabled && <GameMissions {...progress} theme={theme} />}
         </main>
       )}
 
@@ -216,7 +249,7 @@ const GamePage = () => {
 
       {screen === "result" && outcome && (
         <main className="game-over">
-          <GameResult outcome={outcome} config={config} onReplay={start} onRetry={outcome.canRetry ? () => check(outcome) : undefined} />
+          <GameResult outcome={outcome} progress={progress} theme={theme} config={config} onReplay={start} onRetry={outcome.canRetry ? () => check(outcome) : undefined} />
         </main>
       )}
     </div>

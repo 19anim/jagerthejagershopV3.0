@@ -1,14 +1,23 @@
 /* z order: canvas, then the menu, result and pause (1), then the bar with its buttons (2). */
 .game {
+  --night: #1d090e;
+  --shade: 22 6 10; /* behind buttons */
+  --panel: #22090f;
+  --mist: #f0d9c4; /* quieter words */
+  --gold: #ffc65a;
   position: relative;
   height: 100dvh;
   overflow: hidden;
-  background: #1d090e;
+  background: var(--night);
   color: var(--ink);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+.game[data-theme="christmas"] { --night: #071120; --shade: 6 14 28; --panel: #0c1a2c; --mist: #d3e0ee; }
+.game[data-theme="midautumn"] { --night: #080c22; --shade: 8 10 32; --panel: #0f1432; --mist: #dcd9ec; }
+.game[data-theme="halloween"] { --night: #0f0820; --shade: 14 7 28; --panel: #1a0f2c; --mist: #e2d5ec; }
 
 .game[data-screen="play"] { touch-action: none; }
 .game-stage { position: absolute; inset: 0; }
@@ -35,7 +44,7 @@
   gap: 8px;
   border: 1px solid rgb(243 239 227 / 0.28);
   border-radius: 999px;
-  background: rgb(22 6 10 / 0.72);
+  background: rgb(var(--shade) / 0.72);
   padding: 0 18px;
   font-weight: 600;
   transition: border-color 200ms, transform 200ms var(--ease);
@@ -61,7 +70,20 @@
 .game-hearts[data-left="1"] > :nth-child(n + 2),
 .game-hearts[data-left="0"] > * { opacity: 0.25; transform: scale(0.8); }
 
-.game-next { margin-top: 6px; max-width: 30ch; color: #f0d9c4; font-size: 15px; font-weight: 500; }
+.game-party {
+  width: 190px;
+  height: 12px;
+  margin-top: 10px;
+  overflow: hidden;
+  border: 2px solid rgb(243 239 227 / 0.4);
+  border-radius: 999px;
+  background: rgb(var(--shade) / 0.6);
+}
+.game-party i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
+.game-party[data-on="true"] { border-color: var(--gold); }
+.game-party[data-on="true"] i { background: #fff1c4; }
+
+.game-next { margin-top: 6px; max-width: 30ch; color: var(--mist); font-size: 15px; font-weight: 500; }
 
 /* The bottom of the screen stays free: that is where the runner is. */
 .game-menu,
@@ -89,12 +111,12 @@
   line-height: 1.02;
 }
 
-.game-how { max-width: 54ch; margin-top: 10px; color: #f0d9c4; }
+.game-how { max-width: 54ch; margin-top: 10px; color: var(--mist); }
 
 .game-tiers { display: grid; gap: 4px; margin-top: 16px; }
 .game-tiers li { display: flex; align-items: baseline; gap: 12px; }
-.game-tiers b { min-width: 64px; color: #ffc65a; font-size: 20px; text-align: right; }
-.game-tiers small { display: block; color: #f0d9c4; font-size: 13px; }
+.game-tiers b { min-width: 64px; color: var(--gold); font-size: 20px; text-align: right; }
+.game-tiers small { display: block; color: var(--mist); font-size: 13px; }
 
 .game-runners { display: flex; gap: 10px; }
 .game-runners label {
@@ -104,7 +126,7 @@
   gap: 10px;
   border: 2px solid rgb(243 239 227 / 0.22);
   border-radius: 20px;
-  background: rgb(22 6 10 / 0.6);
+  background: rgb(var(--shade) / 0.6);
   padding: 8px 18px 8px 12px;
   font-weight: 600;
   cursor: pointer;
@@ -115,11 +137,36 @@
 .game-runners label:has(:checked) { border-color: var(--accent); }
 .game-runners label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 
+.game-runners label[data-locked="true"] { cursor: default; }
+.game-runners label[data-locked="true"] .runner-image { opacity: 0.45; filter: grayscale(0.7); }
+.game-runners small { display: block; color: var(--mist); font-size: 13px; font-weight: 500; }
+
+.game-missions h2 { font-size: 17px; font-weight: 700; }
+.game-missions ul { display: grid; gap: 6px; margin-top: 8px; }
+.game-missions li { display: flex; gap: 10px; line-height: 1.4; }
+.game-missions ion-icon { flex: none; margin-top: 1px; color: var(--gold); font-size: 20px; }
+.game-missions li[data-done="true"] { color: var(--mist); }
+.game-missions li[data-new="true"] { color: var(--gold); font-weight: 600; }
+.game-missions p { margin-top: 8px; color: var(--mist); font-size: 14px; }
+.game-panel .game-missions { margin-top: 20px; }
+
+@media (min-width: 1000px) {
+  .game-menu .game-missions {
+    position: absolute;
+    top: 84px;
+    right: max(24px, env(safe-area-inset-right));
+    width: 340px;
+    border-radius: 20px;
+    background: rgb(var(--shade) / 0.88);
+    padding: 20px 22px;
+  }
+}
+
 .game-panel {
   width: min(440px, 100%);
   max-width: 100%;
   border-color: rgb(243 239 227 / 0.2);
-  background: #22090f;
+  background: var(--panel);
   padding: 26px;
   animation: game-panel-in 450ms var(--ease) both;
 }
@@ -138,7 +185,7 @@
   place-content: center;
   justify-items: center;
   gap: 22px;
-  background: rgb(16 4 8 / 0.74);
+  background: rgb(var(--shade) / 0.78);
 }
 
 @media (max-width: 767px) {
@@ -147,8 +194,30 @@
   .game-over { gap: 18px; padding: calc(74px + env(safe-area-inset-top)) 16px 8px; }
   .game-menu { height: calc(100dvh - 160px); }
   .game-over { height: 100dvh; padding-bottom: 16px; }
-  .game-runners label { flex: 1; min-height: 78px; }
+  .game-runners { gap: 8px; }
+  .game-runners label { flex: 1; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: 15px; line-height: 1.25; text-align: center; }
+  .game-runners .runner-image { height: 56px; }
   .game-panel { padding: 20px; }
+}
+
+@media (max-width: 999px) {
+  /* The words cross the moon here. */
+  .game[data-screen="menu"] .game-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(var(--shade) / 0.8) 55%, rgb(var(--shade) / 0) 76%);
+    pointer-events: none;
+  }
+  .game-menu .game-missions p { display: none; } /* the locked deer says the same */
+}
+
+/* No room: the missions are shown after the run. */
+@media (max-height: 760px) and (max-width: 999px) {
+  .game-menu .game-missions { display: none; }
+}
+@media (max-height: 900px) and (max-width: 999px) {
+  .game-menu:has(.game-tiers) .game-missions { display: none; }
 }
 
 /* Short phones: tighter, so the play button never needs scrolling. */
@@ -158,8 +227,9 @@
   .game-how { margin-top: 6px; font-size: 15px; line-height: 1.45; }
   .game-tiers { gap: 2px; margin-top: 8px; font-size: 15px; line-height: 1.5; }
   .game-tiers b { font-size: 18px; }
-  .game-runners label { min-height: 58px; border-radius: 16px; padding-block: 4px; }
-  .game-runners .runner-image { height: 46px; }
+  .game-runners label { min-height: 58px; border-radius: 16px; padding-block: 5px; font-size: 14px; }
+  .game-runners .runner-image { height: 40px; }
+  .game-runners small { font-size: 12px; }
 }
 
 /* Phones held sideways: words on the left, buttons on the right, the runner free below. */
@@ -176,5 +246,8 @@
   .game-how { max-width: 52ch; margin-top: 4px; font-size: 14px; line-height: 1.4; }
   .game-tiers { gap: 0; margin-top: 6px; font-size: 14px; line-height: 1.6; }
   .game-tiers b { font-size: 16px; }
+  .game-runners label { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 4px; font-size: 14px; line-height: 1.2; text-align: center; }
+  .game-runners .runner-image { height: 44px; }
+  .game-runners small { font-size: 12px; }
   .game-score { font-size: 34px; }
 }

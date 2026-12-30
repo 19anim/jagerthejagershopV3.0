@@ -8,6 +8,8 @@ import { returnAfterSignIn } from "../../utils/after-sign-in";
 import { categoryTitle } from "../../utils/category.utils";
 import { rewardTerms, rewardText } from "../../utils/game/rewards";
 import { clearPending } from "../../utils/game/session";
+import GameMissions from "./game-missions.component";
+import RunnerImage from "./runner-image.component";
 
 const formatDate = (date) => new Date(date).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -18,7 +20,7 @@ const Claimed = ({ voucher }) => {
   return (
     <div role="status">
       <p className="text-soft">{t("voucherYours")}</p>
-      <p className="my-2 select-all font-heading text-4xl font-extrabold tracking-wide text-[#ffc65a]">{voucher.code}</p>
+      <p className="my-2 select-all font-heading text-4xl font-extrabold tracking-wide text-[var(--gold)]">{voucher.code}</p>
       <p className="font-semibold">{rewardText(voucher, t)}</p>
       <p className="mt-2 text-sm text-soft">{t("voucherHowTo").replace("{date}", formatDate(voucher.expiresAt))}</p>
       <Link className="brand-button mt-5" to={localize("/products/all")}>{t("viewProducts")}</Link>
@@ -29,7 +31,7 @@ const Claimed = ({ voucher }) => {
 // After a run: the score, and the rewards it reached when the shop is giving any.
 // `outcome.status`: "ready" has a result the server accepted, "checking" is waiting for it,
 // "failed" can be sent again, "local" is a run the server does not know.
-const GameResult = ({ outcome, config, onReplay, onRetry }) => {
+const GameResult = ({ outcome, progress, theme, config, onReplay, onRetry }) => {
   const { localize, t } = useLocale();
   const { isLoggedIn, isAuthLoading } = useContext(UserContext);
   const { categories } = useContext(CategoriesContext);
@@ -65,7 +67,7 @@ const GameResult = ({ outcome, config, onReplay, onRetry }) => {
   return (
     <section className="brand-panel game-panel" aria-labelledby="game-score">
       <h1 id="game-score" className="section-title tabular-nums">{score.toLocaleString("vi-VN")} {t("gamePoints")}</h1>
-      {isBest && <p className="mt-1 font-semibold text-[#ffc65a]">{t("gameNewBest")}</p>}
+      {isBest && <p className="mt-1 font-semibold text-[var(--gold)]">{t("gameNewBest")}</p>}
 
       <div className="mt-5">
         {voucher ? (
@@ -109,6 +111,14 @@ const GameResult = ({ outcome, config, onReplay, onRetry }) => {
           )
         )}
       </div>
+
+      {progress.openedGold && (
+        <p role="status" className="mt-5 flex items-center gap-3 rounded-[14px] bg-white/5 px-4 py-2 font-semibold text-[var(--gold)]">
+          <RunnerImage name="gold" running className="h-14 flex-none" />
+          {t("gameGoldOpened")}
+        </p>
+      )}
+      <GameMissions {...progress} theme={theme} />
 
       <button type="button" className={`${reached.length > 0 ? "brand-button-outline" : "brand-button"} mt-3 w-full`} onClick={onReplay}>{t("gameReplay")}</button>
     </section>

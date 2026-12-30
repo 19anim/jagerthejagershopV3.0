@@ -1,22 +1,20 @@
 // Draws the running game on a canvas. Knows nothing about scores or rules: it is handed a game from
 // engine.js and shows it. Lengths are in world units, the same ones the engine uses.
-import blossom from "../../assets/game/blossom.webp";
 import deer from "../../assets/game/deer.webp";
-import envelope from "../../assets/game/envelope.webp";
-import firecracker from "../../assets/game/firecracker.webp";
 import goat from "../../assets/game/goat.webp";
-import jar from "../../assets/game/jar.webp";
-import kumquat from "../../assets/game/kumquat.webp";
-import village from "../../assets/game/village.webp";
-import { OBSTACLES, RUNNER } from "./engine";
+import gold from "../../assets/game/gold.webp";
+import { MAGNET_TICKS, OBSTACLES, PARTY_TICKS, RUNNER } from "./engine";
+import { SKINS } from "./skins";
 
-const SOURCES = { blossom, deer, envelope, firecracker, goat, jar, kumquat, village };
+const RUNNERS = { deer, goat, gold };
 const FRAMES = 8; // frame 8 of each sheet is the jump
 const SPRITE_SCALE = 0.36;
-const DRAWN_HEIGHT = { jar: 54, kumquat: 84, firecracker: 42, envelope: 48, blossom: 46 };
 const GROUND = 92; // height of the paving under the runner, more on tall screens
-const VILLAGE = { height: 300, speed: 0.3 };
+const SCENE = { height: 300, speed: 0.3 };
+const SKY_TICKS = 2100; // how long each sky lasts
+const SKY_BLEND = 300;
 const FONT = '"Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif';
+const BANNER_SECONDS = 1.5;
 
 const load = (src) =>
   new Promise((resolve, reject) => {
@@ -26,46 +24,48 @@ const load = (src) =>
     image.src = src;
   });
 
-export const loadArt = async () => {
-  const names = Object.keys(SOURCES);
-  const images = await Promise.all(names.map((name) => load(SOURCES[name])));
+export const loadArt = async (theme) => {
+  const { art, scene, moon } = SKINS[theme];
+  const sources = { scene, ...(moon && { moon }), ...RUNNERS, ...Object.fromEntries(Object.entries(art).map(([kind, [src]]) => [kind, src])) };
+  const names = Object.keys(sources);
+  const images = await Promise.all(names.map((name) => load(sources[name])));
   return Object.fromEntries(names.map((name, i) => [name, images[i]]));
 };
 
-// The village sits back in the dark so the runner and the obstacles stand out.
-const dimmed = (image) => {
+// The houses sit back in the dark so the runner and the obstacles stand out.
+const dimmed = (image, tint) => {
   const canvas = document.createElement("canvas");
   canvas.width = image.width;
   canvas.height = image.height;
   const ctx = canvas.getContext("2d");
   ctx.drawImage(image, 0, 0);
   ctx.globalCompositeOperation = "source-atop";
-  ctx.fillStyle = "rgb(30 6 12 / 0.34)";
+  ctx.fillStyle = tint;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   return canvas;
 };
 
-const PAVING = { w: 160, colours: ["#5b2a1c", "#63301f", "#532518", "#5f2c1d"] };
-const drawPaving = (ground) => {
+const PAVING_WIDTH = 160;
+const drawPaving = (ground, { base, stones, edge }) => {
   const canvas = document.createElement("canvas");
-  canvas.width = PAVING.w * 2;
+  canvas.width = PAVING_WIDTH * 2;
   canvas.height = ground * 2;
   const ctx = canvas.getContext("2d");
   ctx.scale(2, 2);
-  ctx.fillStyle = "#32120d";
-  ctx.fillRect(0, 0, PAVING.w, ground);
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, PAVING_WIDTH, ground);
   // Rows get taller towards the viewer.
   for (let y = 7, h = 17, row = 0; y < ground; y += h, h = Math.round(h * 1.4), row++) {
-    const w = PAVING.w / 2;
+    const w = PAVING_WIDTH / 2;
     for (let i = -1; i < 3; i++) {
-      ctx.fillStyle = PAVING.colours[(row * 2 + (i + 2) % 2) % 4];
+      ctx.fillStyle = stones[(row * 2 + (i + 2) % 2) % 4];
       ctx.fillRect(i * w + (row % 2) * (w / 2) + 1, y, w - 2, h - 2);
     }
   }
-  ctx.fillStyle = "#c2683a";
-  ctx.fillRect(0, 0, PAVING.w, 3);
-  ctx.fillStyle = "#8d4527";
-  ctx.fillRect(0, 3, PAVING.w, 3);
+  edge.forEach((colour, i) => {
+    ctx.fillStyle = colour;
+    ctx.fillRect(0, i * 3, PAVING_WIDTH, 3);
+  });
   return canvas;
 };
 
@@ -75,10 +75,17 @@ const spread = (i, salt) => {
   return n - Math.floor(n);
 };
 
-export const createPainter = (canvas, art, { reduce = false } = {}) => {
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, part) => {
+  const from = channels(a), to = channels(b);
+  return `rgb(${from.map((value, i) => Math.round(value + (to[i] - value) * part)).join(" ")})`;
+};
+
+export const createPainter = (canvas, art, { theme, reduce = false } = {}) => {
   const ctx = canvas.getContext("2d");
-  const back = dimmed(art.village);
-  let scale = 1, width = 0, height = 0, ground = GROUND, paving, sky;
+  const skin = SKINS[theme];
+  const back = dimmed(art.scene, skin.tint);
+  let scale = 1, width = 0, height = 0, ground = GROUND, paving;
 
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -92,11 +99,25 @@ export const createPainter = (canvas, art, { reduce = false } = {}) => {
     width = w / css;
     height = h / css;
     ground = GROUND + Math.round(Math.max(0, height - 900) * 0.4);
-    paving = drawPaving(ground);
-    sky = ctx.createLinearGradient(0, 0, 0, height - ground);
-    sky.addColorStop(0, "#12060d");
-    sky.addColorStop(0.55, "#3b0d15");
-    sky.addColorStop(1, "#8a3418");
+    paving = drawPaving(ground, skin.paving);
+  };
+
+  const halo = (x, y, size, colour, strength) => {
+    const light = ctx.createRadialGradient(x, y, size * 0.08, x, y, size);
+    light.addColorStop(0, `rgb(${colour} / ${strength})`);
+    light.addColorStop(1, `rgb(${colour} / 0)`);
+    ctx.fillStyle = light;
+    ctx.fillRect(x - size, y - size, size * 2, size * 2);
+  };
+
+  const drawSky = (tick) => {
+    const turn = Math.floor(tick / SKY_TICKS), into = tick - turn * SKY_TICKS;
+    const now = skin.skies[turn % skin.skies.length], next = skin.skies[(turn + 1) % skin.skies.length];
+    const part = Math.max(0, into - (SKY_TICKS - SKY_BLEND)) / SKY_BLEND;
+    const sky = ctx.createLinearGradient(0, 0, 0, height - ground);
+    [0, 0.55, 1].forEach((stop, i) => sky.addColorStop(stop, mix(now[i], next[i], part)));
+    ctx.fillStyle = sky;
+    ctx.fillRect(-10, -10, width + 20, height + 20);
   };
 
   const drawStars = () => {
@@ -109,17 +130,25 @@ export const createPainter = (canvas, art, { reduce = false } = {}) => {
     ctx.globalAlpha = 1;
   };
 
-  // Two fireworks take turns, each at a new place every time.
-  const drawFireworks = (time) => {
-    for (let k = 0; k < 2; k++) {
-      const clock = time / 2.6 + k * 0.5;
+  const drawMoon = () => {
+    const size = Math.min(230, height * 0.34), x = width * 0.68, y = Math.max(36, (height - ground) * 0.12);
+    halo(x + size / 2, y + size / 2, size, "255 236 190", 0.26);
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(art.moon, x, y, size, size);
+    ctx.globalAlpha = 1;
+  };
+
+  // Fireworks take turns, each at a new place every time.
+  const drawFireworks = (time, count) => {
+    for (let k = 0; k < count; k++) {
+      const clock = time / 2.6 + k / count;
       const turn = Math.floor(clock), age = clock - turn;
       if (age > 0.75) continue;
       const x = (0.15 + 0.75 * spread(turn, 5 + k)) * width;
       const y = (0.1 + 0.28 * spread(turn, 7 + k)) * (height - ground);
       const open = 1 - (1 - age / 0.75) ** 3;
       const radius = (60 + 50 * spread(turn, 9 + k)) * open;
-      ctx.strokeStyle = ["#ffc65a", "#ff7a4a", "#ffe3b0"][turn % 3];
+      ctx.strokeStyle = ["#ffc65a", "#ff7a4a", "#ffe3b0"][(turn + k) % 3];
       ctx.globalAlpha = 0.75 * (1 - age / 0.75);
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -136,7 +165,7 @@ export const createPainter = (canvas, art, { reduce = false } = {}) => {
 
   const drawHills = (run) => {
     const base = height - ground;
-    ctx.fillStyle = "#2b0a10";
+    ctx.fillStyle = skin.hills;
     ctx.beginPath();
     ctx.moveTo(0, base);
     for (let x = 0; x <= width + 20; x += 20) {
@@ -151,66 +180,180 @@ export const createPainter = (canvas, art, { reduce = false } = {}) => {
     for (let x = -(shift % w); x < width; x += w) ctx.drawImage(image, x, top, w + 0.6, h);
   };
 
-  const drawPetals = (time, run) => {
-    ctx.fillStyle = "#e88a98"; // pink, so nobody takes them for a prize
-    for (let i = 0; i < 12; i++) {
-      const fall = 30 + 26 * spread(i, 11);
-      const span = height - ground + 40;
-      const y = ((spread(i, 12) * span + time * fall) % span) - 20;
-      const across = width + 60;
-      const x = ((((spread(i, 13) * across - run * 0.6 + 22 * Math.sin(time * 1.3 + i)) % across) + across) % across) - 30;
-      ctx.globalAlpha = 0.55;
+  // Petals and leaves tumble, snow falls straighter, sky lanterns rise.
+  const drawDrift = (time, run) => {
+    const { kind, colour } = skin.drift;
+    const rises = kind === "lantern";
+    const count = { snow: 42, lantern: 9 }[kind] || 12;
+    const span = height - ground + 40, across = width + 60;
+    ctx.fillStyle = colour;
+    for (let i = 0; i < count; i++) {
+      const way = spread(i, 12) * span + time * ((rises ? 12 : 30) + 26 * spread(i, 11));
+      const y = (rises ? span - (way % span) : way % span) - 20;
+      const drag = rises ? 0.12 : 0.6;
+      const x = ((((spread(i, 13) * across - run * drag + 22 * Math.sin(time * 1.3 + i)) % across) + across) % across) - 30;
+      ctx.globalAlpha = kind === "snow" ? 0.4 + 0.4 * spread(i, 14) : 0.6;
       ctx.beginPath();
-      ctx.ellipse(x, y, 4, 2.4, time * 1.6 + i, 0, Math.PI * 2);
+      if (kind === "snow") ctx.arc(x, y, 1.4 + 2 * spread(i, 15), 0, Math.PI * 2);
+      else if (rises) ctx.rect(x, y, 8, 11);
+      else ctx.ellipse(x, y, kind === "leaf" ? 6 : 4, 2.6, time * 1.6 + i, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
   };
 
   const shadow = (x, w, strength = 0.4) => {
-    ctx.fillStyle = `rgb(10 2 4 / ${strength})`;
+    ctx.fillStyle = `rgb(6 2 6 / ${strength})`;
     ctx.beginPath();
     ctx.ellipse(x, height - ground + 7, w, 5, 0, 0, Math.PI * 2);
     ctx.fill();
   };
 
-  const place = (name, x, bottom) => {
-    const h = DRAWN_HEIGHT[name], w = (h * art[name].width) / art[name].height;
-    ctx.drawImage(art[name], x - w / 2, height - ground - bottom - h, w, h);
+  const place = (kind, x, bottom, grow = 1) => {
+    const h = skin.art[kind][1] * grow, w = (h * art[kind].width) / art[kind].height;
+    ctx.drawImage(art[kind], x - w / 2, height - ground - bottom - h, w, h);
   };
 
-  const drawRunner = (name, run, y, hidden) => {
+  // Hangs from a cord that goes up out of the picture, and sways a little.
+  const drawHanging = (id, x, time) => {
+    const cord = height - ground - OBSTACLES.hang.from + 6;
+    const h = skin.art.hang[1], w = (h * art.hang.width) / art.hang.height;
+    ctx.save();
+    ctx.translate(x, 0);
+    if (!reduce) ctx.rotate(0.012 * Math.sin(time * 2.2 + id));
+    ctx.strokeStyle = "rgb(243 239 227 / 0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0, cord - h + 3);
+    ctx.stroke();
+    ctx.drawImage(art.hang, -w / 2, cord - h, w, h);
+    ctx.restore();
+  };
+
+  const middle = RUNNER.x + RUNNER.w / 2;
+  const sprite = (name, run, x, y, stretch = 1) => {
     const sheet = art[name];
     const w = sheet.width / (FRAMES + 1), h = sheet.height;
     const frame = y > 0 ? FRAMES : Math.floor(run / 20) % FRAMES;
-    const middle = RUNNER.x + RUNNER.w / 2;
+    const dw = (w * SPRITE_SCALE) / Math.sqrt(stretch), dh = h * SPRITE_SCALE * stretch;
+    ctx.drawImage(sheet, frame * w, 0, w, h, x - dw / 2, height - ground - y - dh + 5, dw, dh);
+  };
+
+  const drawRunner = ({ runner, run, y, stretch, hidden, trail, partying, magnet, time }) => {
     shadow(middle, 38 - Math.min(y / 12, 18), 0.42);
-    if (hidden) return;
-    ctx.drawImage(
-      sheet, frame * w, 0, w, h,
-      middle - (w * SPRITE_SCALE) / 2, height - ground - y - h * SPRITE_SCALE + 5, w * SPRITE_SCALE, h * SPRITE_SCALE
-    );
+    const cy = height - ground - y - 40;
+    if (partying) halo(middle, cy, 118, skin.glow, 0.55);
+    else if (magnet) halo(middle, cy, 88, skin.glow, 0.24);
+    if (magnet) {
+      // Rings closing in on the runner, fading out as the magnet runs dry.
+      ctx.strokeStyle = `rgb(${skin.glow})`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const part = reduce ? (i + 1) / 4 : 1 - ((time * 0.9 + i / 3) % 1);
+        ctx.globalAlpha = 0.5 * (1 - part) * Math.min(1, magnet * 5);
+        ctx.beginPath();
+        ctx.arc(middle, cy, 40 + part * 110, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (partying && !reduce) {
+      trail.forEach((past, i) => {
+        ctx.globalAlpha = 0.1 + 0.09 * i;
+        sprite(runner, past.run, middle - (run - past.run) * 0.8, past.y);
+      });
+      ctx.globalAlpha = 1;
+    }
+    if (!hidden) sprite(runner, run, middle, y, stretch);
+  };
+
+  const drawDust = (x, y, age, seed) => {
+    ctx.fillStyle = skin.paving.edge[0];
+    ctx.globalAlpha = 0.5 * Math.max(0, 1 - age / 0.4);
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.arc(x + (i - 2.5) * (6 + age * 90), y - 2 - age * 46 * spread(i, seed), 3 + 2 * spread(i, 21), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  // A broken obstacle is thrown up and away.
+  const drawThrown = (kind, x, y, age) => {
+    const h = skin.art[kind][1], w = (h * art[kind].width) / art[kind].height;
+    ctx.save();
+    ctx.translate(x + age * 700, y - age * 520 + age * age * 700);
+    ctx.rotate(age * 11);
+    ctx.drawImage(art[kind], -w / 2, -h / 2, w, h);
+    ctx.restore();
   };
 
   const drawEffects = (effects, time, run) => {
     ctx.textAlign = "center";
-    effects.forEach(({ kind, text, x, y, at }) => {
-      const age = time - at;
-      const sx = x - run, sy = height - ground - y;
-      if (kind === "prize") {
-        ctx.globalAlpha = Math.max(0, 1 - age / 0.7);
+    effects.forEach(({ kind, thing, text, x, y, at, seed }) => {
+      const age = time - at, sx = x - run, sy = height - ground - y;
+      ctx.globalAlpha = Math.max(0, 1 - age / 0.7);
+      if (kind === "dust") {
+        if (!reduce) drawDust(sx, sy, age, seed);
+      } else if (kind === "smash") {
+        if (!reduce) drawThrown(thing, sx, sy, age);
+      } else {
         ctx.font = `800 26px ${FONT}`;
-        ctx.fillStyle = "#ffe08a";
-        ctx.fillText(text, Math.max(sx, 40), sy - 26 - age * 60);
-        if (!reduce) {
-          for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2;
-            ctx.fillRect(sx + Math.cos(a) * age * 90 - 2, sy + Math.sin(a) * age * 90 - 2, 4, 4);
-          }
+        ctx.fillStyle = kind === "close" ? "#bff0d8" : "#ffe08a";
+        ctx.fillText(text, Math.max(sx, 60), sy - 26 - age * 60);
+        for (let i = 0; i < 8 && kind === "prize" && !reduce; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          ctx.fillRect(sx + Math.cos(a) * age * 90 - 2, sy + Math.sin(a) * age * 90 - 2, 4, 4);
         }
       }
-      ctx.globalAlpha = 1;
     });
+    ctx.globalAlpha = 1;
+  };
+
+  const drawParty = (time, left) => {
+    const colours = ["#ffc65a", "#ff6a4a", "#7fe0b0", "#ffe9c8", "#ff9ec0"];
+    const across = width + 80;
+    ctx.globalAlpha = Math.min(1, left * 6);
+    for (let i = 0; i < 46; i++) {
+      const x = (((spread(i, 31) * across - time * (260 + 220 * spread(i, 32))) % across) + across) % across;
+      const y = (spread(i, 33) * height + time * (90 + 90 * spread(i, 34))) % (height - ground);
+      ctx.fillStyle = colours[i % 5];
+      ctx.save();
+      ctx.translate(x - 40, y);
+      ctx.rotate(time * 5 + i);
+      ctx.fillRect(-5, -2.5, 10, 5);
+      ctx.restore();
+    }
+    // Warm light from the edges, so the moment is felt without looking away from the runner.
+    const edge = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.42, width / 2, height / 2, Math.max(width, height) * 0.62);
+    edge.addColorStop(0, `rgb(${skin.glow} / 0)`);
+    edge.addColorStop(1, `rgb(${skin.glow} / 0.42)`);
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 1;
+  };
+
+  const drawBanner = ({ text, small, at }, time) => {
+    const age = time - at;
+    if (age > BANNER_SECONDS) return;
+    const grow = reduce ? 1 : 1 + 0.5 * Math.max(0, 1 - age / 0.16);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, age / 0.08, (BANNER_SECONDS - age) / 0.35));
+    ctx.translate(width / 2, Math.max(height * 0.36, 170));
+    ctx.scale(grow, grow);
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    const write = (line, size, y, colour) => {
+      ctx.font = `800 ${size}px ${FONT}`;
+      ctx.lineWidth = size * 0.2;
+      ctx.strokeStyle = "rgb(16 4 10 / 0.72)";
+      ctx.strokeText(line, 0, y, width - 40);
+      ctx.fillStyle = colour;
+      ctx.fillText(line, 0, y, width - 40);
+    };
+    write(text, small ? 64 : 42, 0, "#ffd98a");
+    if (small) write(small, 24, 38, "#fff4e2");
+    ctx.restore();
   };
 
   const drawCount = (text) => {
@@ -221,35 +364,44 @@ export const createPainter = (canvas, art, { reduce = false } = {}) => {
   };
 
   // `run` and `y` are where the runner is right now, between two steps of the game.
-  const draw = ({ game, run, y, runner, time, effects = [], shake = 0, count }) => {
-    if (!sky) return;
+  const draw = ({ game, run, y, stretch, runner, time, effects = [], trail = [], banner, shake = 0, count }) => {
+    if (!paving) return;
+    const tick = game?.tick || 0;
+    const left = (until, whole) => (game && !game.over ? Math.max(0, until - tick) / whole : 0);
+    const party = left(game?.partyUntil, PARTY_TICKS), magnet = left(game?.magnetUntil, MAGNET_TICKS);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (shake > 0 && !reduce) ctx.translate(Math.sin(time * 90) * 7 * shake, Math.cos(time * 70) * 4 * shake);
-    ctx.fillStyle = sky;
-    ctx.fillRect(-10, -10, width + 20, height + 20);
+    drawSky(tick);
     drawStars();
-    if (!reduce) drawFireworks(time);
+    if (art.moon) drawMoon();
+    if (skin.fireworks && !reduce) drawFireworks(time, 2);
     drawHills(run);
-    const w = (VILLAGE.height * back.width) / back.height;
-    tiled(back, run * VILLAGE.speed + w * 0.16, w, height - ground - VILLAGE.height + 6, VILLAGE.height);
-    tiled(paving, run, PAVING.w, height - ground, ground);
+    const w = (SCENE.height * back.width) / back.height;
+    tiled(back, run * SCENE.speed + w * 0.16, w, height - ground - SCENE.height + 6, SCENE.height);
+    tiled(paving, run, PAVING_WIDTH, height - ground, ground);
 
-    game?.obstacles.forEach(({ kind, x }) => {
-      const middle = x + OBSTACLES[kind].w / 2 - run;
-      if (middle < -80 || middle > width + 80) return;
-      shadow(middle, OBSTACLES[kind].w * 0.62);
-      place(kind, middle, -3);
+    game?.obstacles.forEach(({ id, kind, x }) => {
+      const at = x + OBSTACLES[kind].w / 2 - run;
+      if (at < -80 || at > width + 80) return;
+      shadow(at, OBSTACLES[kind].w * 0.62, kind === "hang" ? 0.22 : 0.4);
+      if (kind === "hang") drawHanging(id, at, time);
+      else place(kind, at, -3);
     });
     game?.prizes.forEach(({ id, kind, x, y: up }) => {
-      const sx = x - run;
-      if (sx < -60 || sx > width + 60) return;
-      place(kind, sx, up - DRAWN_HEIGHT[kind] / 2 + (reduce ? 0 : 3 * Math.sin(time * 4 + id)));
+      const at = x - run;
+      if (at < -60 || at > width + 60) return;
+      const power = kind === "magnet" || kind === "heart";
+      if (power) halo(at, height - ground - up, 58, "255 244 214", 0.55);
+      const grow = power && !reduce ? 1 + 0.06 * Math.sin(time * 7) : 1;
+      place(kind, at, up - (skin.art[kind][1] * grow) / 2 + (reduce ? 0 : 3 * Math.sin(time * 4 + id)), grow);
     });
     // Blinks while a hit cannot hurt again.
-    const safe = game && !game.over && game.tick < game.safeUntil;
-    drawRunner(runner, run, y, safe && Math.floor(game.tick / 6) % 2 === 1);
-    if (!reduce) drawPetals(time, run);
+    const safe = game && !game.over && !party && tick < game.safeUntil;
+    drawRunner({ runner, run, y, stretch, trail, partying: party > 0, magnet, time, hidden: safe && Math.floor(tick / 6) % 2 === 1 });
+    if (!reduce) drawDrift(time, run);
+    if (party && !reduce) drawParty(time, party);
     drawEffects(effects, time, run);
+    if (banner) drawBanner(banner, time);
     if (count) drawCount(count);
   };
 

@@ -1,9 +1,15 @@
 import { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import SeasonProducts from "../components/admin-shop3d-theme/season-products.component";
+import Shop3dThemeSelect from "../components/admin-shop3d-theme/shop3d-theme-select.component";
+import SeasonChoice from "../components/season/season-choice.component";
 import { CategoriesContext } from "../context/categories.context";
 import { useLocale } from "../context/locale.context";
 import { forgetGameConfig } from "../hooks/useGameConfig.hook";
 import { errorText, gameApi } from "../services/game.api";
 import { categoryTitle } from "../utils/category.utils";
+import { SKINS } from "../utils/game/skins";
+import { THEMES } from "../utils/shop3d/themes";
 
 const MAX_TIERS = 6;
 
@@ -65,19 +71,24 @@ const Tier = ({ tier, categories, canRemove, onChange, onRemove }) => {
   );
 };
 
+const GAME_THEMES = ["season", ...THEMES];
+
 const AdminGamePage = () => {
-  const { t } = useLocale();
+  const { t, localize } = useLocale();
   const { categories } = useContext(CategoriesContext);
-  const [config, setConfig] = useState(null);
+  const [saved, setSaved] = useState(null); // what the shop uses now
+  const [config, setConfig] = useState(null); // the form, which may hold changes not saved yet
+  const [quickStatus, setQuickStatus] = useState("");
   const [given, setGiven] = useState(0);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
     gameApi
       .adminConfig()
-      .then(({ givenThisWeek, ...saved }) => {
+      .then(({ givenThisWeek, ...answer }) => {
         setGiven(givenThisWeek);
-        setConfig(saved);
+        setSaved(answer);
+        setConfig(answer);
       })
       .catch(() => setStatus(t("adminGameLoadFailed")));
   }, []);
@@ -86,6 +97,22 @@ const AdminGamePage = () => {
     setStatus("");
     setConfig({ ...config, ...change });
   };
+  // The switch and the season of the game work at once, without sending what is half typed below.
+  const setQuick = async (change) => {
+    const before = saved;
+    setQuickStatus("");
+    setSaved({ ...saved, ...change });
+    try {
+      const answer = await gameApi.saveConfig({ ...before, ...change });
+      setSaved(answer);
+      setConfig((form) => ({ ...form, enabled: answer.enabled, theme: answer.theme }));
+      forgetGameConfig();
+      setQuickStatus(t("adminGameSaved"));
+    } catch (error) {
+      setSaved(before);
+      setQuickStatus(errorText(error, t("adminGameSaveFailed")));
+    }
+  };
   const setTier = (index, tier) => set({ tiers: config.tiers.map((other, i) => (i === index ? tier : other)) });
   const addTier = () => set({ tiers: [...config.tiers, { score: (config.tiers.at(-1).score || 0) + 1000, type: "SHIPPING", amount: 20000, percent: 0, maxDiscount: 0, minOrder: 0, categories: [] }] });
 
@@ -93,7 +120,9 @@ const AdminGamePage = () => {
     event.preventDefault();
     setStatus("");
     try {
-      setConfig(await gameApi.saveConfig(config));
+      const answer = await gameApi.saveConfig(config);
+      setSaved(answer);
+      setConfig(answer);
       forgetGameConfig();
       setStatus(t("adminGameSaved"));
     } catch (error) {
@@ -104,11 +133,34 @@ const AdminGamePage = () => {
   return (
     <section className="wrap max-w-5xl py-10">
       <h1 className="section-title mb-7">{t("adminGameTitle")}</h1>
+      <div className="mb-5"><Shop3dThemeSelect /></div>
       {!config && status && <p role="alert">{status}</p>}
+      {saved && (
+        <div className="brand-panel mb-5 grid gap-6 p-5 md:p-7">
+          <Switch label={t("adminGameEnabled")} help={t("adminGameEnabledHelp")} checked={saved.enabled} onChange={(enabled) => setQuick({ enabled })} />
+          <SeasonChoice
+            name="game-theme"
+            legend={t("adminGameTheme")}
+            help={t("adminGameThemeHelp")}
+            options={GAME_THEMES.map((theme) => ({
+              value: theme, icon: "sync-outline", scene: SKINS[theme]?.scene, art: SKINS[theme]?.art.low[0],
+              label: t(theme === "season" ? "adminGameTheme_season" : `gameTitle_${theme}`),
+            }))}
+            value={saved.theme}
+            onChange={(theme) => setQuick({ theme })}
+          />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {saved.enabled && (
+              <Link className="brand-button-outline" to={localize(`/game${saved.theme === "season" ? "" : `?theme=${saved.theme}`}`)}>{t("adminGameTry")}</Link>
+            )}
+            <span role="status" className="text-sm text-soft">{quickStatus}</span>
+          </div>
+        </div>
+      )}
+      <SeasonProducts />
       {config && (
         <form onSubmit={save} className="grid gap-5">
           <div className="brand-panel grid gap-5 p-5 md:p-7">
-            <Switch label={t("adminGameEnabled")} help={t("adminGameEnabledHelp")} checked={config.enabled} onChange={(enabled) => set({ enabled })} />
             <Switch label={t("adminGameRewards")} help={t("adminGameRewardsHelp")} checked={config.rewardsEnabled} onChange={(rewardsEnabled) => set({ rewardsEnabled })} />
             <p className="max-w-[72ch] rounded-[14px] bg-raise p-4 text-sm">{t("adminGameLaw")}</p>
             <div className="grid gap-4 sm:grid-cols-2">
