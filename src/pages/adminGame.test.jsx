@@ -24,7 +24,7 @@ const save = () => fireEvent.submit(document.querySelector("form"));
 
 describe("AdminGamePage", () => {
   beforeEach(() => {
-    gameApi.adminConfig.mockReset().mockResolvedValue({ enabled: true, theme: "tet", rewardsEnabled: false, weeklyLimit: 30, voucherDays: 7, tiers: [tier(500), tier(1000)], givenThisWeek: 4 });
+    gameApi.adminConfig.mockReset().mockResolvedValue({ enabled: true, theme: "tet", rewardsEnabled: false, weeklyLimit: 30, voucherDays: 7, orderBonus: true, tiers: [tier(500), tier(1000)], givenThisWeek: 4 });
     gameApi.saveConfig.mockReset().mockImplementation(async (config) => config);
   });
 
@@ -43,9 +43,10 @@ describe("AdminGamePage", () => {
     fireEvent.change(within(second).getByLabelText("Loại quà"), { target: { value: "BILL" } });
     fireEvent.change(within(second).getByLabelText("Phần trăm giảm"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("switch", { name: /Phát mã giảm giá/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /Thêm mã khi mua hàng/ }));
     save();
     expect(gameApi.saveConfig).toHaveBeenCalledWith({
-      enabled: true, theme: "tet", rewardsEnabled: true, weeklyLimit: 30, voucherDays: 7,
+      enabled: true, theme: "tet", rewardsEnabled: true, weeklyLimit: 30, voucherDays: 7, orderBonus: false,
       tiers: [{ ...tier(300), categories: ["c1"] }, { ...tier(1000), type: "BILL", amount: 0, percent: 12 }],
     });
     expect(await screen.findByText("Đã lưu.")).toBeInTheDocument();
@@ -64,6 +65,14 @@ describe("AdminGamePage", () => {
     fireEvent.click(screen.getAllByRole("switch")[0]);
     expect(gameApi.saveConfig.mock.calls[1][0]).toMatchObject({ enabled: false, theme: "christmas" });
     await waitFor(() => expect(screen.queryByRole("link", { name: "Chơi thử" })).toBeNull());
+  });
+
+  it("offers the night shift next to every season of the running game", async () => {
+    await open();
+    expect(within(screen.getByRole("group", { name: "Game đang chạy" })).getAllByRole("radio")).toHaveLength(6);
+    fireEvent.click(screen.getByRole("radio", { name: "Ca đêm ở tiệm" }));
+    expect(gameApi.saveConfig.mock.calls[0][0].theme).toBe("night");
+    expect(await screen.findByRole("link", { name: "Chơi thử" })).toHaveAttribute("href", "/vi/game?theme=night");
   });
 
   it("goes back to the old season when saving fails", async () => {

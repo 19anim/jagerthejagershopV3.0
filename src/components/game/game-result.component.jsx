@@ -30,8 +30,9 @@ const Claimed = ({ voucher }) => {
 
 // After a run: the score, and the rewards it reached when the shop is giving any.
 // `outcome.status`: "ready" has a result the server accepted, "checking" is waiting for it,
-// "failed" can be sent again, "local" is a run the server does not know.
-const GameResult = ({ outcome, progress, theme, config, onReplay, onRetry }) => {
+// "failed" can be sent again, "local" is a run the server does not know. `heading` and `children` are
+// for what one game has to tell; `progress` is only there in the running game.
+const GameResult = ({ outcome, progress, theme, config, heading, children, onReplay, onRetry, onClaimed }) => {
   const { localize, t } = useLocale();
   const { isLoggedIn, isAuthLoading } = useContext(UserContext);
   const { categories } = useContext(CategoriesContext);
@@ -54,7 +55,9 @@ const GameResult = ({ outcome, progress, theme, config, onReplay, onRetry }) => 
     setIsSending(true);
     setError("");
     try {
-      setVoucher(await gameApi.claim(result, picked));
+      const won = await gameApi.claim(result, picked);
+      setVoucher(won);
+      onClaimed?.(won);
       clearPending();
     } catch (failure) {
       setError(errorText(failure, t("gameServerFailed")));
@@ -66,6 +69,7 @@ const GameResult = ({ outcome, progress, theme, config, onReplay, onRetry }) => 
 
   return (
     <section className="brand-panel game-panel" aria-labelledby="game-score">
+      {heading}
       <h1 id="game-score" className="section-title tabular-nums">{score.toLocaleString("vi-VN")} {t("gamePoints")}</h1>
       {isBest && <p className="mt-1 font-semibold text-[var(--gold)]">{t("gameNewBest")}</p>}
 
@@ -95,7 +99,7 @@ const GameResult = ({ outcome, progress, theme, config, onReplay, onRetry }) => 
                     </label>
                   ))}
                 </fieldset>
-                <p className="mt-3 text-sm text-soft">{t("gameWeekly").replace("{days}", config.voucherDays)}</p>
+                <p className="mt-3 text-sm text-soft">{t("gameWeekly").replace("{days}", config.voucherDays)}{config.orderBonus && ` ${t("gameOrderBonus")}`}</p>
                 {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
                 <button type="button" className="brand-button mt-4 w-full" disabled={status === "checking" || isSending || isAuthLoading} onClick={claim}>
                   {t(status === "checking" ? "gameChecking" : isLoggedIn || isAuthLoading ? "gameClaim" : "gameSignInToClaim")}
@@ -112,15 +116,16 @@ const GameResult = ({ outcome, progress, theme, config, onReplay, onRetry }) => 
         )}
       </div>
 
-      {progress.openedGold && (
+      {progress?.openedGold && (
         <p role="status" className="mt-5 flex items-center gap-3 rounded-[14px] bg-white/5 px-4 py-2 font-semibold text-[var(--gold)]">
           <RunnerImage name="gold" running className="h-14 flex-none" />
           {t("gameGoldOpened")}
         </p>
       )}
-      <GameMissions {...progress} theme={theme} />
+      {progress && <GameMissions {...progress} theme={theme} />}
 
       <button type="button" className={`${reached.length > 0 ? "brand-button-outline" : "brand-button"} mt-3 w-full`} onClick={onReplay}>{t("gameReplay")}</button>
+      {children}
     </section>
   );
 };

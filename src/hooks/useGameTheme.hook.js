@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { THEMES } from "../utils/shop3d/themes";
+import { GAMES } from "../utils/game/choice";
 import { useGameConfig } from "./useGameConfig.hook";
 import { useShop3dSettings } from "./useShop3dTheme.hook";
 
@@ -9,10 +9,10 @@ export const FALLBACK = "tet";
 
 const remembered = () => {
   const saved = localStorage.getItem(KEY);
-  return THEMES.includes(saved) ? saved : FALLBACK;
+  return GAMES.includes(saved) ? saved : FALLBACK;
 };
 
-// Which season the mini game wears: ?theme= to try one, else the admin's choice, which may be to
+// Which mini game is on, and in which season: ?theme= to try one, else the admin's choice, which may be to
 // follow the shop. When the shop wears nothing, the game stays with Tết.
 export const useGameTheme = () => {
   const { search } = useLocation();
@@ -22,8 +22,8 @@ export const useGameTheme = () => {
   const follows = config.theme === "season";
   const isKnown = !config.isLoading && Boolean(config.theme) && !(follows && shop.isLoading);
   const chosen = follows ? shop.theme || FALLBACK : config.theme;
-  const theme = isKnown && THEMES.includes(chosen) ? chosen : remembered();
-  const isTrying = THEMES.includes(override);
+  const theme = isKnown && GAMES.includes(chosen) ? chosen : remembered();
+  const isTrying = GAMES.includes(override);
   useEffect(() => {
     if (isKnown && !isTrying) localStorage.setItem(KEY, theme);
   }, [isKnown, isTrying, theme]);

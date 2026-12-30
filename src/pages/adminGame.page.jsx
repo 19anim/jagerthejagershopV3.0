@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import nightPhoto from "../assets/night/sign-flicker.webp";
 import SeasonProducts from "../components/admin-shop3d-theme/season-products.component";
 import Shop3dThemeSelect from "../components/admin-shop3d-theme/shop3d-theme-select.component";
 import SeasonChoice from "../components/season/season-choice.component";
@@ -8,8 +9,8 @@ import { useLocale } from "../context/locale.context";
 import { forgetGameConfig } from "../hooks/useGameConfig.hook";
 import { errorText, gameApi } from "../services/game.api";
 import { categoryTitle } from "../utils/category.utils";
+import { GAMES, NIGHT } from "../utils/game/choice";
 import { SKINS } from "../utils/game/skins";
-import { THEMES } from "../utils/shop3d/themes";
 
 const MAX_TIERS = 6;
 
@@ -71,7 +72,7 @@ const Tier = ({ tier, categories, canRemove, onChange, onRemove }) => {
   );
 };
 
-const GAME_THEMES = ["season", ...THEMES];
+const GAME_THEMES = ["season", ...GAMES];
 
 const AdminGamePage = () => {
   const { t, localize } = useLocale();
@@ -143,7 +144,7 @@ const AdminGamePage = () => {
             legend={t("adminGameTheme")}
             help={t("adminGameThemeHelp")}
             options={GAME_THEMES.map((theme) => ({
-              value: theme, icon: "sync-outline", scene: SKINS[theme]?.scene, art: SKINS[theme]?.art.low[0],
+              value: theme, icon: "sync-outline", scene: SKINS[theme]?.scene, art: SKINS[theme]?.art.low[0], photo: theme === NIGHT && nightPhoto,
               label: t(theme === "season" ? "adminGameTheme_season" : `gameTitle_${theme}`),
             }))}
             value={saved.theme}
@@ -167,6 +168,7 @@ const AdminGamePage = () => {
               <NumberField label={`${t("adminGameWeekly")}. ${t("adminGameGiven").replace("{n}", given)}`} max={10000} value={config.weeklyLimit} onChange={(weeklyLimit) => set({ weeklyLimit })} />
               <NumberField label={t("adminGameDays")} min={1} max={90} value={config.voucherDays} onChange={(voucherDays) => set({ voucherDays })} />
             </div>
+            <Switch label={t("adminGameOrderBonus")} help={t("adminGameOrderBonusHelp")} checked={config.orderBonus !== false} onChange={(orderBonus) => set({ orderBonus })} />
           </div>
           <div className="brand-panel p-5 md:p-7">
             <h2 className="mb-4 font-heading text-2xl font-bold">{t("adminGameTiers")}</h2>

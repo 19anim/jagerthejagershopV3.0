@@ -65,3 +65,31 @@
   .game-band-envelope:nth-of-type(1) { margin-right: 46px; margin-bottom: -16px; }
   .game-band-envelope:nth-of-type(3) { display: none; }
 }
+
+/* The night shift: a customer at the door, until the lamp blinks. */
+.game-band-night { background: #060a08; }
+.game-band-night .game-band-copy { display: flex; min-height: 560px; flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 56px; }
+.game-band-night .game-band-copy > p { max-width: 34ch; color: #cfdedd; }
+.game-band-night .game-band-copy ul { max-width: 440px; }
+.night-band-art { position: absolute; inset: 0 0 0 auto; width: min(62%, 1100px); animation: night-band-lamp 7s linear infinite; }
+.night-band-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.night-band-art img:last-child { opacity: 0; animation: night-band-thing 7s linear infinite; }
+.night-band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #060a08, transparent 30%, transparent 88%, #060a08); }
+
+@keyframes night-band-lamp {
+  0%, 61.9%, 64%, 71.9%, 74%, 100% { filter: none; }
+  62%, 63.9%, 72%, 73.9% { filter: brightness(0.12); }
+}
+@keyframes night-band-thing {
+  0%, 62.9%, 73%, 100% { opacity: 0; }
+  63%, 72.9% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-band-art,
+  .night-band-art img:last-child { animation: none; }
+}
+@media (max-width: 767px) {
+  .game-band-night .game-band-copy { min-height: 0; padding-block: 34px 380px; }
+  .night-band-art { inset: auto 0 0; width: 100%; height: 360px; }
+  .night-band-art::after { background: linear-gradient(#060a08, transparent 22%); }
+}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { rewardTerms, rewardText } from "./rewards";
+import { rewardTerms, rewardText, priceWith } from "./rewards";
 import { readPending, readRunner, savePending, saveRunner } from "./session";
 import { afterSignIn, clearAfterSignIn, returnAfterSignIn } from "../after-sign-in";
 
@@ -57,5 +57,21 @@ describe("what the game remembers", () => {
     expect(afterSignIn()).toBe("/user/userInformation");
     clearAfterSignIn();
     expect(afterSignIn()).toBe("/user/userInformation");
+  });
+});
+
+describe("priceWith", () => {
+  const product = { priceInInteger: 500000, category: "c1" };
+  const bill = { type: "BILL", percent: 10, maxDiscount: 0, minOrder: 0, categories: [] };
+  it("takes the voucher off one product, up to its most", () => {
+    expect(priceWith(bill, product)).toBe(450000);
+    expect(priceWith({ ...bill, maxDiscount: 30000 }, product)).toBe(470000);
+    expect(priceWith({ ...bill, categories: ["c1"] }, { ...product, category: { _id: "c1" } })).toBe(450000);
+  });
+  it("shows nothing when the voucher does not fit the product", () => {
+    expect(priceWith(null, product)).toBeNull();
+    expect(priceWith({ type: "SHIPPING", amount: 20000 }, product)).toBeNull();
+    expect(priceWith({ ...bill, minOrder: 600000 }, product)).toBeNull();
+    expect(priceWith({ ...bill, categories: ["c2"] }, product)).toBeNull();
   });
 });
