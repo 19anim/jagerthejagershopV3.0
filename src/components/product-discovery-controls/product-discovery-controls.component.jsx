@@ -1,62 +1,75 @@
-import { DEFAULT_PRODUCT_SORT } from "../../utils/product.utils";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { useLocale } from "../../context/locale.context";
+import { categoryTitle } from "../../utils/category.utils";
+import { VOLUME_GROUPS, volumeGroup } from "../../utils/product.utils";
 
-const ProductDiscoveryControls = ({
-  categories,
-  filters,
-  onFiltersChange,
-  showCategoryFilter = true,
-}) => {
-  const { t } = useLocale();
-  const updateFilter = (key, value) => onFiltersChange({ ...filters, [key]: value });
+const SORT_LABELS = [
+  ["best-selling", "sortBestSelling"],
+  ["newest", "sortNewest"],
+  ["price-asc", "sortPriceAsc"],
+  ["price-desc", "sortPriceDesc"],
+];
+
+// `products` is the list before filtering: it decides which volumes are worth offering.
+const ProductDiscoveryControls = ({ categories, activeSlug, products, filters, onFilterChange, search }) => {
+  const { localize, t } = useLocale();
+  const tabs = useRef(null);
+  const volumes = VOLUME_GROUPS.filter(
+    (group) => group === filters.volume || products.some((product) => volumeGroup(product) === group)
+  );
+  const showVolumes = volumes.length > 1 || Boolean(filters.volume);
+
+  // The chosen category can start outside the visible part of the row on phones.
+  useEffect(() => {
+    const active = tabs.current?.querySelector("[aria-current]");
+    if (active) tabs.current.scrollLeft = active.offsetLeft - 16;
+  }, [activeSlug, categories]);
+
+  // A volume means nothing for glasses or lighters, so it does not follow to another category.
+  const kept = new URLSearchParams(search);
+  kept.delete("vol");
+  const suffix = kept.size ? `?${kept}` : "";
+  const tab = (slug, label) => (
+    <Link key={slug} to={`${localize(`/products/${slug}`)}${suffix}`} aria-current={(activeSlug || "all") === slug ? "page" : undefined}>
+      {label}
+    </Link>
+  );
 
   return (
-    <div className="mb-6 grid gap-3 border border-warmGold/25 bg-mainGreen p-4 md:grid-cols-[1fr_180px_180px]">
-      <input
-        className="border border-white/15 bg-[#14231d] px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange"
-        onChange={(event) => updateFilter("searchTerm", event.target.value)}
-        placeholder={t("searchProducts")}
-        type="search"
-        value={filters.searchTerm}
-      />
-      {showCategoryFilter && (
-        <select
-          className="border border-white/15 bg-[#14231d] px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange"
-          onChange={(event) => updateFilter("category", event.target.value)}
-          value={filters.category}
-        >
-          <option value="ALL">{t("allCategories")}</option>
-          {categories.map((category) => (
-            <option key={category._id} value={category._id}>{category.name}</option>
-          ))}
+    <div className="catalogue-filters">
+      <label className="catalogue-search">
+        <span className="sr-only">{t("searchProducts")}</span>
+        <ion-icon name="search-outline"></ion-icon>
+        <input
+          type="search"
+          value={filters.searchTerm}
+          onChange={(event) => onFilterChange("searchTerm", event.target.value)}
+          placeholder={t("searchProducts")}
+        />
+      </label>
+      <div className="catalogue-options">
+        <label className="catalogue-check">
+          <input type="checkbox" checked={filters.inStockOnly} onChange={(event) => onFilterChange("inStockOnly", event.target.checked)} />
+          {t("inStockOnly")}
+        </label>
+        <select aria-label={t("sortBy")} value={filters.sortBy} onChange={(event) => onFilterChange("sortBy", event.target.value)}>
+          {SORT_LABELS.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
         </select>
+      </div>
+      <nav ref={tabs} className="catalogue-tabs" aria-label={t("categories")}>
+        {tab("all", t("allCategories"))}
+        {categories.map((category) => tab(category.slug, categoryTitle(category)))}
+      </nav>
+      {showVolumes && (
+        <div className="catalogue-volumes" role="group" aria-label={t("volume")}>
+          {["", ...volumes].map((group) => (
+            <button key={group} type="button" aria-pressed={filters.volume === group} onClick={() => onFilterChange("volume", group)}>
+              {t(`volume_${group || "all"}`)}
+            </button>
+          ))}
+        </div>
       )}
-      <select
-        className="border border-white/15 bg-[#14231d] px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange"
-        onChange={(event) => updateFilter("sortBy", event.target.value)}
-        value={filters.sortBy || DEFAULT_PRODUCT_SORT}
-      >
-        <option value="newest">{t("sortNewest")}</option>
-        <option value="price-asc">{t("sortPriceAsc")}</option>
-        <option value="price-desc">{t("sortPriceDesc")}</option>
-        <option value="best-selling">{t("sortBestSelling")}</option>
-      </select>
-      <label className="flex items-center gap-2 text-sm text-cream/80">
-        <input
-          checked={filters.inStockOnly}
-          onChange={(event) => updateFilter("inStockOnly", event.target.checked)}
-          type="checkbox"
-        />
-        {t("inStockOnly")}
-      </label>
-      <label className="flex items-center gap-2 text-sm text-cream/80">
-        <input
-          checked={filters.bestSellerOnly}
-          onChange={(event) => updateFilter("bestSellerOnly", event.target.checked)}
-          type="checkbox"
-        />
-        {t("bestSeller")}
-      </label>
     </div>
   );
 };

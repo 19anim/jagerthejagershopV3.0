@@ -5,6 +5,7 @@ import AssetFilters from "../components/admin-assets/AssetFilters.component";
 import AssetUploadPanel from "../components/admin-assets/AssetUploadPanel.component";
 import AssetLibrary from "../components/admin-assets/AssetLibrary.component";
 import AssetDetailPanel from "../components/admin-assets/AssetDetailPanel.component";
+import SeasonProducts from "../components/admin-shop3d-theme/season-products.component";
 import Shop3dThemeSelect from "../components/admin-shop3d-theme/shop3d-theme-select.component";
 
 const AdminAssetsPage = () => {
@@ -100,22 +101,22 @@ const AdminAssetsPage = () => {
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-10 md:px-8">
       <div className="mb-8">
-        <p className="brand-kicker mb-2">{t("adminAssetsEyebrow")}</p>
-        <h1 className="font-heading text-3xl font-bold uppercase text-cream">{t("adminAssets")}</h1>
+        <h1 className="font-heading text-3xl font-bold text-cream">{t("adminAssets")}</h1>
       </div>
 
       <Shop3dThemeSelect />
+      <SeasonProducts />
 
       {errorMessage && <p className="mb-4 text-red-300">{errorMessage}</p>}
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)]">
-        <div className="border border-warmGold/25 bg-mainGreen shadow-2xl">
+        <div className="border border-edge bg-mainGreen rounded-[20px]">
           <AssetUploadPanel selectedAsset={selectedAsset} onUpload={handleUpload} />
           <AssetFilters filters={filters} onChange={setFilters} />
           <AssetLibrary assets={assets} selectedAssetId={selectedAssetId} onSelect={setSelectedAssetId} />
         </div>
 
-        <div className="border border-warmGold/25 bg-mainGreen shadow-2xl">
+        <div className="border border-edge bg-mainGreen rounded-[20px]">
           <AssetDetailPanel
             asset={selectedAsset}
             usage={usage}

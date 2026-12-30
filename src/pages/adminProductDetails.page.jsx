@@ -128,8 +128,7 @@ const AdminProductDetailsPage = () => {
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-10 md:px-8">
       <div className="mb-8">
-        <p className="brand-kicker mb-2">{t("adminProductDetailsEyebrow")}</p>
-        <h1 className="font-heading text-3xl font-bold uppercase text-cream">
+        <h1 className="font-heading text-3xl font-bold text-cream">
           {t("adminProductDetails")}
         </h1>
       </div>
@@ -142,14 +141,14 @@ const AdminProductDetailsPage = () => {
 
       <div className="grid gap-8 lg:grid-cols-[420px_1fr]">
         <form className="brand-panel flex flex-col gap-5 p-5 md:p-8" onSubmit={handleSubmit}>
-          <h2 className="font-heading text-xl font-bold uppercase">
+          <h2 className="font-heading text-xl font-bold">
             {editingDescriptionId ? t("editProductDetail") : t("addProductDetail")}
           </h2>
           <div className="flex flex-col gap-2 text-sm">
-            <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">
+            <span className="text-sm font-medium text-soft">
               {t("assignedProducts")}
             </span>
-            <div className="max-h-64 overflow-y-auto border border-white/15 bg-[#14231d] p-3">
+            <div className="max-h-64 overflow-y-auto border border-edge bg-night p-3 rounded-[20px]">
               {assignableProducts.map((product) => (
                 <label className="mb-3 flex items-start gap-3 last:mb-0" key={product._id}>
                   <input
@@ -160,24 +159,24 @@ const AdminProductDetailsPage = () => {
                   />
                   <span>
                     <span className="block font-bold text-cream">{product.name}</span>
-                    <span className="text-xs text-cream/50">{product.category?.name || "-"}</span>
+                    <span className="text-xs text-soft">{product.category?.name || "-"}</span>
                   </span>
                 </label>
               ))}
               {assignableProducts.length === 0 && (
-                <p className="text-cream/60">{t("noAssignableProducts")}</p>
+                <p className="text-soft">{t("noAssignableProducts")}</p>
               )}
             </div>
-            <p className="text-xs text-cream/50">
+            <p className="text-xs text-soft">
               {form.productIds.length} {t("selectedProducts")}
             </p>
           </div>
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">
+            <span className="text-sm font-medium text-soft">
               {t("detailTitle")}
             </span>
             <input
-              className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange"
+              className="border border-edge bg-night px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]"
               onChange={(event) =>
                 setForm((current) => ({ ...current, descriptionTitle: event.target.value }))
               }
@@ -187,11 +186,11 @@ const AdminProductDetailsPage = () => {
             />
           </label>
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">
+            <span className="text-sm font-medium text-soft">
               {t("detailText")}
             </span>
             <textarea
-              className="min-h-40 border border-white/15 bg-[#14231d] px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange"
+              className="min-h-40 border border-edge bg-night px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]"
               onChange={(event) =>
                 setForm((current) => ({ ...current, description: event.target.value }))
               }
@@ -215,12 +214,12 @@ const AdminProductDetailsPage = () => {
         </form>
 
         <div className="brand-panel overflow-hidden">
-          <div className="border-b border-white/10 px-5 py-4">
-            <h2 className="font-heading text-xl font-bold uppercase">{t("productDetailList")}</h2>
+          <div className="border-b border-edge px-5 py-4">
+            <h2 className="font-heading text-xl font-bold">{t("productDetailList")}</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-[#14231d] font-heading text-xs uppercase tracking-wider text-cream">
+              <thead className="bg-night text-sm text-cream">
                 <tr>
                   <th className="p-3">{t("assignedProducts")}</th>
                   <th className="p-3">{t("category")}</th>
@@ -230,7 +229,7 @@ const AdminProductDetailsPage = () => {
               </thead>
               <tbody>
                 {descriptions.map((description) => (
-                  <tr className="border-b border-white/10 text-cream/80" key={description._id}>
+                  <tr className="border-b border-edge text-cream/80" key={description._id}>
                     <td className="p-3 font-bold text-cream">
                       {(description.products || []).map((product) => product.name).join(", ") ||
                         "-"}
@@ -265,7 +264,7 @@ const AdminProductDetailsPage = () => {
             </table>
           </div>
           {descriptions.length === 0 && (
-            <p className="p-5 text-cream/65">{t("emptyProductDetails")}</p>
+            <p className="p-5 text-soft">{t("emptyProductDetails")}</p>
           )}
         </div>
       </div>

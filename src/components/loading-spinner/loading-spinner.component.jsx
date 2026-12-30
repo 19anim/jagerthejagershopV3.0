@@ -4,11 +4,9 @@ import { useLocale } from "../../context/locale.context";
 const LoadingSpinner = () => {
   const { t } = useLocale();
   return (
-    <div className="flex flex-col justify-center items-center">
+    <div role="status" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-soft">
       <div className="loading-spinner" aria-hidden="true" />
-      <div className=" inline-block">
-        <p className="loading-spinner--text">{t("loading")}</p>
-      </div>
+      <p>{t("loading")}</p>
     </div>
   );
 };

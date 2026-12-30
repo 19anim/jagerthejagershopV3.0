@@ -3,21 +3,24 @@ import { useLocation } from "react-router-dom";
 import { settingsApi } from "../services/settings.api";
 import { resolveTheme } from "../utils/shop3d/themes";
 
-// The seasonal theme to show: ?theme= override, else the admin setting, else by date.
-// A failed request (e.g. an older backend without the route) just means "auto".
-export const useShop3dTheme = (now) => {
+// The season to show (?theme= override, else the admin setting, else by date) and the products
+// the admin picked for each season. A failed request (e.g. an older backend without the route)
+// just means "auto" with no picks.
+export const useShop3dSettings = (now) => {
   const { search } = useLocation();
   const override = new URLSearchParams(search).get("theme") || undefined;
-  const [setting, setSetting] = useState("auto");
+  const [settings, setSettings] = useState({ setting: "auto", seasonProducts: {}, isLoading: true });
   useEffect(() => {
     let alive = true;
-    settingsApi
-      .getShop3dTheme()
-      .then((data) => alive && setSetting(data?.shop3dTheme || "auto"))
-      .catch(() => {});
+    const done = (data) =>
+      alive && setSettings({ setting: data?.shop3dTheme || "auto", seasonProducts: data?.seasonProducts || {}, isLoading: false });
+    settingsApi.getShop3dTheme().then(done).catch(() => done());
     return () => {
       alive = false;
     };
   }, []);
-  return resolveTheme(setting, now || new Date(), override);
+  const { setting, ...rest } = settings;
+  return { ...rest, theme: resolveTheme(setting, now || new Date(), override) };
 };
+
+export const useShop3dTheme = (now) => useShop3dSettings(now).theme;

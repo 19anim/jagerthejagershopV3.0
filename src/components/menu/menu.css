@@ -1,0 +1,42 @@
+.menu { position: relative; }
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  display: grid;
+  min-width: 230px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 8px;
+  box-shadow: 0 18px 40px rgb(3 8 5 / 0.6);
+  text-align: left;
+}
+
+.menu-panel a,
+.menu-panel button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 12px;
+  padding: 0 14px;
+  text-align: left;
+}
+
+.menu-panel a:hover,
+.menu-panel button:hover { background: var(--raise); }
+
+.menu-note {
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+  padding: 8px 14px 12px;
+  overflow-wrap: anywhere;
+}
+
+.menu-note small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+}

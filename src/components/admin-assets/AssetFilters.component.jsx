@@ -7,9 +7,9 @@ const AssetFilters = ({ filters, onChange }) => {
   const update = (patch) => onChange({ ...filters, ...patch });
 
   return (
-    <div className="flex flex-wrap gap-3 border-b border-white/10 p-4">
+    <div className="flex flex-wrap gap-3 border-b border-edge p-4">
       <select
-        className="border border-white/15 bg-[#14231d] px-3 py-2 text-sm text-cream"
+        className="border border-edge bg-night px-3 py-2 text-sm text-cream rounded-[14px]"
         value={filters.category}
         onChange={(event) => update({ category: event.target.value })}
       >
@@ -19,7 +19,7 @@ const AssetFilters = ({ filters, onChange }) => {
         ))}
       </select>
       <select
-        className="border border-white/15 bg-[#14231d] px-3 py-2 text-sm text-cream"
+        className="border border-edge bg-night px-3 py-2 text-sm text-cream rounded-[14px]"
         value={filters.status}
         onChange={(event) => update({ status: event.target.value })}
       >
@@ -28,7 +28,7 @@ const AssetFilters = ({ filters, onChange }) => {
         <option value="archived">{t("assetStatusArchived")}</option>
       </select>
       <input
-        className="flex-1 min-w-[180px] border border-white/15 bg-[#14231d] px-3 py-2 text-sm text-cream outline-none focus:ring-2 focus:ring-mainOrange"
+        className="flex-1 min-w-[180px] border border-edge bg-night px-3 py-2 text-sm text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]"
         placeholder={t("assetSearchPlaceholder")}
         value={filters.label}
         onChange={(event) => update({ label: event.target.value })}

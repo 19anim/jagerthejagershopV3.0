@@ -31,7 +31,7 @@ const AdminOrderStatus = ({ order, onStatusUpdated }) => {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <select
-        className="border border-white/15 bg-[#14231d] px-3 py-2 text-xs font-bold uppercase tracking-wider text-cream"
+        className="border border-edge bg-night px-3 py-2 text-sm font-medium text-cream rounded-[14px]"
         onChange={(event) => setStatusName(event.target.value)}
         value={statusName}
       >

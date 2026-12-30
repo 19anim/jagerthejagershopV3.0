@@ -60,7 +60,7 @@ const AssetUploadPanel = ({ selectedAsset, onUpload }) => {
   };
 
   return (
-    <form className="grid gap-4 border-b border-white/10 p-4" onSubmit={handleSubmit}>
+    <form className="grid gap-4 border-b border-edge p-4" onSubmit={handleSubmit}>
       {selectedAsset && (
         <div className="flex flex-wrap gap-4 text-sm text-cream/80">
           <label className="flex items-center gap-2">
@@ -76,9 +76,9 @@ const AssetUploadPanel = ({ selectedAsset, onUpload }) => {
       {uploadMode === "create" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("assetCategory")}</span>
+            <span className="text-sm font-medium text-soft">{t("assetCategory")}</span>
             <select
-              className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream"
+              className="border border-edge bg-night px-3 py-2 text-cream rounded-[14px]"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
             >
@@ -88,20 +88,20 @@ const AssetUploadPanel = ({ selectedAsset, onUpload }) => {
             </select>
           </label>
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("assetLabel")}</span>
+            <span className="text-sm font-medium text-soft">{t("assetLabel")}</span>
             <input
-              className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange"
+              className="border border-edge bg-night px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]"
               value={label}
               onChange={(event) => setLabel(event.target.value)}
               required
               type="text"
             />
-            <span className="text-xs text-cream/50">{t("assetLabelHint")}</span>
+            <span className="text-xs text-soft">{t("assetLabelHint")}</span>
           </label>
         </div>
       )}
       <label className="flex flex-col gap-2 text-sm">
-        <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("assetFile")}</span>
+        <span className="text-sm font-medium text-soft">{t("assetFile")}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} required />
       </label>
       {errorMessage && <p className="text-sm text-red-300">{errorMessage}</p>}

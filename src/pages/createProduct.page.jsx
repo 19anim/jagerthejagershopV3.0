@@ -10,8 +10,7 @@ const CreateProductPage = () => {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-10 md:px-8">
-      <p className="brand-kicker mb-2">{t("adminProductsEyebrow")}</p>
-      <h1 className="mb-6 font-heading text-3xl font-bold uppercase text-cream">{t("addProduct")}</h1>
+      <h1 className="mb-6 font-heading text-3xl font-bold text-cream">{t("addProduct")}</h1>
       {message && <p className="mb-4 text-green-300">{message}</p>}
       <AdminProductForm categories={categories} endpoint="/api/products/create" method="POST" submitLabel={t("addProduct")} onSuccess={() => setMessage(t("productAdded"))} />
     </section>

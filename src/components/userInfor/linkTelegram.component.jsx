@@ -34,13 +34,12 @@ const LinkTelegram = () => {
 
   return (
     <div>
-      <div className="mb-7 border-b border-white/10 pb-7">
-        <p className="brand-kicker mb-2">JAGER THE JAGER · TELEGRAM</p>
-        <h2 className="font-heading text-2xl font-extrabold uppercase text-cream">{t("linkTelegram")}</h2>
+      <div className="mb-7 border-b border-edge pb-7">
+        <h2 className="font-heading text-2xl font-extrabold text-cream">{t("linkTelegram")}</h2>
       </div>
 
-      <div className="border border-white/10 bg-[#14231d] p-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-mainOrange">
+      <div className="border border-edge bg-night p-4 rounded-[20px]">
+        <p className="text-sm font-medium text-soft">
           {userInfor.telegramLinked ? t("telegramLinked") : t("telegramNotLinked")}
         </p>
       </div>
@@ -52,16 +51,16 @@ const LinkTelegram = () => {
           </FitButton>
 
           {code && (
-            <div className="border border-white/10 bg-[#14231d] p-4">
+            <div className="border border-edge bg-night p-4 rounded-[20px]">
               <p className="text-sm leading-6 text-cream/80">{t("telegramLinkInstructions")}</p>
               <div className="mt-3 flex items-center gap-3">
-                <span className="font-heading text-2xl font-extrabold tracking-widest text-cream">{code}</span>
+                <span className="font-heading text-2xl font-extrabold text-cream">{code}</span>
                 <button type="button" className="brand-button-outline" onClick={handleCopyCode}>
                   {copied ? t("codeCopied") : t("copyCode")}
                 </button>
               </div>
               {expiresInMinutes != null && (
-                <p className="mt-2 text-xs text-cream/60">
+                <p className="mt-2 text-xs text-soft">
                   {t("telegramLinkCodeExpiry")} {expiresInMinutes} {t("minutes")}
                 </p>
               )}

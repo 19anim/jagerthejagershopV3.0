@@ -6,6 +6,7 @@ import { CartContext } from "../../context/cart.context";
 import { UserContext } from "../../context/user.context";
 import { apiUrl } from "../../utils/api.utils";
 import { useLocale } from "../../context/locale.context";
+import { formatPrice } from "../../utils/product.utils";
 
 const EstimatedTransferFee = () => {
   const { deliveryPrice, setDeliveryPrice } = useContext(CartContext);
@@ -30,12 +31,12 @@ const EstimatedTransferFee = () => {
 
   return (
     <div className="brand-panel p-5">
-      <p className="mb-5 leading-6 text-cream/75">{t("deliveryEstimateBody")}</p>
+      <p className="mb-5 leading-6 text-soft">{t("deliveryEstimateBody")}</p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {[[t("recipientName"), "receipentName"], [t("phoneNumber"), "phoneNumber"], [t("address"), "address"], [t("ward"), "ward"], [t("district"), "district"]].map(([label, name]) => (
           <FloattingInput key={name} labelName={label} inputOption={{ type: "text", name, required: true, onChange: handleChange, value: userInfor[name] || "" }} />
         ))}
-        <h3>{t("deliveryFee")}: {deliveryPrice === -1 ? t("deliveryFeeError") : `${deliveryPrice.toLocaleString()} VNĐ`}</h3>
+        <p className="font-semibold">{t("deliveryFee")}: {deliveryPrice === -1 ? t("deliveryFeeError") : formatPrice(deliveryPrice)}</p>
         <Button disabled={isLoading}>{isLoading ? t("calculating") : t("estimateDelivery")}</Button>
       </form>
     </div>

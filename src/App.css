@@ -1,72 +1,135 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap");
+/* The shop is dark only. Shapes: buttons are pills, cards and photos 20px, form fields 14px. */
+:root {
+  color-scheme: dark;
+  --bg: #0c1511;
+  --deep: #070d0a;
+  --surface: #14211b;
+  --raise: #1d2e26;
+  --edge: #2c4036;
+  --field-edge: #5b7366;
+  --ink: #f3efe3;
+  --soft: #b3c0b6;
+  --accent: #ec6a1f;
+  --on-accent: #170b03;
+  --warn: #ffa061;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A season only changes these two colours and the art around them. */
+[data-season] { --hero: #0e1a14; --glow: #7a3410; }
+[data-season="tet"] { --hero: #160606; --glow: #7c1512; }
+[data-season="christmas"] { --hero: #07130d; --glow: #1c5138; }
+[data-season="midautumn"] { --hero: #080e1c; --glow: #24386a; }
+[data-season="halloween"] { --hero: #100a16; --glow: #4b2a5e; }
 
 body {
-  background: #14231d;
-  color: #f3efe3;
-  font-family: "Noto Sans", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  line-height: 1.55;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(1320px, 100% - 48px);
+  margin-inline: auto;
+}
+
+.section-title {
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-stretch: 80%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
 }
 
 .brand-kicker {
-  color: #dd5a12;
-  font-family: "Noto Sans", sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  color: var(--soft);
+  font-size: 0.875rem;
 }
 
 .brand-button,
 .brand-button-outline {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #dd5a12;
-  padding: 0.7rem 1.2rem;
-  font-family: "Noto Sans", sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: 180ms ease;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  padding: 0 24px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 250ms var(--ease), background-color 250ms, border-color 250ms;
 }
 
 .brand-button {
-  background: #dd5a12;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .brand-button-outline {
-  color: #dd5a12;
+  border-color: rgb(243 239 227 / 0.55);
+  color: var(--ink);
 }
 
-.brand-button:hover,
-.brand-button-outline:hover {
-  background: #b8470d;
-  border-color: #b8470d;
-  color: #fff;
+.brand-button:hover:not(:disabled) {
+  background: #ff8238;
+  border-color: #ff8238;
+}
+
+.brand-button-outline:hover:not(:disabled) { border-color: var(--accent); }
+
+.brand-button:active:not(:disabled),
+.brand-button-outline:active:not(:disabled) { transform: scale(0.97); }
+
+.brand-button:disabled,
+.brand-button-outline:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .brand-panel {
-  background: #1e3027;
-  color: #f3efe3;
-  border: 1px solid rgba(184, 146, 46, 0.28);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  color: var(--ink);
+}
+
+.field {
+  min-height: 48px;
+  border: 1.5px solid var(--field-edge);
+  border-radius: 14px;
+  background: var(--bg);
+  padding: 0 16px;
+  color: var(--ink);
+}
+
+.field:focus {
+  border-color: var(--accent);
+  outline: 0;
 }
 
 .account-nav-link {
-  border-left: 2px solid transparent;
-  padding: 0.75rem 0.85rem;
-  color: rgba(243, 239, 227, 0.72);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: 180ms ease;
+  flex: none;
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  color: var(--soft);
+  font-weight: 500;
+  transition: background-color 180ms, color 180ms;
 }
 
-.account-nav-link:hover {
-  border-left-color: #dd5a12;
-  background: rgba(255, 255, 255, 0.04);
-  color: #f3efe3;
+.account-nav-link:hover,
+.account-nav-link[aria-current] {
+  background: var(--raise);
+  color: var(--ink);
 }
 
 input[type="number"] {
@@ -78,4 +141,15 @@ input[type="number"] {
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
+}
+
+@media (max-width: 767px) {
+  .wrap { width: calc(100% - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

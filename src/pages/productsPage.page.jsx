@@ -1,16 +1,14 @@
 import { Routes, Route } from "react-router-dom";
-import CategoriesPage from "./categories.page";
-import ProductPerCategory from "./productPerCategory.page";
-import AllProductsPage from "./allProducts.page";
+import CataloguePage from "./catalogue.page";
 import ProductDetailPage from "./productDetail.page";
 
 const ProductsPage = () => {
   return (
     <Routes>
-      <Route index element={<CategoriesPage />} />
-      <Route path="all" element={<AllProductsPage />} />
+      <Route index element={<CataloguePage />} />
+      <Route path="all" element={<CataloguePage />} />
       <Route path=":categorySlug/:productSlug" element={<ProductDetailPage />} />
-      <Route path=":slug" element={<ProductPerCategory />} />
+      <Route path=":slug" element={<CataloguePage />} />
     </Routes>
   );
 };

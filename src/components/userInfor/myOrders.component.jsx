@@ -22,11 +22,10 @@ const Orders = () => {
 
   return (
     <div>
-      <p className="brand-kicker mb-2">JAGER THE JAGER · ACCOUNT</p>
-      <h1 className="font-heading text-3xl font-extrabold uppercase text-cream">{t("orderList")}</h1>
+      <h1 className="font-heading text-3xl font-extrabold text-cream">{t("orderList")}</h1>
       <div className="mt-6 flex flex-col gap-5">
         {orderItems.length === 0
-          ? <p className="border border-white/10 bg-[#14231d] p-5 leading-7 text-cream/70">{t("emptyOrders")}</p>
+          ? <p className="border border-edge bg-night p-5 leading-7 text-soft rounded-[20px]">{t("emptyOrders")}</p>
           : orderItems.map((orderItem, index) => <OrderItem key={orderItem._id} orderItem={orderItem} orderIndex={index + 1} />)}
       </div>
     </div>

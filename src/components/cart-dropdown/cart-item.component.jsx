@@ -1,28 +1,43 @@
 import { useContext } from "react";
+import ProductPhoto from "../product-photo/product-photo.component";
+import QuantityStepper from "../quantity-stepper/quantity-stepper.component";
 import { CartContext } from "../../context/cart.context";
-import { getOptimizedImageUrl } from "../../utils/image.utils";
-import { getProductStock } from "../../utils/product.utils";
 import { useLocale } from "../../context/locale.context";
+import { formatPrice, getProductStock, productTitle } from "../../utils/product.utils";
 
-const CartItem = ({ cartItem }) => {
-  const { name, image, priceInInteger, quantity } = cartItem;
+const SIZES = {
+  small: { photo: "size-20", title: "text-base" },
+  large: { photo: "size-24 md:size-36", title: "text-lg md:text-xl" },
+};
+
+// One line of the cart, in the drawer and the 3D shop (`small`) and on the checkout page (`large`).
+const CartItem = ({ cartItem, size = "small" }) => {
+  const { image, vol, priceInInteger, quantity } = cartItem;
   const { modifyCartItemInCartDropdown } = useContext(CartContext);
   const { t } = useLocale();
   const stock = getProductStock(cartItem);
+  const title = productTitle(cartItem);
+
   return (
-    <div className="mb-5 grid grid-cols-[64px_1fr] gap-3 border-b border-white/10 pb-5 text-sm">
-      <img className="size-16 object-cover" src={getOptimizedImageUrl(image, "thumbnail")} alt={name} />
-      <div>
-        <p className="font-heading font-semibold">{name}</p>
-        <p className="text-cream/70">{(priceInInteger * quantity).toLocaleString()} VNĐ</p>
-        <div className="mt-2 flex items-center gap-2">
-          <button onClick={() => modifyCartItemInCartDropdown(cartItem, "DECREASE_BUTTON")}><ion-icon name="remove-circle-outline"></ion-icon></button>
-          <p>{quantity}</p>
-          <button disabled={quantity >= stock} onClick={() => modifyCartItemInCartDropdown(cartItem, "INCREASE_BUTTON")}><ion-icon name="add-circle-outline"></ion-icon></button>
-        </div>
-        <p className="mt-1 text-xs uppercase tracking-wider text-cream/45">{t("stock")}: {stock}</p>
+    <article className="flex gap-4 border-b border-edge py-5 first:pt-0 last:border-0 last:pb-0">
+      <div className={`${SIZES[size].photo} flex-none overflow-hidden rounded-[14px]`}>
+        <ProductPhoto image={image} alt={title} variant="thumbnail" compact />
       </div>
-    </div>
+      <div className="min-w-0 flex-1">
+        <h3 className={`${SIZES[size].title} font-heading font-bold leading-snug`}>{title}</h3>
+        <p className="text-sm text-soft">{vol}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <QuantityStepper
+            quantity={quantity}
+            max={stock}
+            removable
+            onStep={(step) => modifyCartItemInCartDropdown(cartItem, step > 0 ? "INCREASE_BUTTON" : "DECREASE_BUTTON")}
+          />
+          <strong className="tabular-nums">{formatPrice(priceInInteger * quantity)}</strong>
+        </div>
+        {quantity >= stock && <p className="mt-2 text-sm text-soft">{t("stock")}: {stock}</p>}
+      </div>
+    </article>
   );
 };
 

@@ -3,7 +3,7 @@ import { useContext } from "react";
 import Button from "../button/button.component";
 import { Link } from "react-router-dom";
 import { useLocale } from "../../context/locale.context";
-import { getProductStock } from "../../utils/product.utils";
+import { formatPrice, getProductStock } from "../../utils/product.utils";
 
 const OrderSummary = () => {
   const { cartItems, deliveryPrice, subtotal } = useContext(CartContext);
@@ -13,21 +13,21 @@ const OrderSummary = () => {
 
   return (
     <div className="brand-panel p-5">
-      <h3 className="mb-5 font-heading text-2xl font-bold uppercase">{t("orderSummary")}</h3>
+      <h2 className="mb-5 font-heading text-2xl font-bold">{t("orderSummary")}</h2>
       <div className="flex flex-col gap-3">
         <div className="flex justify-between">
           <p>{t("subtotal")}</p>
-          <p>{subtotal.toLocaleString()} VNĐ</p>
+          <p>{formatPrice(subtotal)}</p>
         </div>
         <div className="flex justify-between">
           <p>{t("deliveryFee")}</p>
           <p>
             {deliveryPrice !== 0 && deliveryPrice !== -1
-              ? `${deliveryPrice.toLocaleString()} VNĐ`
-              : "----"}
+              ? formatPrice(deliveryPrice)
+              : "-"}
           </p>
         </div>
-        <hr className="border-gray-500" />
+        <hr className="border-edge" />
         <div className="flex justify-between">
           <p>
             <strong>{t("total")}</strong>
@@ -35,8 +35,8 @@ const OrderSummary = () => {
           <p>
             <strong>
               {deliveryPrice !== -1
-                ? `${(subtotal + deliveryPrice).toLocaleString()} VNĐ`
-                : `${subtotal.toLocaleString()} VNĐ`}
+                ? formatPrice(subtotal + deliveryPrice)
+                : formatPrice(subtotal)}
             </strong>
           </p>
         </div>

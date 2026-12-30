@@ -24,7 +24,7 @@ const AssetPickerModal = ({ category, onSelect, onClose }) => {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="font-heading text-lg font-bold uppercase text-cream">{t("assetPickerTitle")}</h2>
+          <h2 className="font-heading text-lg font-bold text-cream">{t("assetPickerTitle")}</h2>
           <button
             className="brand-button-outline !min-h-0 !px-3 !py-1.5 !text-[0.68rem]"
             onClick={onClose}
@@ -35,7 +35,7 @@ const AssetPickerModal = ({ category, onSelect, onClose }) => {
         </div>
 
         <select
-          className="mb-4 border border-white/15 bg-[#14231d] px-3 py-2 text-sm text-cream"
+          className="mb-4 border border-edge bg-night px-3 py-2 text-sm text-cream rounded-[14px]"
           value={filterCategory}
           onChange={(event) => setFilterCategory(event.target.value)}
         >
@@ -48,7 +48,7 @@ const AssetPickerModal = ({ category, onSelect, onClose }) => {
         {errorMessage && <p className="mb-4 text-sm text-red-300">{errorMessage}</p>}
 
         {assets.length === 0 && !errorMessage && (
-          <p className="text-sm text-cream/60">{t("assetPickerEmpty")}</p>
+          <p className="text-sm text-soft">{t("assetPickerEmpty")}</p>
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -56,7 +56,7 @@ const AssetPickerModal = ({ category, onSelect, onClose }) => {
             <button
               key={asset._id}
               type="button"
-              className="flex flex-col items-center gap-2 border border-white/10 p-2 text-center hover:border-mainOrange"
+              className="flex flex-col items-center gap-2 border border-edge p-2 text-center hover:border-mainOrange rounded-[20px]"
               onClick={() => onSelect(asset)}
             >
               <img

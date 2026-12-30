@@ -50,11 +50,11 @@ const SignUpForm = () => {
     }
   };
   return (
-    <div className="mt-7 flex w-full flex-col items-center gap-4">
-      <h2 className="font-heading text-2xl font-bold uppercase text-mainOrange">{t("register")}</h2>
+    <div className="mt-5 flex w-full flex-col items-center gap-6">
+      <h1 className="self-start font-heading text-4xl font-bold">{t("register")}</h1>
       <form
         onSubmit={handleSubmit}
-        className="w-full flex flex-col gap-3 items-center"
+        className="flex w-full flex-col items-center gap-4"
       >
         <FloattingInput
           labelName="Email"
@@ -88,7 +88,7 @@ const SignUpForm = () => {
           rightAction={
             <button
               aria-label={visiblePasswords.password ? t("hidePassword") : t("showPassword")}
-              className="grid size-7 place-items-center text-cream/55 transition hover:text-mainOrange"
+              className="grid size-10 place-items-center text-xl text-soft transition hover:text-mainOrange"
               onClick={() => setVisiblePasswords((current) => ({ ...current, password: !current.password }))}
               type="button"
             >
@@ -108,7 +108,7 @@ const SignUpForm = () => {
           rightAction={
             <button
               aria-label={visiblePasswords.confirmPassword ? t("hidePassword") : t("showPassword")}
-              className="grid size-7 place-items-center text-cream/55 transition hover:text-mainOrange"
+              className="grid size-10 place-items-center text-xl text-soft transition hover:text-mainOrange"
               onClick={() => setVisiblePasswords((current) => ({ ...current, confirmPassword: !current.confirmPassword }))}
               type="button"
             >
@@ -116,7 +116,7 @@ const SignUpForm = () => {
             </button>
           }
         />
-        <p className="w-full text-xs leading-5 text-cream/55">{t("ageRegisterNote")}</p>
+        <p className="w-full text-xs leading-5 text-soft">{t("ageRegisterNote")}</p>
         {errorMessage && <ErrorMessage errorMessage={errorMessage} />}
         <div className="w-full flex justify-between text-mainOrange">
           <Link to={localize("/authentication/sign-in")}>

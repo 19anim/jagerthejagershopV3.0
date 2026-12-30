@@ -57,11 +57,11 @@ const SignInForm = () => {
     }
   };
   return (
-    <div className="mt-7 flex w-full flex-col items-center gap-4">
-      <h2 className="font-heading text-2xl font-bold uppercase text-mainOrange">{t("login")}</h2>
+    <div className="mt-5 flex w-full flex-col items-center gap-6">
+      <h1 className="self-start font-heading text-4xl font-bold">{t("login")}</h1>
       <form
         onSubmit={handleSubmit}
-        className="w-full flex flex-col gap-3 items-center"
+        className="flex w-full flex-col items-center gap-4"
       >
         <FloattingInput
           labelName={t("userName")}
@@ -85,7 +85,7 @@ const SignInForm = () => {
           rightAction={
             <button
               aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-              className="grid size-7 place-items-center text-cream/55 transition hover:text-mainOrange"
+              className="grid size-10 place-items-center text-xl text-soft transition hover:text-mainOrange"
               onClick={() => setShowPassword((current) => !current)}
               type="button"
             >
@@ -94,7 +94,7 @@ const SignInForm = () => {
           }
         />
         {isNotValidUser && <ErrorMessage errorMessage={errorMessage} />}
-        <div className="flex w-full flex-wrap justify-between gap-2 text-xs text-mainOrange">
+        <div className="flex w-full flex-wrap justify-between gap-2 text-sm font-medium text-mainOrange">
           <Link to={localize("/authentication/forgot-password")}>
             <p>{t("forgotPassword")}</p>
           </Link>
