@@ -17,3 +17,14 @@ export const rewardTerms = ({ minOrder, categories }, t, categoryNames = {}) => 
   }
   return terms.join(". ");
 };
+
+// One product's price with a bill voucher, or null when the voucher does not change it. The server
+// works out the real discount when the order is placed.
+export const priceWith = (voucher, product) => {
+  const price = Number(product?.priceInInteger);
+  if (voucher?.type !== "BILL" || !price || price < (voucher.minOrder || 0)) return null;
+  const { categories = [], percent, maxDiscount } = voucher;
+  if (categories.length && !categories.map(String).includes(String(product.category?._id || product.category))) return null;
+  const off = Math.floor((price * percent) / 100);
+  return price - (maxDiscount ? Math.min(off, maxDiscount) : off);
+};

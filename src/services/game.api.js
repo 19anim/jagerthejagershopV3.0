@@ -9,9 +9,11 @@ export const gameApi = {
   config: () => get("config"),
   adminConfig: () => get("config/admin"),
   saveConfig: (config) => axios.put(apiUrl("/api/game/config"), config, cookies).then((response) => response.data),
-  start: () => post("start"),
+  start: (game) => post("start", { game }),
   finish: (run, presses) => post("finish", { run, presses }),
   claim: (result, score) => post("claim", { result, score }),
+  board: () => get("board"),
+  saveScore: (result) => post("board", { result }),
   vouchers: () => get("vouchers"),
   vouchersForCart: (items, shippingFee) => post("vouchers/cart", { items: items.map(({ _id, quantity }) => ({ _id, quantity })), shippingFee }),
 };

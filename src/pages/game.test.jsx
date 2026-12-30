@@ -19,6 +19,7 @@ vi.mock("../components/game/runner-canvas.component", () => ({
     return null;
   },
 }));
+vi.mock("../components/night/night-game.component", () => ({ default: () => <p>the night shift</p> }));
 vi.mock("../utils/game/music", () => ({ startMusic: vi.fn(), stopMusic: vi.fn(), setMusicParty: vi.fn() }));
 vi.mock("../utils/game/sound", () => ({ play: vi.fn(), isMuted: () => true, setMuted: vi.fn() }));
 
@@ -176,6 +177,21 @@ describe("GamePage", () => {
     sessionStorage.clear();
     await open();
     expect(screen.getByRole("radio", { name: "Hươu vàng" })).toBeEnabled();
+  });
+
+  it("shows the night shift when the admin chose it or the address asks for it, and only then", async () => {
+    await open({ theme: "night" });
+    expect(await screen.findByText("the night shift")).toBeInTheDocument();
+    cleanup();
+    forgetGameConfig();
+    await open({ theme: "tet", search: "?theme=night" });
+    expect(await screen.findByText("the night shift")).toBeInTheDocument();
+    cleanup();
+    forgetGameConfig();
+    localStorage.clear();
+    await open({ theme: "tet" });
+    expect(screen.queryByText("the night shift")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Hươu chạy hội" })).toBeInTheDocument();
   });
 
   it("closes when the admin turns it off", async () => {
