@@ -35,7 +35,7 @@ const AssetDetailPanel = ({ asset, usage, onRollback, onArchive, onDelete }) => 
   const { t } = useLocale();
 
   if (!asset) {
-    return <p className="p-4 text-sm text-cream/60">{t("assetNoSelection")}</p>;
+    return <p className="p-4 text-sm text-soft">{t("assetNoSelection")}</p>;
   }
 
   const sortedVersions = [...asset.versions].sort((a, b) => b.version - a.version);
@@ -59,8 +59,8 @@ const AssetDetailPanel = ({ asset, usage, onRollback, onArchive, onDelete }) => 
       </div>
 
       {(usageProducts.length > 0 || usageCategories.length > 0) && (
-        <div className="grid gap-2 border border-white/10 p-3">
-          <h3 className="font-heading text-sm font-bold uppercase tracking-widest text-mainOrange">
+        <div className="grid gap-2 border border-edge p-3 rounded-[20px]">
+          <h3 className="font-heading text-sm font-bold text-mainOrange">
             {t("assetUsedBy")} ({usageProducts.length + usageCategories.length})
           </h3>
           <UsageGroup
@@ -91,14 +91,14 @@ const AssetDetailPanel = ({ asset, usage, onRollback, onArchive, onDelete }) => 
       </div>
 
       <div>
-        <h3 className="mb-2 font-heading text-sm font-bold uppercase tracking-widest text-mainOrange">{t("assetVersionHistory")}</h3>
+        <h3 className="mb-2 font-heading text-sm font-bold text-mainOrange">{t("assetVersionHistory")}</h3>
         <div className="grid gap-2">
           {sortedVersions.map((version) => (
-            <div key={version.version} className="flex items-center gap-3 border border-white/10 p-2 text-sm text-cream/80">
+            <div key={version.version} className="flex items-center gap-3 border border-edge p-2 text-sm text-cream/80 rounded-[20px]">
               <img className="size-12 object-cover" src={getOptimizedImageUrl(version.secureUrl, "thumbnail")} alt={`v${version.version}`} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-cream">v{version.version}{version.version === asset.activeVersion ? ` · ${t("assetStatusActive")}` : ""}</p>
-                <p className="text-xs text-cream/50">{formatBytes(version.bytes)} · {formatDate(version.uploadedAt)}</p>
+                <p className="text-xs text-soft">{formatBytes(version.bytes)} · {formatDate(version.uploadedAt)}</p>
               </div>
               {version.version !== asset.activeVersion && (
                 <button

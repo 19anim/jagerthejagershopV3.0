@@ -12,12 +12,11 @@ const UserInfor = () => {
 
   return (
     <div>
-      <div className="mb-7 flex flex-col gap-5 border-b border-white/10 pb-7 sm:flex-row sm:items-center">
-        <img src={Avatar} className="size-24 rounded-full border border-warmGold/35 object-cover" alt="" />
+      <div className="mb-7 flex flex-col gap-5 border-b border-edge pb-7 sm:flex-row sm:items-center">
+        <img src={Avatar} className="size-24 rounded-full border border-edge object-cover" alt="" />
         <div>
-          <p className="brand-kicker mb-2">JAGER THE JAGER · MEMBER</p>
-          <h2 className="font-heading text-2xl font-extrabold uppercase text-cream">{userInfor.userName}</h2>
-          <p className="mt-2 text-sm text-cream/60">{userInfor.email}</p>
+          <h2 className="font-heading text-2xl font-extrabold text-cream">{userInfor.userName}</h2>
+          <p className="mt-2 text-sm text-soft">{userInfor.email}</p>
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -33,8 +32,8 @@ const UserInfor = () => {
 };
 
 const Info = ({ label, value }) => (
-  <div className="border border-white/10 bg-[#14231d] p-4">
-    <p className="text-xs font-bold uppercase tracking-widest text-mainOrange">{label}</p>
+  <div className="border border-edge bg-night p-4 rounded-[20px]">
+    <p className="text-sm font-medium text-soft">{label}</p>
     <p className="mt-2 text-sm leading-6 text-cream/80">{value}</p>
   </div>
 );

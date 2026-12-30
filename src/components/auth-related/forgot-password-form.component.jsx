@@ -10,9 +10,9 @@ const ForgotPasswordForm = () => {
     setEmail(event.target.value);
   };
   return (
-    <div className="mt-7 flex w-full flex-col items-center gap-4">
-      <h2 className="font-heading text-2xl font-bold uppercase text-mainOrange">{t("recoverPassword")}</h2>
-      <form action="" className="w-full flex flex-col gap-3 items-center">
+    <div className="mt-5 flex w-full flex-col items-center gap-6">
+      <h1 className="self-start font-heading text-4xl font-bold">{t("recoverPassword")}</h1>
+      <form action="" className="flex w-full flex-col items-center gap-4">
         <FloattingInput
           labelName="Email"
           inputOption={{

@@ -9,12 +9,12 @@ const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
   const deliveryAddress = [address, ward, district, city].filter(Boolean).join(", ");
 
   return (
-    <article className="border border-white/10 bg-[#14231d] p-5">
+    <article className="border border-edge bg-night p-5 rounded-[20px]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-xl font-bold uppercase text-mainOrange">{t("orderNumber")} {orderIndex}</h2>
+        <h2 className="font-heading text-xl font-bold">{t("orderNumber")} {orderIndex}</h2>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {action}
-          <Link className="brand-button min-h-0 px-3 py-2 text-[11px]" to={detailPath || localize(`/user/orders/orderDetail/${_id}`)}>{t("viewDetail")}</Link>
+          <Link className="brand-button-outline" to={detailPath || localize(`/user/orders/orderDetail/${_id}`)}>{t("viewDetail")}</Link>
         </div>
       </div>
       <div className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -29,6 +29,6 @@ const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
   );
 };
 
-const Info = ({ label, value }) => <div><p className="text-xs font-bold uppercase tracking-widest text-cream/45">{label}</p><p className="mt-1 leading-6 text-cream/85">{value}</p></div>;
+const Info = ({ label, value }) => <div><p className="text-sm font-medium text-soft">{label}</p><p className="mt-1 leading-6 text-cream/85">{value}</p></div>;
 
 export default OrderItem;

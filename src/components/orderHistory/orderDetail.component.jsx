@@ -22,7 +22,7 @@ const OrderDetail = ({ embedded = false }) => {
   }, [orderId]);
   return (
     <div className={embedded ? "" : "brand-panel mx-auto my-10 max-w-5xl p-5 md:p-8"}>
-      <p className="mb-5 font-heading text-3xl font-bold uppercase text-mainOrange">{t("orderDetail")}</p>
+      <h1 className="mb-5 font-heading text-3xl font-bold">{t("orderDetail")}</h1>
       {isAdmin && orderItem?._id && (
         <div className="mb-6">
           <AdminOrderStatus order={orderItem} onStatusUpdated={setOrderItem} />

@@ -1,19 +1,36 @@
-import BestSellerSlider from "../components/bestSeller-Slider/bestSeller-Slider.component";
+import { useMemo } from "react";
 import ShopModeSelector from "../components/shop-mode-selector/shop-mode-selector.component";
+import CategoryTiles from "../components/category-tiles/category-tiles.component";
+import Hero from "../components/home/hero.component";
+import BestSellers from "../components/home/best-sellers.component";
+import SpecialLine from "../components/home/special-line.component";
+import ShowroomBanner from "../components/home/showroom-banner.component";
+import { useLocale } from "../context/locale.context";
+import { useProducts } from "../hooks/useProducts.hook";
+import { categoryKind } from "../utils/category.utils";
+import { filterAndSortProducts } from "../utils/product.utils";
+import "../components/home/home.css";
 
 const HomePage = () => {
+  const { products, isLoading, hasError } = useProducts();
+  const { t } = useLocale();
+  const [best, special] = useMemo(() => {
+    const available = filterAndSortProducts(products, { inStockOnly: true });
+    return [
+      available.slice(0, 2),
+      available.filter((product) => ["special", "limited"].includes(categoryKind(product.category))).slice(0, 5),
+    ];
+  }, [products]);
+
   return (
     <>
       <ShopModeSelector />
-      <section className="mx-auto flex min-h-[360px] max-w-[1440px] flex-col items-center justify-center px-5 py-16 text-center text-cream md:min-h-[460px] md:py-24">
-        <h1 className="text-[34px] font-extrabold leading-tight tracking-tight md:text-[80px]">
-          JAGERTHEJAGER <span className="text-mainOrange">SHOP</span>.
-        </h1>
-        <p className="mt-3 text-[16px] font-medium text-cream/85 md:text-[22px]">
-          Ở đây iem bán thuốc ho con hươu
-        </p>
-      </section>
-      <BestSellerSlider />
+      <Hero />
+      <CategoryTiles products={isLoading || hasError ? null : products} />
+      {hasError && <p role="alert" className="wrap pt-14 text-soft">{t("productsLoadFailed")}</p>}
+      <BestSellers products={best} isLoading={isLoading} />
+      <SpecialLine products={special} />
+      <ShowroomBanner />
     </>
   );
 };

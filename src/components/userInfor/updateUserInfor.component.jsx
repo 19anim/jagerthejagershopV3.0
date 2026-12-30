@@ -1,7 +1,6 @@
 import { UserContext } from "../../context/user.context";
 import { useContext, useState } from "react";
 import FloattingInput from "../floatting-input/floatting-input.component";
-import FloattingInputHalfWidth from "../floatting-input/floatting-input-half-width.component";
 import Button from "../button/button.component";
 import { useLocale } from "../../context/locale.context";
 
@@ -22,7 +21,7 @@ const UpdateUserInfor = () => {
   };
   return (
     <div className="flex flex-col items-center gap-3">
-      <h2 className="mb-4 self-start font-heading text-2xl font-extrabold uppercase text-cream">{t("updateInformation")}</h2>
+      <h2 className="mb-4 self-start font-heading text-2xl font-extrabold text-cream">{t("updateInformation")}</h2>
       <form
         onSubmit={handleSubmit}
         className="w-full flex flex-col gap-3 items-center"
@@ -37,7 +36,7 @@ const UpdateUserInfor = () => {
           }}
         />
         <div className="flex w-full flex-col gap-4 md:flex-row md:gap-5">
-          <FloattingInputHalfWidth
+          <FloattingInput
             labelName={t("address")}
             inputOption={{
               type: "text",
@@ -46,7 +45,7 @@ const UpdateUserInfor = () => {
               value: address,
             }}
           />
-          <FloattingInputHalfWidth
+          <FloattingInput
             labelName={t("ward")}
             inputOption={{
               type: "text",
@@ -57,7 +56,7 @@ const UpdateUserInfor = () => {
           />
         </div>
         <div className="flex w-full flex-col gap-4 md:flex-row md:gap-5">
-          <FloattingInputHalfWidth
+          <FloattingInput
             labelName={t("district")}
             inputOption={{
               type: "text",
@@ -66,7 +65,7 @@ const UpdateUserInfor = () => {
               value: district,
             }}
           />
-          <FloattingInputHalfWidth
+          <FloattingInput
             labelName={t("city")}
             inputOption={{
               type: "text",
@@ -77,7 +76,7 @@ const UpdateUserInfor = () => {
           />
         </div>
         <div className="flex w-full flex-col gap-4 md:flex-row md:gap-5">
-          <FloattingInputHalfWidth
+          <FloattingInput
             labelName={t("phoneNumber")}
             inputOption={{
               type: "text",
@@ -86,7 +85,7 @@ const UpdateUserInfor = () => {
               value: phoneNumber,
             }}
           />
-          <FloattingInputHalfWidth
+          <FloattingInput
             labelName="Email"
             inputOption={{
               type: "text",

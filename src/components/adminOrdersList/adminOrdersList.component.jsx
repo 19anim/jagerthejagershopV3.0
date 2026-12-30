@@ -58,18 +58,17 @@ const AdminOrdersList = () => {
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-14">
       <div className="brand-panel p-5 md:p-8">
-        <p className="brand-kicker mb-2">{t("adminOrdersEyebrow")}</p>
-        <h1 className="font-heading text-3xl font-extrabold uppercase text-cream">{t("orderList")}</h1>
+        <h1 className="font-heading text-3xl font-extrabold text-cream">{t("orderList")}</h1>
         <div className="mt-6 grid gap-3 md:grid-cols-[1fr_220px]">
           <input
-            className="border border-white/15 bg-[#14231d] px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange"
+            className="border border-edge bg-night px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange rounded-[14px]"
             onChange={updateFilters(setSearchTerm)}
             placeholder={t("searchOrders")}
             type="search"
             value={searchTerm}
           />
           <select
-            className="border border-white/15 bg-[#14231d] px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange"
+            className="border border-edge bg-night px-4 py-3 text-sm text-cream outline-none focus:border-mainOrange rounded-[14px]"
             onChange={updateFilters(setStatusFilter)}
             value={statusFilter}
           >
@@ -77,10 +76,10 @@ const AdminOrdersList = () => {
             {statusOptions.map((status) => <option key={status} value={status}>{status}</option>)}
           </select>
         </div>
-        <p className="mt-4 text-xs uppercase tracking-widest text-cream/50">{t("orderResults")}: {filteredOrders.length}</p>
+        <p className="mt-4 text-sm text-soft">{t("orderResults")}: {filteredOrders.length}</p>
         <div className="mt-5 flex flex-col gap-5">
           {visibleOrders.length === 0
-            ? <p className="border border-white/10 bg-[#14231d] p-5 text-cream/70">{t("emptyFilteredOrders")}</p>
+            ? <p className="border border-edge bg-night p-5 text-soft rounded-[20px]">{t("emptyFilteredOrders")}</p>
             : visibleOrders.map((orderItem, index) => (
               <OrderItem
                 action={<AdminOrderStatus order={orderItem} onStatusUpdated={updateOrderInList} />}
@@ -92,9 +91,9 @@ const AdminOrdersList = () => {
             ))}
         </div>
         {totalPages > 1 && (
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-edge pt-5">
             <button className="brand-button-outline min-h-0 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-40" disabled={currentPage === 1} onClick={() => setCurrentPage((page) => page - 1)}>{t("previousPage")}</button>
-            <p className="text-sm text-cream/65">{t("page")} {currentPage} / {totalPages}</p>
+            <p className="text-sm text-soft">{t("page")} {currentPage} / {totalPages}</p>
             <button className="brand-button-outline min-h-0 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-40" disabled={currentPage === totalPages} onClick={() => setCurrentPage((page) => page + 1)}>{t("nextPage")}</button>
           </div>
         )}

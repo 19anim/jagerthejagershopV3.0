@@ -9,6 +9,7 @@ import Techcombank from "../../assets/techcombank.jpg";
 import { useLocale } from "../../context/locale.context";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
 import { apiUrl } from "../../utils/api.utils";
+import { formatPrice } from "../../utils/product.utils";
 
 const paymentOptions = [
   {
@@ -122,51 +123,51 @@ const PlaceOrder = () => {
     classList.toggle("hidden");
   };
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-10 md:px-8 lg:grid-cols-[1fr_400px]">
+    <div className="wrap grid items-start gap-5 py-10 lg:grid-cols-[1fr_440px]">
       <div className="brand-panel p-5 md:p-8">
         {/* This is to do the modal */}
         <div
           ref={modalRef}
-          className="justify-center items-center w-dvw h-dvh absolute top-0 left-0 bg-[rgba(0,0,0,0.5)] z-10 hidden"
+          className="fixed inset-0 z-50 hidden items-center justify-center bg-black/60"
         >
-          <div className="brand-panel flex min-h-[220px] w-[min(500px,calc(100vw-32px))] flex-col items-center justify-center gap-3 p-6 text-center shadow-2xl">
-            <p className="font-heading text-2xl font-extrabold uppercase text-mainOrange md:text-3xl">{t("orderSuccess")}</p>
-            <p className="text-cream/75">{t("orderSuccessBody")}</p>
+          <div className="brand-panel flex min-h-[220px] w-[min(500px,calc(100vw-32px))] flex-col items-center justify-center gap-3 p-6 text-center">
+            <p className="font-heading text-2xl font-extrabold md:text-3xl">{t("orderSuccess")}</p>
+            <p className="text-soft">{t("orderSuccessBody")}</p>
             <FitButton onClick={handleModal}>{t("close")}</FitButton>
           </div>
         </div>
         <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <p className="font-heading text-2xl font-bold uppercase md:text-3xl">{t("selectPayment")}</p>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">{t("selectPayment")}</h1>
           {is3D ? (
             <button
               onClick={() => navigate(`/${locale}/shop3d`)}
-              className="flex items-center text-sm font-bold uppercase tracking-wider text-mainOrange"
+              className="inline-flex min-h-11 items-center font-medium text-soft hover:text-cream"
             >
-              <ion-icon name="close-outline"></ion-icon>
+              <ion-icon name="arrow-back-outline"></ion-icon>
               <p className="ml-2">{t("returnToShop")}</p>
             </button>
           ) : (
             <Link
               to={localize("/products")}
-              className="flex items-center text-sm font-bold uppercase tracking-wider text-mainOrange"
+              className="inline-flex min-h-11 items-center font-medium text-soft hover:text-cream"
             >
               <ion-icon name="arrow-back-outline"></ion-icon>
               <p className="ml-2">{t("continueShopping")}</p>
             </Link>
           )}
         </div>
-        <div className="text-xl font-medium text-mainOrange-50 mb-3">
-          {t("total")}: {(subtotal + deliveryPrice).toLocaleString()} VNĐ
+        <div className="mb-5 text-xl font-semibold">
+          {t("total")}: {formatPrice(subtotal + deliveryPrice)}
         </div>
         <form onSubmit={handleOnSubmit} className="flex flex-col gap-3">
           {paymentOptions.map((paymentOption) => {
             return (
               <div
                 key={paymentOption.method}
-                className="flex items-center gap-5"
+                className="flex items-center gap-3"
               >
                 <input
-                  className="w-5 h-5"
+                  className="size-5 accent-mainOrange"
                   type="radio"
                   name="paymentMethod"
                   id={paymentOption.method}
@@ -174,7 +175,7 @@ const PlaceOrder = () => {
                   onChange={handleOnChange}
                   defaultChecked={paymentOption.defaultChecked}
                 />
-                <label className="text-xl" htmlFor={paymentOption.method}>
+                <label className="flex min-h-11 flex-1 cursor-pointer items-center text-lg" htmlFor={paymentOption.method}>
                   {t(paymentOption.labelKey)}
                 </label>
               </div>
@@ -187,13 +188,13 @@ const PlaceOrder = () => {
       <div className="brand-panel flex min-h-[280px] items-center justify-center p-5">
         {paymentMethodValue && paymentMethodValue.imageSrc && (
           <img
-            className="w-[360px] h-[360px] rounded-2xl"
+            className="w-full max-w-[360px] rounded-[20px]"
             src={paymentMethodValue.imageSrc}
             alt="QR Code"
           />
         )}
         {paymentMethodValue && !paymentMethodValue.imageSrc && (
-          <p className="text-xl font-medium">
+          <p className="text-center text-lg text-soft">
             {t("cashPaymentBody")}
           </p>
         )}

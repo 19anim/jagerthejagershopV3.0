@@ -6,7 +6,7 @@ const AssetLibrary = ({ assets, selectedAssetId, onSelect }) => {
   const { t } = useLocale();
 
   return (
-    <div className="divide-y divide-white/10">
+    <div className="divide-y divide-edge">
       {assets.map((asset) => (
         <button
           key={asset._id}
@@ -23,16 +23,16 @@ const AssetLibrary = ({ assets, selectedAssetId, onSelect }) => {
           />
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold text-cream">{asset.label}</p>
-            <p className="text-xs text-cream/50">
+            <p className="text-xs text-soft">
               {categoryLabel(t, asset.category)} · v{asset.activeVersion} · {asset.versionCount} {t("assetVersionCount").toLowerCase()}
             </p>
           </div>
-          <span className={`shrink-0 text-xs font-bold uppercase ${asset.status === "active" ? "text-mainOrange" : "text-cream/40"}`}>
+          <span className={`shrink-0 text-xs font-bold ${asset.status === "active" ? "text-mainOrange" : "text-soft"}`}>
             {asset.status === "active" ? t("assetStatusActive") : t("assetStatusArchived")}
           </span>
         </button>
       ))}
-      {assets.length === 0 && <p className="p-4 text-sm text-cream/60">{t("assetEmptyLibrary")}</p>}
+      {assets.length === 0 && <p className="p-4 text-sm text-soft">{t("assetEmptyLibrary")}</p>}
     </div>
   );
 };

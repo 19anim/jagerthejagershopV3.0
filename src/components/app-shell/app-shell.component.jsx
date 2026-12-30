@@ -1,14 +1,16 @@
+import { useLocation } from "react-router-dom";
 import Navigator from "../navigator/navigator.component";
 import Footer from "../footer/footer.component";
 import App from "../../App.jsx";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
 
-// Mode-aware chrome: in 3D mode the shop fills the viewport with no navbar/footer;
-// in classic mode the usual navbar + footer wrap the routed content.
+// The 3D shop fills the viewport with no navbar/footer, in 3D mode and when opened by a direct
+// link; otherwise the usual navbar + footer wrap the routed content.
 const AppShell = () => {
   const { mode } = useShopMode();
+  const { pathname } = useLocation();
 
-  if (mode === SHOP_MODE.THREE_D) {
+  if (mode === SHOP_MODE.THREE_D || /^\/(vi|en)\/shop3d/.test(pathname)) {
     return (
       <main className="h-screen w-screen overflow-hidden">
         <App />
@@ -17,13 +19,13 @@ const AppShell = () => {
   }
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Navigator />
-      <main className="min-h-[60vh]">
+      <main className="flex-1">
         <App />
       </main>
       <Footer />
-    </>
+    </div>
   );
 };
 

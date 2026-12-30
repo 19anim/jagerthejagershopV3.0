@@ -1,25 +1,28 @@
-import { Link } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import { useLocale } from "../../context/locale.context";
+import { SHOP_LINKS } from "../../utils/shop-links";
 
 const Footer = () => {
-  const { localize, t } = useLocale();
+  const { t } = useLocale();
   return (
-    <footer className="mt-16 bg-mainGreen text-cream">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
-        <div><img className="mb-4 w-44" src={Logo} alt="JagerTheJager Shop" /><p className="max-w-md text-sm leading-6 text-cream/70">{t("responsible")}</p></div>
-        <div><p className="brand-kicker mb-4">{t("products")}</p><Link className="text-sm text-cream/80 hover:text-mainOrange" to={localize("/products")}>{t("shopNow")}</Link></div>
-        <div>
-          <p className="brand-kicker mb-4">{t("follow")}</p>
-          <div className="flex gap-4 text-2xl">
-            <a href="https://www.facebook.com/odayiembanthuochoconhuou" target="_blank" rel="noreferrer"><ion-icon name="logo-facebook"></ion-icon></a>
-            <a href="https://www.instagram.com/jagerthejager" target="_blank" rel="noreferrer"><ion-icon name="logo-instagram"></ion-icon></a>
-            <a href="https://www.tiktok.com/@odayiembanthuochoconhuou" target="_blank" rel="noreferrer"><ion-icon name="logo-tiktok"></ion-icon></a>
-            <a href="tel:+84927183879"><ion-icon name="call-outline"></ion-icon></a>
-          </div>
+    <footer className="border-t border-edge bg-[var(--deep)]">
+      <div className="wrap grid justify-items-start gap-3 pb-24 pt-7 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:pb-7">
+        <img className="-ml-1.5 h-36 w-auto" src={Logo} alt="JagerTheJager Shop" />
+        <p className="max-w-[44ch] text-soft">{t("responsible")}</p>
+        <div className="-ml-3 flex text-2xl md:ml-0">
+          {SHOP_LINKS.map(({ name, icon, href }) => (
+            <a
+              key={name}
+              className="grid size-12 place-items-center transition-colors hover:text-mainOrange"
+              href={href}
+              aria-label={name === "phone" ? t("callShop") : name}
+              {...(name !== "phone" && { target: "_blank", rel: "noreferrer" })}
+            >
+              <ion-icon name={icon}></ion-icon>
+            </a>
+          ))}
         </div>
       </div>
-      <div className="border-t border-white/10 px-5 py-4 text-center text-[11px] uppercase tracking-[0.16em] text-cream/55">JagerTheJager Shop · {t("responsible")}</div>
     </footer>
   );
 };

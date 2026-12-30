@@ -95,9 +95,9 @@ const AdminCategoryForm = ({ initialCategory, endpoint, method, submitLabel, onS
   return (
     <form className="brand-panel grid gap-5 p-5 md:p-8" onSubmit={handleSubmit}>
       <label className="flex flex-col gap-2 text-sm">
-        <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("categoryName")}</span>
+        <span className="text-sm font-medium text-soft">{t("categoryName")}</span>
         <input
-          className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange"
+          className="border border-edge bg-night px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]"
           name="name"
           value={category.name}
           onChange={(event) => setCategory({ name: event.target.value })}
@@ -106,7 +106,7 @@ const AdminCategoryForm = ({ initialCategory, endpoint, method, submitLabel, onS
         />
       </label>
       <label className="flex flex-col gap-2">
-        <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("categoryImage")}</span>
+        <span className="text-sm font-medium text-soft">{t("categoryImage")}</span>
         <div className="flex flex-wrap items-center gap-3">
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} required={!initialCategory && !assetId} />
           <button type="button" className="brand-button-outline" onClick={() => setIsPickerOpen(true)}>{t("assetPicker")}</button>

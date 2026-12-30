@@ -45,6 +45,16 @@ export const themeByDate = (now) => {
   return null;
 };
 
+// The year of the Tết being celebrated, or the next one: early January 2027 is already Tết 2027.
+export const tetYear = (now = new Date()) => {
+  const vd = vietnamDay(now);
+  const iso = TET_DATES[vd.y];
+  return iso && dayNumber(vd) > isoDay(iso) + 7 ? vd.y + 1 : vd.y;
+};
+
+const ANIMALS = ["rat", "ox", "tiger", "cat", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"];
+export const tetAnimal = (now) => ANIMALS[(tetYear(now) - 4) % 12];
+
 export const resolveTheme = (setting, now = new Date(), override) => {
   if (override === "none") return null;
   if (THEMES.includes(override)) return override;

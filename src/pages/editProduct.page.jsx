@@ -21,8 +21,7 @@ const EditProductPage = () => {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-10 md:px-8">
-      <p className="brand-kicker mb-2">{t("adminProductsEyebrow")}</p>
-      <h1 className="mb-6 font-heading text-3xl font-bold uppercase text-cream">{t("editProduct")}</h1>
+      <h1 className="mb-6 font-heading text-3xl font-bold text-cream">{t("editProduct")}</h1>
       {message && <p className="mb-4 text-green-300">{message}</p>}
       <AdminProductForm initialProduct={product} categories={categories} endpoint={`/api/products/EditProductById/${productId}`} method="PUT" submitLabel={t("saveInformation")} onSuccess={() => setMessage(t("productUpdated"))} />
     </section>

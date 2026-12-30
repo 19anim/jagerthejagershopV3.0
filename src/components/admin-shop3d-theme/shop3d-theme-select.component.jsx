@@ -33,11 +33,11 @@ const Shop3dThemeSelect = () => {
   };
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-3 border border-warmGold/25 bg-mainGreen p-4">
-      <label htmlFor="shop3d-theme" className="font-heading text-sm font-bold uppercase text-cream">
+    <div className="mb-6 flex flex-wrap items-center gap-3 border border-edge bg-mainGreen p-4 rounded-[20px]">
+      <label htmlFor="shop3d-theme" className="font-heading text-sm font-bold text-cream">
         {t("shop3dTheme")}
       </label>
-      <select id="shop3d-theme" value={value} onChange={handleChange} className="border border-warmGold/40 bg-ink px-3 py-2 text-cream">
+      <select id="shop3d-theme" value={value} onChange={handleChange} className="border border-edge bg-ink px-3 py-2 text-cream rounded-[14px]">
         {THEME_SETTINGS.map((option) => (
           <option key={option} value={option}>
             {t(`shop3dTheme_${option}`)}
@@ -45,7 +45,7 @@ const Shop3dThemeSelect = () => {
         ))}
       </select>
       {status && (
-        <span role="status" className="text-sm text-cream/70">
+        <span role="status" className="text-sm text-soft">
           {status}
         </span>
       )}

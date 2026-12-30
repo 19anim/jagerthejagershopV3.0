@@ -1,19 +1,23 @@
-import { getOptimizedImageUrl } from "../../utils/image.utils";
+import ProductPhoto from "../product-photo/product-photo.component";
+import { categoryTitle } from "../../utils/category.utils";
+import { formatPrice, productTitle } from "../../utils/product.utils";
 import { useLocale } from "../../context/locale.context";
 
 const ItemDetail = ({ cartItem }) => {
   const { item, quantity } = cartItem;
-  const { name, category, priceInInteger, image } = item;
+  const { category, priceInInteger, image } = item;
   const { t } = useLocale();
   return (
     <div className="grid grid-cols-[96px_1fr] gap-4 md:grid-cols-[150px_1fr]">
-      <img className="size-full object-cover" src={getOptimizedImageUrl(image, "thumbnail")} alt={name} />
+      <div className="aspect-square overflow-hidden rounded-[14px]">
+        <ProductPhoto image={image} alt={productTitle(item)} variant="thumbnail" compact />
+      </div>
       <div className="flex flex-col gap-2">
-        <p className="font-heading text-lg font-bold uppercase md:text-2xl">{name}</p>
-        <p className="text-wheat">{category?.name || "-"}</p>
+        <p className="font-heading text-lg font-bold md:text-2xl">{productTitle(item)}</p>
+        <p className="text-soft">{categoryTitle(category) || "-"}</p>
         <p>{t("quantity")}: {quantity}</p>
-        <p>{t("price")}: {priceInInteger.toLocaleString()} VNĐ</p>
-        <p>{t("total")}: {(priceInInteger * quantity).toLocaleString()} VNĐ</p>
+        <p>{t("price")}: {formatPrice(priceInInteger)}</p>
+        <p>{t("total")}: {formatPrice(priceInInteger * quantity)}</p>
       </div>
     </div>
   );

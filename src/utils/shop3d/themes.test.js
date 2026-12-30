@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveTheme, themeByDate, THEME_SETTINGS } from "./themes";
+import { resolveTheme, tetAnimal, tetYear, themeByDate, THEME_SETTINGS } from "./themes";
 
 // Instants given in Vietnam time (UTC+7).
 const vn = (iso) => new Date(`${iso}T00:30:00+07:00`);
@@ -57,5 +57,19 @@ describe("resolveTheme", () => {
   });
   it("lists the admin choices", () => {
     expect(THEME_SETTINGS).toEqual(["auto", "none", "tet", "christmas", "midautumn", "halloween"]);
+  });
+});
+
+describe("the animal of Tết", () => {
+  it("follows the Tết being celebrated, then the next one", () => {
+    expect(tetYear(vn("2026-12-29"))).toBe(2026 + 1);
+    expect(tetYear(vn("2027-01-20"))).toBe(2027);
+    expect(tetYear(vn("2027-02-13"))).toBe(2027);
+    expect(tetYear(vn("2027-02-14"))).toBe(2028);
+  });
+
+  it("is a goat in 2027 and a monkey in 2028", () => {
+    expect(tetAnimal(vn("2027-02-06"))).toBe("goat");
+    expect(tetAnimal(vn("2028-01-26"))).toBe("monkey");
   });
 });

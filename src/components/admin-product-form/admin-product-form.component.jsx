@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { apiUrl } from "../../utils/api.utils";
+import { BOTTLE_FILES } from "../../utils/bottle-art";
 import { getOptimizedImageUrl } from "../../utils/image.utils";
 import { useLocale } from "../../context/locale.context";
 import AssetPickerModal from "../admin-assets/AssetPickerModal.component";
@@ -122,24 +123,25 @@ const AdminProductForm = ({ initialProduct, categories, endpoint, method, submit
     <form className="brand-panel grid gap-5 p-5 md:grid-cols-2 md:p-8" onSubmit={handleSubmit}>
     {["name", "vol", "price", "priceInInteger", "stock"].map((field) => (
         <label className="flex flex-col gap-2 text-sm" key={field}>
-          <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{labels[field]}</span>
-          <input className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange" name={field} value={product[field] ?? ""} onChange={handleChange} required={field !== "description"} type={["priceInInteger", "stock"].includes(field) ? "number" : "text"} />
+          <span className="text-sm font-medium text-soft">{labels[field]}</span>
+          <input className="border border-edge bg-night px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]" name={field} value={product[field] ?? ""} onChange={handleChange} required={field !== "vol"} type={["priceInInteger", "stock"].includes(field) ? "number" : "text"} />
         </label>
       ))}
       <label className="flex flex-col gap-2 text-sm">
-        <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("category")}</span>
-        <select className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream" name="category" value={product.category} onChange={handleChange} required>
+        <span className="text-sm font-medium text-soft">{t("category")}</span>
+        <select className="border border-edge bg-night px-3 py-2 text-cream rounded-[14px]" name="category" value={product.category} onChange={handleChange} required>
           <option value="">{t("selectCategory")}</option>
           {categories.map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
         </select>
       </label>
       <label className="flex items-center gap-3 self-end text-sm"><input type="checkbox" name="isBestSeller" checked={product.isBestSeller} onChange={handleChange} /> {t("bestSeller")}</label>
       <label className="flex flex-col gap-2 text-sm">
-        <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("shop3dModel")}</span>
-        <input className="border border-white/15 bg-[#14231d] px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange" name="shop3dModel" value={product.shop3dModel ?? ""} onChange={handleChange} type="text" placeholder="e.g. jager-original-700.glb" />
+        <span className="text-sm font-medium text-soft">{t("shop3dModel")}</span>
+        <input className="border border-edge bg-night px-3 py-2 text-cream outline-none focus:ring-2 focus:ring-mainOrange rounded-[14px]" name="shop3dModel" value={product.shop3dModel ?? ""} onChange={handleChange} type="text" placeholder="bottle-700ml.glb" list="bottle-files" />
+        <datalist id="bottle-files">{BOTTLE_FILES.map((file) => <option key={file} value={file} />)}</datalist>
       </label>
       <label className="flex flex-col gap-2 md:col-span-2">
-        <span className="font-heading text-xs font-bold uppercase tracking-widest text-mainOrange">{t("productImage")}</span>
+        <span className="text-sm font-medium text-soft">{t("productImage")}</span>
         <div className="flex flex-wrap items-center gap-3">
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} required={!initialProduct && !assetId} />
           <button type="button" className="brand-button-outline" onClick={() => setIsPickerOpen(true)}>{t("assetPicker")}</button>
