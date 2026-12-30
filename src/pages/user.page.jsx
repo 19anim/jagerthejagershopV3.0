@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ErrorMessage from "../components/errorMessage/errorMessage.component";
 import AuthLayout from "../components/auth-related/authLayout.component";
 import UpdateUserInfor from "../components/userInfor/updateUserInfor.component";
+import MyVouchers from "../components/userInfor/myVouchers.component";
 import Orders from "../components/userInfor/myOrders.component";
 import OrderDetail from "../components/orderHistory/orderDetail.component";
 import { useLocale } from "../context/locale.context";
@@ -27,6 +28,7 @@ const UserPage = () => {
             </>
           ) : (
             <>
+              <Route path="vouchers" element={<MyVouchers />} />
               <Route path="orders" element={<Orders />} />
               <Route path="orders/orderDetail/:orderId" element={<OrderDetail embedded />} />
             </>

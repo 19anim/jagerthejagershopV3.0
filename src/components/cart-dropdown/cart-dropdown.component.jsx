@@ -1,14 +1,17 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import CartItem from "./cart-item.component";
+import RunnerImage from "../game/runner-image.component";
 import { CartContext } from "../../context/cart.context";
 import { useLocale } from "../../context/locale.context";
+import { useGameConfig } from "../../hooks/useGameConfig.hook";
 import { formatPrice } from "../../utils/product.utils";
 
 // `inStore`: opened over the 3D shop, where browsing on just means closing the drawer.
 const CartDropdown = ({ inStore = false }) => {
   const { cartItems, isCartOpen, subtotal, toggleIsCartOpen } = useContext(CartContext);
   const { localize, t } = useLocale();
+  const { enabled, rewardsEnabled } = useGameConfig();
   const isEmpty = cartItems.length === 0;
 
   return (
@@ -39,6 +42,12 @@ const CartDropdown = ({ inStore = false }) => {
                 <span>{t("total")}</span>
                 <span className="tabular-nums">{formatPrice(subtotal)}</span>
               </p>
+              {enabled && rewardsEnabled && (
+                <Link to={localize("/game")} onClick={toggleIsCartOpen} className="mb-4 flex items-center gap-3 rounded-[14px] bg-[#46101a] px-4 py-2 font-semibold text-[#ffc65a]">
+                  <RunnerImage name="deer" running className="h-12 flex-none" />
+                  {t("gameCartHint")}
+                </Link>
+              )}
               <Link to={localize("/cartCheckout")} onClick={toggleIsCartOpen} className="brand-button w-full">{t("checkout")}</Link>
             </>
           )}

@@ -41,7 +41,10 @@ const PlaceOrder = () => {
   );
   const {
     deliveryPrice,
-    subtotal,
+    deliveryQuote,
+    voucher,
+    setVoucher,
+    total,
     cartItems,
     setCartItems,
     setDeliveryPrice,
@@ -87,7 +90,9 @@ const PlaceOrder = () => {
           order: {
             userInfor: userInfor,
             items: cartItems,
-            total: (subtotal + deliveryPrice).toLocaleString(),
+            total: total.toLocaleString(),
+            deliveryQuote,
+            voucherId: voucher?._id,
             paymentMethod: paymentMethodValue.method,
           },
         },
@@ -157,7 +162,13 @@ const PlaceOrder = () => {
           )}
         </div>
         <div className="mb-5 text-xl font-semibold">
-          {t("total")}: {formatPrice(subtotal + deliveryPrice)}
+          {t("total")}: {formatPrice(total)}
+          {voucher?.discount > 0 && (
+            <p className="mt-1 text-base font-normal text-soft">
+              {voucher.code}: -{formatPrice(voucher.discount)}{" "}
+              <button type="button" className="min-h-11 px-2 font-semibold text-[var(--warn)] underline underline-offset-4" onClick={() => setVoucher(null)}>{t("voucherRemove")}</button>
+            </p>
+          )}
         </div>
         <form onSubmit={handleOnSubmit} className="flex flex-col gap-3">
           {paymentOptions.map((paymentOption) => {

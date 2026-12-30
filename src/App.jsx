@@ -7,15 +7,17 @@ import UserPage from "./pages/user.page";
 import CartCheckoutPage from "./pages/cartCheckout.page";
 import AdminProtectedRoutes from "./components/adminProtectedRoutes/adminProtectedRoutes.component";
 import { UserContext } from "./context/user.context";
+import { afterSignIn } from "./utils/after-sign-in";
 import { useContext, lazy, Suspense } from "react";
 import LoadingSpinner from "./components/loading-spinner/loading-spinner.component";
 
 const Shop3DPage = lazy(() => import("./pages/shop3d.page"));
+const GamePage = lazy(() => import("./pages/game.page"));
 
 // Routes that stay reachable while 3D mode is active (the shop itself, the
 // checkout/payment flow reached from the cashier, and auth/user for login-gated
-// checkout). Any other classic route redirects into the 3D shop.
-const THREE_D_ALLOWED = ["shop3d", "cartCheckout", "authentication", "user"];
+// checkout, and the mini game). Any other classic route redirects into the 3D shop.
+const THREE_D_ALLOWED = ["shop3d", "cartCheckout", "authentication", "user", "game"];
 
 const LocalizedRoutes = () => {
   const { locale } = useParams();
@@ -36,7 +38,7 @@ const LocalizedRoutes = () => {
     <Routes>
       <Route index element={<HomePage />} />
       <Route path="products/*" element={<ProductsPage />} />
-      <Route path="authentication/*" element={!isLoggedIn ? <AuthPage /> : <Navigate to={`/${locale}/user`} replace />} />
+      <Route path="authentication/*" element={!isLoggedIn ? <AuthPage /> : <Navigate to={`/${locale}${afterSignIn()}`} replace />} />
       <Route path="user/*" element={<UserPage />} />
       <Route path="cartCheckout/*" element={<CartCheckoutPage />} />
       <Route
@@ -44,6 +46,14 @@ const LocalizedRoutes = () => {
         element={
           <Suspense fallback={<LoadingSpinner />}>
             <Shop3DPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="game"
+        element={
+          <Suspense fallback={<LoadingSpinner />}>
+            <GamePage />
           </Suspense>
         }
       />

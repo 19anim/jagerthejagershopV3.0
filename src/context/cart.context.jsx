@@ -61,6 +61,10 @@ export const CartContext = createContext({
   setCartItems: () => {},
   modifyCartItemInCartDropdown: () => {},
   deliveryPrice: 0,
+  deliveryQuote: "",
+  voucher: null,
+  setVoucher: () => {},
+  total: 0,
   subtotal: 0,
   cartValidationMessage: "",
   refreshCartItemsWithProducts: () => {},
@@ -68,8 +72,12 @@ export const CartContext = createContext({
 
 export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
-  const [deliveryPrice, setDeliveryPrice] = useState(0);
+  const [cartItems, setCartItems] = useState(() => normalizeCartItemsWithStock(JSON.parse(localStorage.getItem("cart_items")) || []));
+  const [delivery, setDelivery] = useState({ price: 0, quote: "" });
+  const deliveryPrice = delivery.price;
+  // `quote` is the server's signed fee for one address; the order sends it back.
+  const setDeliveryPrice = (price, quote = "") => setDelivery({ price, quote });
+  const [voucher, setVoucher] = useState(null); // a discount code with what it takes off this cart
   const [subtotal, setSubtotal] = useState(0);
 
   useEffect(() => {
@@ -80,6 +88,11 @@ export const CartProvider = ({ children }) => {
     );
   }, [cartItems]);
 
+  // What a code takes off depends on the goods and the fee, so any change there starts over.
+  const cartKey = [deliveryPrice, ...cartItems.map((item) => `${item._id}:${item.quantity}:${item.priceInInteger}`)].join();
+  useEffect(() => setVoucher(null), [cartKey]);
+  const total = subtotal + Math.max(deliveryPrice, 0) - (voucher?.discount || 0);
+
   const toggleIsCartOpen = () => setIsCartOpen((currentValue) => !currentValue);
 
   const addItemToCart = (productToAdd, quantity) => {
@@ -89,13 +102,6 @@ export const CartProvider = ({ children }) => {
   const modifyCartItemInCartDropdown = (productToModify, typeOfModify) => {
     setCartItems(modifyCartItem(cartItems, productToModify, typeOfModify));
   };
-
-  useEffect(() => {
-    const cartData = JSON.parse(localStorage.getItem("cart_items"));
-    if (cartData) {
-      setCartItems(normalizeCartItemsWithStock(cartData));
-    }
-  }, []);
 
   const refreshCartItemsWithProducts = (products) => {
     const productsById = new Map(products.map((product) => [product._id, product]));
@@ -130,7 +136,12 @@ export const CartProvider = ({ children }) => {
     addItemToCart,
     modifyCartItemInCartDropdown,
     deliveryPrice,
+    deliveryQuote: delivery.quote,
     setDeliveryPrice,
+    cartKey,
+    voucher,
+    setVoucher,
+    total,
     subtotal,
     refreshCartItemsWithProducts,
   };

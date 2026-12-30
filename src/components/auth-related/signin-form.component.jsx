@@ -5,6 +5,7 @@ import axios from "axios";
 import ErrorMessage from "../errorMessage/errorMessage.component";
 import { UserContext } from "../../context/user.context";
 import { CartContext } from "../../context/cart.context";
+import { afterSignIn } from "../../utils/after-sign-in";
 import { apiUrl } from "../../utils/api.utils";
 import { useLocale } from "../../context/locale.context";
 
@@ -47,7 +48,7 @@ const SignInForm = () => {
         setUserInfor({ ...userInfor, userName: result.data.userName });
         setEmail(result.data.email);
         setDeliveryPrice(0);
-        navigate(localize("/user/userInformation"));
+        navigate(localize(afterSignIn()));
       }
     } catch (error) {
       setErrorMessage(error.response?.data || t("unauthorized"));

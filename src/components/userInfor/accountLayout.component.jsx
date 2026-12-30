@@ -14,7 +14,10 @@ const AccountLayout = () => {
         <nav aria-label={t("account")} className="brand-panel flex gap-1 overflow-x-auto p-2 lg:flex-col">
           <NavLink className="account-nav-link" to={localize("/user/userInformation")}>{t("accountOverview")}</NavLink>
           {!isAdmin && (
-            <NavLink className="account-nav-link" to={localize("/user/orders")}>{t("orders")}</NavLink>
+            <>
+              <NavLink className="account-nav-link" to={localize("/user/orders")}>{t("orders")}</NavLink>
+              <NavLink className="account-nav-link" to={localize("/user/vouchers")}>{t("myVouchers")}</NavLink>
+            </>
           )}
           {isAdmin && (
             <NavLink className="account-nav-link" to={localize("/user/linkTelegram")}>{t("linkTelegram")}</NavLink>
