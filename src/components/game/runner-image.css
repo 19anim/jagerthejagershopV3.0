@@ -1,0 +1,23 @@
+.runner-image {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+/* Nine frames side by side; frame 2 is a good standing-out pose when it does not move. */
+.runner-image img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 900%;
+  max-width: none;
+  height: 100%;
+  transform: translateX(-22.2222%);
+}
+
+.runner-image[data-running="true"] img { animation: runner-gallop 480ms steps(8) infinite; }
+
+@keyframes runner-gallop {
+  from { transform: translateX(0); }
+  to { transform: translateX(-88.8889%); }
+}

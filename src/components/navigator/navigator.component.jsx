@@ -7,6 +7,7 @@ import Logo from "../../assets/logo.png";
 import { UserContext } from "../../context/user.context";
 import { CartContext } from "../../context/cart.context";
 import { useLocale } from "../../context/locale.context";
+import { useGameConfig } from "../../hooks/useGameConfig.hook";
 import { useEnterShop3d } from "../../hooks/useEnterShop3d.hook";
 import "./navigator.css";
 
@@ -15,6 +16,7 @@ const Navigator = () => {
   const { cartItems, toggleIsCartOpen } = useContext(CartContext);
   const { locale, localize, setLocale, t } = useLocale();
   const enterShop3d = useEnterShop3d();
+  const { enabled: hasGame } = useGameConfig();
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const otherLocale = locale === "vi" ? "en" : "vi";
 
@@ -29,12 +31,14 @@ const Navigator = () => {
             <NavLink end to={localize("/")}>{t("home")}</NavLink>
             <NavLink to={localize("/products")}>{t("products")}</NavLink>
             <button type="button" onClick={enterShop3d}>{t("threeDMode")}</button>
+            {hasGame && <NavLink className="site-nav-game" to={localize("/game")}>{t("gameNav")}</NavLink>}
             {isAdmin && (
               <Menu label={t("adminShort")}>
                 <Link to="/admin/products">{t("adminCatalog")}</Link>
                 <Link to="/admin/product-details">{t("adminProductDetails")}</Link>
                 <Link to="/admin/orders">{t("adminOrders")}</Link>
                 <Link to="/admin/assets">{t("adminAssets")}</Link>
+                <Link to="/admin/game">{t("adminGame")}</Link>
               </Menu>
             )}
           </nav>

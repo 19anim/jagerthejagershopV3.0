@@ -10,6 +10,7 @@ import ShowroomPanel from "./showroom-panel.component";
 import { QUALITY, detectTier } from "./quality";
 import logo from "../../assets/logo.png";
 import { CartContext } from "../../context/cart.context";
+import { useGameConfig } from "../../hooks/useGameConfig.hook";
 import { useLocale } from "../../context/locale.context";
 import { SHOP_MODE, useShopMode } from "../../hooks/useShopMode.hook";
 import { categoryTitle } from "../../utils/category.utils";
@@ -34,6 +35,7 @@ const Showroom = ({ products, theme, seasonProducts }) => {
   const { t, locale } = useLocale();
   const { cartItems, isCartOpen, toggleIsCartOpen } = useContext(CartContext);
   const { setMode } = useShopMode();
+  const { enabled: hasGame } = useGameConfig();
   const navigate = useNavigate();
 
   const [tier, setTier] = useState(() => detectTier(window));
@@ -175,6 +177,10 @@ const Showroom = ({ products, theme, seasonProducts }) => {
             </button>
           </div>
         </div>
+
+        {browsing && !picked && hasGame && (
+          <button type="button" className="showroom-pill absolute right-3 top-[68px] text-[#ffc65a] md:right-6 md:top-[76px]" onClick={() => navigate(`/${locale}/game`)}>{t("gameNav")}</button>
+        )}
 
         {browsing && !picked && (
           <div className="pointer-events-none absolute inset-x-0 bottom-3.5 flex flex-col gap-3.5 md:inset-x-6 md:bottom-6 md:flex-row md:items-end md:justify-between md:gap-6 [&>*]:pointer-events-auto">

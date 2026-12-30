@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import ShopModeSelector from "../components/shop-mode-selector/shop-mode-selector.component";
 import CategoryTiles from "../components/category-tiles/category-tiles.component";
+import GameBand from "../components/home/game-band.component";
 import Hero from "../components/home/hero.component";
 import BestSellers from "../components/home/best-sellers.component";
 import SpecialLine from "../components/home/special-line.component";
@@ -10,6 +11,7 @@ import { useProducts } from "../hooks/useProducts.hook";
 import { categoryKind } from "../utils/category.utils";
 import { filterAndSortProducts } from "../utils/product.utils";
 import "../components/home/home.css";
+import "../components/home/game-band.css";
 
 const HomePage = () => {
   const { products, isLoading, hasError } = useProducts();
@@ -26,6 +28,7 @@ const HomePage = () => {
     <>
       <ShopModeSelector />
       <Hero />
+      <GameBand />
       <CategoryTiles products={isLoading || hasError ? null : products} />
       {hasError && <p role="alert" className="wrap pt-14 text-soft">{t("productsLoadFailed")}</p>}
       <BestSellers products={best} isLoading={isLoading} />

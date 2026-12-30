@@ -7,7 +7,7 @@
 .hero-grid {
   position: relative;
   display: grid;
-  height: clamp(480px, calc(100dvh - 107px), 760px);
+  height: clamp(480px, calc(100dvh - 237px), 760px); /* leaves the top of the game band in view */
   grid-template-columns: 1.25fr 1fr;
   grid-template-rows: minmax(0, 1fr);
 }
@@ -142,8 +142,8 @@
 
 @media (max-width: 767px) {
   .hero-grid {
-    height: calc(100dvh - 148px);
-    min-height: 560px;
+    height: calc(100dvh - 256px);
+    min-height: 500px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }

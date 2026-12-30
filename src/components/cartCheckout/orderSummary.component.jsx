@@ -1,12 +1,13 @@
 import { CartContext } from "../../context/cart.context";
 import { useContext } from "react";
+import VoucherPicker from "./voucherPicker.component";
 import Button from "../button/button.component";
 import { Link } from "react-router-dom";
 import { useLocale } from "../../context/locale.context";
 import { formatPrice, getProductStock } from "../../utils/product.utils";
 
 const OrderSummary = () => {
-  const { cartItems, deliveryPrice, subtotal } = useContext(CartContext);
+  const { cartItems, deliveryPrice, subtotal, voucher, total } = useContext(CartContext);
   const { localize, t } = useLocale();
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const canPlaceOrder = cartItems.length > 0 && deliveryPrice > 0 && !hasInvalidStock;
@@ -14,6 +15,7 @@ const OrderSummary = () => {
   return (
     <div className="brand-panel p-5">
       <h2 className="mb-5 font-heading text-2xl font-bold">{t("orderSummary")}</h2>
+      <VoucherPicker />
       <div className="flex flex-col gap-3">
         <div className="flex justify-between">
           <p>{t("subtotal")}</p>
@@ -27,6 +29,12 @@ const OrderSummary = () => {
               : "-"}
           </p>
         </div>
+        {voucher?.discount > 0 && (
+          <div className="flex justify-between">
+            <p>{t("voucherOff")}</p>
+            <p>-{formatPrice(voucher.discount)}</p>
+          </div>
+        )}
         <hr className="border-edge" />
         <div className="flex justify-between">
           <p>
@@ -34,9 +42,7 @@ const OrderSummary = () => {
           </p>
           <p>
             <strong>
-              {deliveryPrice !== -1
-                ? formatPrice(subtotal + deliveryPrice)
-                : formatPrice(subtotal)}
+              {formatPrice(total)}
             </strong>
           </p>
         </div>

@@ -1,5 +1,6 @@
 import OrderDetailItemHeader from "./orderDetailItemHeader.component";
 import ItemDetail from "./itemDetail.component";
+import { formatPrice } from "../../utils/product.utils";
 import { useLocale } from "../../context/locale.context";
 
 const OrderDetailItem = ({ orderItem }) => {
@@ -13,6 +14,9 @@ const OrderDetailItem = ({ orderItem }) => {
     ward,
     district,
     city,
+    shippingFee,
+    voucherCode,
+    voucherDiscount,
   } = orderItem;
   const { t } = useLocale();
   const buyAt = new Date(createdAt);
@@ -30,6 +34,8 @@ const OrderDetailItem = ({ orderItem }) => {
       <div className="flex flex-col gap-5 mb-3">
         <OrderDetailItemHeader label={t("orderDate")} value={orderDate} />
         <OrderDetailItemHeader label={t("total")} value={`${total?.toLocaleString?.() || total || 0} VNĐ`} />
+        {shippingFee > 0 && <OrderDetailItemHeader label={t("deliveryFee")} value={formatPrice(shippingFee)} />}
+        {voucherCode && <OrderDetailItemHeader label={t("voucherPick")} value={`${voucherCode}: -${formatPrice(voucherDiscount)}`} />}
         <OrderDetailItemHeader label={t("paymentMethod")} value={paymentMethod} />
         <OrderDetailItemHeader
           label={t("deliveryAddress")}

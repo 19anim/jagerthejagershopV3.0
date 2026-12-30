@@ -1,0 +1,180 @@
+/* z order: canvas, then the menu, result and pause (1), then the bar with its buttons (2). */
+.game {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: #1d090e;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game[data-screen="play"] { touch-action: none; }
+.game-stage { position: absolute; inset: 0; }
+
+.game-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.game-bar button { pointer-events: auto; }
+
+.game-pill,
+.game-round {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgb(243 239 227 / 0.28);
+  border-radius: 999px;
+  background: rgb(22 6 10 / 0.72);
+  padding: 0 18px;
+  font-weight: 600;
+  transition: border-color 200ms, transform 200ms var(--ease);
+}
+
+.game-round { width: 46px; padding: 0; font-size: 21px; }
+.game-pill:hover,
+.game-round:hover { border-color: var(--accent); }
+.game-pill:active,
+.game-round:active { transform: scale(0.96); }
+
+.game-score {
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(40px, 5vw, 60px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.game-hearts { display: flex; gap: 4px; margin-top: 6px; color: #ff5a4a; font-size: 24px; }
+.game-hearts > * { transition: opacity 200ms, transform 300ms var(--ease); }
+.game-hearts[data-left="2"] > :nth-child(n + 3),
+.game-hearts[data-left="1"] > :nth-child(n + 2),
+.game-hearts[data-left="0"] > * { opacity: 0.25; transform: scale(0.8); }
+
+.game-next { margin-top: 6px; max-width: 30ch; color: #f0d9c4; font-size: 15px; font-weight: 500; }
+
+/* The bottom of the screen stays free: that is where the runner is. */
+.game-menu,
+.game-over {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: calc(100dvh - 190px);
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+  padding: calc(84px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.game-menu > *,
+.game-over > * { max-width: 560px; pointer-events: auto; }
+
+.game-title {
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(44px, min(7vw, 9dvh), 92px);
+  font-stretch: 76%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.game-how { max-width: 54ch; margin-top: 10px; color: #f0d9c4; }
+
+.game-tiers { display: grid; gap: 4px; margin-top: 16px; }
+.game-tiers li { display: flex; align-items: baseline; gap: 12px; }
+.game-tiers b { min-width: 64px; color: #ffc65a; font-size: 20px; text-align: right; }
+.game-tiers small { display: block; color: #f0d9c4; font-size: 13px; }
+
+.game-runners { display: flex; gap: 10px; }
+.game-runners label {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid rgb(243 239 227 / 0.22);
+  border-radius: 20px;
+  background: rgb(22 6 10 / 0.6);
+  padding: 8px 18px 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+.game-runners .runner-image { height: 66px; }
+.game-runners label:hover { border-color: rgb(243 239 227 / 0.5); }
+.game-runners label:has(:checked) { border-color: var(--accent); }
+.game-runners label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.game-panel {
+  width: min(440px, 100%);
+  max-width: 100%;
+  border-color: rgb(243 239 227 / 0.2);
+  background: #22090f;
+  padding: 26px;
+  animation: game-panel-in 450ms var(--ease) both;
+}
+
+@keyframes game-panel-in {
+  from { opacity: 0; transform: translateY(26px); }
+}
+
+.game-over { height: 100dvh; align-items: center; justify-content: safe center; }
+
+.game-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  background: rgb(16 4 8 / 0.74);
+}
+
+@media (max-width: 767px) {
+  .game-bar { padding-inline: 16px; }
+  .game-menu,
+  .game-over { gap: 18px; padding: calc(74px + env(safe-area-inset-top)) 16px 8px; }
+  .game-menu { height: calc(100dvh - 160px); }
+  .game-over { height: 100dvh; padding-bottom: 16px; }
+  .game-runners label { flex: 1; min-height: 78px; }
+  .game-panel { padding: 20px; }
+}
+
+/* Short phones: tighter, so the play button never needs scrolling. */
+@media (max-height: 720px) and (max-width: 559px) {
+  .game-menu { height: calc(100dvh - 116px); gap: 14px; padding-top: calc(68px + env(safe-area-inset-top)); }
+  .game-title { font-size: 38px; }
+  .game-how { margin-top: 6px; font-size: 15px; line-height: 1.45; }
+  .game-tiers { gap: 2px; margin-top: 8px; font-size: 15px; line-height: 1.5; }
+  .game-tiers b { font-size: 18px; }
+  .game-runners label { min-height: 58px; border-radius: 16px; padding-block: 4px; }
+  .game-runners .runner-image { height: 46px; }
+}
+
+/* Phones held sideways: words on the left, buttons on the right, the runner free below. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .game-menu {
+    display: grid;
+    height: 100dvh;
+    grid-template-columns: 1.2fr 1fr;
+    align-content: start;
+    gap: 24px;
+    padding-top: 64px;
+  }
+  .game-title { font-size: 32px; }
+  .game-how { max-width: 52ch; margin-top: 4px; font-size: 14px; line-height: 1.4; }
+  .game-tiers { gap: 0; margin-top: 6px; font-size: 14px; line-height: 1.6; }
+  .game-tiers b { font-size: 16px; }
+  .game-score { font-size: 34px; }
+}

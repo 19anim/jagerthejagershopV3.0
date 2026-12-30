@@ -33,9 +33,12 @@
 
 .site-nav {
   display: flex;
-  gap: 32px;
+  gap: clamp(14px, 2.6vw, 32px);
   font-weight: 500;
+  white-space: nowrap;
 }
+
+@media (max-width: 1023px) { .site-nav { font-size: 15px; } }
 
 .site-nav > a,
 .site-nav > button,
@@ -50,6 +53,8 @@
 .site-nav > button:hover,
 .site-nav > .menu > button:hover,
 .site-nav > .menu > button[aria-expanded="true"] { border-color: var(--accent); }
+
+.site-nav > .site-nav-game { color: #ffc65a; font-weight: 700; }
 
 .site-tools {
   display: flex;
@@ -102,7 +107,13 @@
 
   .site-nav > a,
   .site-nav > button,
-  .site-nav > .menu > button { padding: 15px 10px 13px; }
+  .site-nav > .menu > button { padding: 15px 6px 13px; }
+
+  /* The shop owner has one more item. */
+  .site-nav:has(> .menu) { font-size: 12px; }
+  .site-nav:has(> .menu) > a,
+  .site-nav:has(> .menu) > button,
+  .site-nav > .menu > button { padding-inline: 2px; }
 
   .site-nav .menu-panel { top: auto; bottom: calc(100% + 8px); }
 }

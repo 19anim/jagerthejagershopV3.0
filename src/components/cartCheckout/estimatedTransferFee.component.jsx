@@ -8,19 +8,24 @@ import { apiUrl } from "../../utils/api.utils";
 import { useLocale } from "../../context/locale.context";
 import { formatPrice } from "../../utils/product.utils";
 
+const ADDRESS = ["address", "ward", "district"];
+
 const EstimatedTransferFee = () => {
   const { deliveryPrice, setDeliveryPrice } = useContext(CartContext);
   const { userInfor, setUserInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useLocale();
 
-  const handleChange = (event) => setUserInfor({ ...userInfor, [event.target.name]: event.target.value });
+  const handleChange = ({ target }) => {
+    setUserInfor({ ...userInfor, [target.name]: target.value });
+    if (ADDRESS.includes(target.name) && deliveryPrice !== 0) setDeliveryPrice(0); // the fee was for the old address
+  };
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true);
     try {
       const response = await axios.post(apiUrl("/api/delivery/estimate"), userInfor);
-      setDeliveryPrice(response.data.deliveryPrice);
+      setDeliveryPrice(response.data.deliveryPrice, response.data.quote);
       if (isLoggedIn) updateUserInfor(userInfor, false);
     } catch (_error) {
       setDeliveryPrice(-1);
