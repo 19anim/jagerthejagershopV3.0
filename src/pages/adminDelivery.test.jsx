@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminDeliveryPage from "./adminDelivery.page";
@@ -7,10 +7,12 @@ import { deliveryApi } from "../services/delivery.api";
 
 vi.mock("../services/delivery.api", () => ({ deliveryApi: { config: vi.fn(), saveConfig: vi.fn() } }));
 
-const rates = { firstKm: 2, firstFee: 13711, perKm: 4742, maxKm: 20 };
+const ghn = { cityFirst: 29000, cityStep: 2500, southFirst: 34000, southStep: 2500, farFirst: 39000, farStep: 5000, surcharge: 10 };
+const provinces = [{ name: "Đồng Nai", old: "Bình Phước", zone: "south", fee: 37000 }, { name: "Hà Nội", old: "", zone: "far", fee: 43000 }];
+const rates = { firstKm: 2, firstFee: 13711, perKm: 4742, maxKm: 20, ghn };
 const wards = (fee) => [
   { name: "Phường Bến Thành", old: "Bến Thành", district: "Quận 1", km: 6.1, fee },
-  { name: "Xã Củ Chi", old: "Tân Phú Trung", district: "Huyện Củ Chi", km: 28.1, fee: null },
+  { name: "Xã Củ Chi", old: "Tân Phú Trung", district: "Huyện Củ Chi", km: 28.1, by: "GHN", fee: 32000 },
 ];
 const open = async () => {
   render(<MemoryRouter initialEntries={["/vi"]}><LocaleProvider><AdminDeliveryPage /></LocaleProvider></MemoryRouter>);
@@ -20,8 +22,8 @@ const save = () => fireEvent.submit(document.querySelector("form"));
 
 describe("AdminDeliveryPage", () => {
   beforeEach(() => {
-    deliveryApi.config.mockReset().mockResolvedValue({ rates, wards: wards(33000) });
-    deliveryApi.saveConfig.mockReset().mockImplementation(async (next) => ({ rates: next, wards: wards(48000) }));
+    deliveryApi.config.mockReset().mockResolvedValue({ rates, wards: wards(33000), provinces });
+    deliveryApi.saveConfig.mockReset().mockImplementation(async (next) => ({ rates: next, wards: wards(48000), provinces }));
   });
 
   it("fills in Grab's prices and shows the new fees after saving", async () => {
@@ -31,9 +33,21 @@ describe("AdminDeliveryPage", () => {
     fireEvent.change(screen.getByLabelText(/Xa hơn mức này/), { target: { value: "25" } });
     fireEvent.click(screen.getByRole("button", { name: "GrabExpress Ưu Tiên" }));
     save();
-    expect(deliveryApi.saveConfig).toHaveBeenCalledWith({ firstKm: 2, firstFee: 19636, perKm: 6873, maxKm: 25 });
+    expect(deliveryApi.saveConfig).toHaveBeenCalledWith({ firstKm: 2, firstFee: 19636, perKm: 6873, maxKm: 25, ghn });
     expect(await screen.findByText("48.000 VNĐ")).toBeInTheDocument();
     expect(screen.getByText("Đã lưu.")).toBeInTheDocument();
+  });
+
+  it("saves GHN's prices next to them", async () => {
+    await open();
+    expect(screen.getByText("GHN từ 32.000 VNĐ")).toBeInTheDocument();
+    const south = within(screen.getByRole("group", { name: "Miền Nam và Tây Nguyên" }));
+    expect(south.getByText("Đồng Nai")).toBeInTheDocument();
+    fireEvent.change(south.getByLabelText("Giá 0,5 kg đầu (đ)"), { target: { value: "29000" } });
+    fireEvent.change(screen.getByLabelText(/Phụ phí xăng dầu/), { target: { value: "0" } });
+    save();
+    expect(deliveryApi.saveConfig).toHaveBeenCalledWith({ ...rates, ghn: { ...ghn, southFirst: 29000, surcharge: 0 } });
+    expect(await screen.findByText("Đã lưu.")).toBeInTheDocument();
   });
 
   it("finds a ward by its old district", async () => {

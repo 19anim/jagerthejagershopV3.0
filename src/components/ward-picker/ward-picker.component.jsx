@@ -1,14 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale } from "../../context/locale.context";
-import { useDeliveryWards } from "../../hooks/useDeliveryWards.hook";
 import { formatPrice } from "../../utils/product.utils";
 import { searchWards } from "../../utils/ward.utils";
 
 // A searchable list of the city's wards. The buyer may type the new name, an old name or the old district.
 // `value` is a ward's name, or whatever was typed into the address before this list existed.
-const WardPicker = ({ value = "", onPick }) => {
+const WardPicker = ({ value = "", wards, hasFailed, retry, onPick }) => {
   const { t } = useLocale();
-  const { wards, hasFailed, retry } = useDeliveryWards();
   const id = useId();
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -29,6 +27,11 @@ const WardPicker = ({ value = "", onPick }) => {
   useEffect(() => {
     if (typed === null && document.activeElement === inputRef.current) inputRef.current.select();
   }, [typed, value, isOpen]);
+
+  const feeText = ({ fee, by }) => {
+    if (fee === null) return t("deliveryFeeLater");
+    return by === "GHN" ? t("deliveryFrom").replace("{price}", formatPrice(fee)) : formatPrice(fee);
+  };
 
   const open = () => {
     if (isOpen) return;
@@ -87,7 +90,7 @@ const WardPicker = ({ value = "", onPick }) => {
                     <b className="font-semibold">{ward.name}</b>
                     <span className="block text-sm text-soft">{t("wardOld")}: {ward.old}, {ward.district}</span>
                   </span>
-                  <span className="flex-none text-sm tabular-nums text-soft">{ward.fee === null ? t("deliveryFeeLater") : formatPrice(ward.fee)}</span>
+                  <span className="flex-none text-sm tabular-nums text-soft">{feeText(ward)}</span>
                 </li>
               ))}
             </ul>

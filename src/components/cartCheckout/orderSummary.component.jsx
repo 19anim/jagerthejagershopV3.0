@@ -14,7 +14,7 @@ const OrderSummary = () => {
   const { localize, t } = useLocale();
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
-  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired");
+  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired");
   const canPlaceOrder = cartItems.length > 0 && !missing;
 
   return (
