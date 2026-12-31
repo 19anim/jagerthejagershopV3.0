@@ -1,0 +1,119 @@
+/* A discount as a paper ticket. The stub on the left says how much, the rest says on what and how to get it. */
+.ticket {
+  --cut: 112px;
+  --stub: #1f5239;
+  position: relative;
+  display: grid;
+  min-height: 76px;
+  grid-template-columns: var(--cut) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 8px;
+  background: url("../../assets/counter/paper.webp");
+  color: #231a0e;
+  text-align: left;
+  mask:
+    radial-gradient(9px at var(--cut) 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(9px at var(--cut) 100%, transparent 96%, #000) 0 100% / 100% 51% no-repeat;
+}
+.ticket[data-type="BILL"] { --stub: #d9501a; }
+
+.ticket-value {
+  display: grid;
+  place-content: center;
+  background: linear-gradient(rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.16)), var(--stub);
+  color: #fff6e2;
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: 34px;
+  font-stretch: 80%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.ticket-text { align-self: center; border-left: 2px dashed rgb(35 26 14 / 0.35); padding: 10px 16px 11px; line-height: 1.3; }
+.ticket-text strong { display: block; font-size: 17px; font-weight: 700; }
+.ticket-text span { display: block; color: #5d4a2c; font-size: 14px; font-weight: 500; }
+
+.ticket-stamp {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  border: 2.5px solid #b3261a;
+  border-radius: 6px;
+  padding: 1px 8px 2px;
+  color: #b3261a;
+  font-size: 14px;
+  font-weight: 800;
+  mix-blend-mode: multiply;
+  transform: translateY(-50%) rotate(-9deg);
+}
+
+.ticket:has(.ticket-stamp) .ticket-text { padding-right: 104px; }
+
+.tickets { display: grid; gap: 10px; }
+.tickets > li { filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.5)); }
+
+/* Picking one after a game. */
+.ticket-pick { display: block; cursor: pointer; filter: drop-shadow(0 5px 8px rgb(0 0 0 / 0.45)); transition: transform 220ms var(--ease), opacity 220ms; }
+.ticket-pick:not(:has(:checked)) { opacity: 0.62; transform: scale(0.965); }
+.ticket-pick:hover { opacity: 1; }
+.ticket-pick:has(:focus-visible) { border-radius: 10px; outline: 3px solid var(--accent); outline-offset: 3px; }
+.ticket-pick:has(:checked) .ticket-stamp { animation: ticket-stamp 380ms 250ms var(--ease) both; }
+@keyframes ticket-stamp { from { opacity: 0; transform: translateY(-50%) rotate(8deg) scale(2.4); } }
+
+/* The one that was won, with its code. */
+.ticket-won { --cut: 100%; display: block; padding-bottom: 18px; text-align: center; mask: none; animation: ticket-out 620ms var(--ease) both; }
+.ticket-won .ticket-value { padding: 16px 0 18px; font-size: 56px; }
+.ticket-won .ticket-what { margin-top: 14px; padding-inline: 14px; font-weight: 600; }
+.ticket-won .ticket-code { margin: 4px 0 10px; font-family: "Bricolage Grotesque Variable", sans-serif; font-size: 33px; font-weight: 800; letter-spacing: 0.03em; line-height: 1.2; user-select: all; }
+.ticket-won button { min-height: 44px; border: 2px solid #231a0e; border-radius: 999px; padding: 0 20px; font-weight: 700; }
+.ticket-won button:hover { background: #231a0e; color: #fff6e2; }
+@keyframes ticket-out { from { clip-path: inset(0 0 100%); transform: translateY(-20px); } to { clip-path: inset(0); } }
+
+/* On the way to them while playing. */
+.ticket-rail { display: flex; gap: 6px; margin-top: 8px; }
+.ticket-rail i {
+  --p: 0;
+  position: relative;
+  min-width: 58px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgb(240 228 200 / 0.2);
+  padding: 2px 8px 3px;
+  color: #fff6e2;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.ticket-rail i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #d9501a;
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+.ticket-rail { isolation: isolate; }
+.ticket-rail i[data-reached="true"] { background: url("../../assets/counter/paper.webp"); color: #231a0e; text-shadow: none; animation: ticket-pop 520ms var(--ease); }
+.ticket-rail i[data-reached="true"]::before { display: none; }
+@keyframes ticket-pop { 40% { transform: scale(1.35) rotate(-5deg); } }
+
+/* The way from a bottle to the game. */
+.game-invite { display: grid; max-width: 460px; gap: 12px; margin-top: 34px; }
+.game-invite > p { font-weight: 600; }
+.game-invite a { display: block; filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.5)); transition: transform 250ms var(--ease); }
+.game-invite a:hover { transform: rotate(-1.2deg) scale(1.02); }
+
+@media (max-width: 767px) {
+  .ticket { --cut: 96px; min-height: 68px; }
+  .ticket-value { font-size: 29px; }
+  .ticket-text { padding: 8px 12px 9px; }
+  .ticket-text strong { font-size: 16px; }
+  .ticket:has(.ticket-stamp) .ticket-text { padding-right: 84px; }
+  .ticket-stamp { right: 8px; padding-inline: 6px; font-size: 13px; }
+  .ticket-rail i { min-width: 48px; padding-inline: 6px; font-size: 13px; }
+}

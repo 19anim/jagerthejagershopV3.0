@@ -86,22 +86,24 @@ const CataloguePage = () => {
   };
 
   return (
-    <div className="wrap catalogue">
-      <div className="catalogue-head" data-season={theme || "none"}>
-        <h1>{title}</h1>
+    <>
+      <header className="catalogue-head" data-season={theme || "none"}>
+        <h1 className="wrap">{title}</h1>
         <HeaderDecor theme={theme} />
+      </header>
+      <div className="wrap catalogue">
+        <ProductDiscoveryControls
+          categories={categories}
+          activeSlug={slug}
+          products={inCategory}
+          filters={filters}
+          onFilterChange={setFilter}
+          search={params.toString()}
+        />
+        <p role="status" className="sr-only">{!isBusy && !hasError && `${visible.length} ${t("productsUnit")}`}</p>
+        {content()}
       </div>
-      <ProductDiscoveryControls
-        categories={categories}
-        activeSlug={slug}
-        products={inCategory}
-        filters={filters}
-        onFilterChange={setFilter}
-        search={params.toString()}
-      />
-      <p role="status" className="sr-only">{!isBusy && !hasError && `${visible.length} ${t("productsUnit")}`}</p>
-      {content()}
-    </div>
+    </>
   );
 };
 

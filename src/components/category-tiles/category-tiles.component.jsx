@@ -4,33 +4,49 @@ import ProductPhoto from "../product-photo/product-photo.component";
 import { CategoriesContext } from "../../context/categories.context";
 import { useLocale } from "../../context/locale.context";
 import { categoryIcon, categoryTitle } from "../../utils/category.utils";
+import "../counter/counter.css";
 import "./category-tiles.css";
 
-// Every category from the API, empty ones included. `products` is null while loading.
+// The medicine cabinet: categories with something to sell stand open, the others are closed drawers.
+// `products` is null while loading; until then nobody knows which are which.
 const CategoryTiles = ({ products }) => {
   const { categories } = useContext(CategoriesContext);
   const { localize, t } = useLocale();
   if (categories.length === 0) return null;
 
-  const countText = (category) => {
-    if (!products) return "\u00a0";
-    const count = products.filter((product) => product.category?._id === category._id).length;
-    return count ? `${count} ${t("productsUnit")}` : t("comingSoon");
-  };
+  const counted = categories.map((category) => ({ category, count: products?.filter((product) => product.category?._id === category._id).length ?? 0 }));
+  const open = counted.filter(({ count }) => count > 0);
+  const closed = products ? counted.filter(({ count }) => count === 0) : [];
 
   return (
-    <section className="wrap category-tiles-section">
-      <h2 className="sr-only">{t("categories")}</h2>
-      <div className="category-tiles" style={{ "--columns": Math.min(categories.length, 9) }}>
-        {categories.map((category) => (
-          <Link key={category._id} to={localize(`/products/${category.slug}`)}>
-            <span className="category-shot">
-              <ProductPhoto image={category.image} variant="tile" fallback={<ion-icon name={categoryIcon(category)}></ion-icon>} />
-            </span>
-            <strong>{categoryTitle(category)}</strong>
-            <small>{countText(category)}</small>
-          </Link>
-        ))}
+    <section className="cabinet-section" aria-busy={!products}>
+      <div className="wrap">
+        <h2 className="section-title">{t("cabinetTitle")}</h2>
+        <div className="cabinet">
+          {open.length > 0 && (
+            <ul className="cabinet-open" data-count={Math.min(open.length, 4)}>
+              {open.map(({ category, count }) => (
+                <li key={category._id}>
+                  <Link to={localize(`/products/${category.slug}`)}>
+                    <span className="niche"><ProductPhoto image={category.image} variant="large" fallback={<ion-icon name={categoryIcon(category)}></ion-icon>} /></span>
+                    <span className="plank"><span className="brass-label"><strong>{categoryTitle(category)}</strong> <small>{count} {t("productsUnit")}</small></span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {closed.length > 0 && (
+            <ul className="cabinet-drawers" style={{ "--columns": closed.length }}>
+              {closed.map(({ category }) => (
+                <li key={category._id}>
+                  <Link className="drawer" to={localize(`/products/${category.slug}`)}>
+                    <span><strong>{categoryTitle(category)}</strong> <small>{t("comingSoon")}</small></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   );

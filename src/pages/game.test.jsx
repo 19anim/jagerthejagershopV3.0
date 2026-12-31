@@ -69,7 +69,7 @@ describe("GamePage", () => {
     await open({ rewards: false });
     expect(screen.queryByText(/phí ship/)).toBeNull();
     await playUntil(720);
-    expect(await screen.findByText("720 điểm")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "720 điểm" })).toBeInTheDocument();
     expect(screen.queryByText(/phí ship|Nhận mã/)).toBeNull();
     expect(gameApi.finish).not.toHaveBeenCalled();
   });
@@ -89,7 +89,7 @@ describe("GamePage", () => {
   it("says how far the next reward is", async () => {
     await open();
     await playUntil(420);
-    expect(await screen.findByText("Thêm 80 điểm nữa là được giảm 20k phí ship.")).toBeInTheDocument();
+    expect(await screen.findByText("Còn thiếu 80 điểm")).toBeInTheDocument();
   });
 
   it("keeps the run while a guest signs in", async () => {

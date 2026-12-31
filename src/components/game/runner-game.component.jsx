@@ -1,19 +1,18 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import GameMissions from "./game-missions.component";
 import GameResult from "./game-result.component";
+import { RewardTickets } from "./reward-ticket.component";
 import RunnerCanvas from "./runner-canvas.component";
 import RunnerImage from "./runner-image.component";
-import { CategoriesContext } from "../../context/categories.context";
 import { useLocale } from "../../context/locale.context";
 import { useGameConfig } from "../../hooks/useGameConfig.hook";
 import { useGameRun } from "../../hooks/useGameRun.hook";
 import { SHOP_MODE, useShopMode } from "../../hooks/useShopMode.hook";
-import { categoryTitle } from "../../utils/category.utils";
 import { HEARTS, PARTY_FULL, PARTY_TICKS } from "../../utils/game/engine";
 import { STARS_FOR_GOLD, finishMissions, hasGold, readMissions } from "../../utils/game/missions";
 import { startMusic, stopMusic } from "../../utils/game/music";
-import { rewardTerms, rewardText } from "../../utils/game/rewards";
+import { fillTickets, rewardText, rewardValue } from "../../utils/game/rewards";
 import { RUNNERS, readBest, readRunner, saveBest, saveRunner } from "../../utils/game/session";
 import { isMuted, play, setMuted } from "../../utils/game/sound";
 import "./game.css";
@@ -26,7 +25,6 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const RunnerGame = ({ theme, onBusy }) => {
   const { localize, t } = useLocale();
   const { mode } = useShopMode();
-  const { categories } = useContext(CategoriesContext);
   const config = useGameConfig();
   const navigate = useNavigate();
 
@@ -34,7 +32,6 @@ const RunnerGame = ({ theme, onBusy }) => {
   const [runner, setRunner] = useState(readRunner);
   const [progress, setProgress] = useState(readMissions);
   const [muted, setMutedState] = useState(isMuted);
-  const names = Object.fromEntries(categories.map((category) => [category._id, categoryTitle(category)]));
   const best = readBest();
 
   const onOver = async ({ score, presses, stats }) => {
@@ -47,7 +44,7 @@ const RunnerGame = ({ theme, onBusy }) => {
   };
 
   // The numbers on screen change too often for React, so they are written straight to the page.
-  const scoreRef = useRef(null), heartsRef = useRef(null), partyRef = useRef(null), nextRef = useRef(null), reachedRef = useRef(0);
+  const scoreRef = useRef(null), heartsRef = useRef(null), partyRef = useRef(null), nextRef = useRef(null), railRef = useRef(null), reachedRef = useRef(0);
   const shownScore = useRef(-1);
   const onFrame = (game) => {
     if (!scoreRef.current) return;
@@ -62,7 +59,7 @@ const RunnerGame = ({ theme, onBusy }) => {
       heartsRef.current.setAttribute("aria-label", t("gameHearts").replace("{n}", game.hearts));
     }
     if (!config.rewardsEnabled) return;
-    const reached = config.tiers.filter((tier) => game.score >= tier.score).length;
+    const reached = fillTickets(railRef.current, config.tiers, game.score);
     if (reached > reachedRef.current) play("milestone");
     reachedRef.current = reached;
     const next = config.tiers[reached];
@@ -101,6 +98,7 @@ const RunnerGame = ({ theme, onBusy }) => {
               {Array.from({ length: HEARTS }, (_, i) => <ion-icon key={i} name="heart" aria-hidden="true"></ion-icon>)}
             </p>
             <p ref={partyRef} className="game-party" aria-hidden="true"><i /></p>
+            {config.rewardsEnabled && <p className="ticket-rail" ref={railRef} aria-hidden="true">{config.tiers.map((tier) => <i key={tier.score}>{rewardValue(tier)}</i>)}</p>}
             <p ref={nextRef} className="game-next"></p>
           </div>
         ) : (
@@ -124,14 +122,10 @@ const RunnerGame = ({ theme, onBusy }) => {
                 : t("gameClosed")}
             </p>
             {config.enabled && config.rewardsEnabled && (
-              <ul className="game-tiers">
-                {config.tiers.map((tier) => (
-                  <li key={tier.score}>
-                    <b className="tabular-nums">{tier.score.toLocaleString("vi-VN")}</b>
-                    <span>{rewardText(tier, t)}{rewardTerms(tier, t, names) && <small>{rewardTerms(tier, t, names)}</small>}</span>
-                  </li>
-                ))}
-              </ul>
+              <section className="game-tiers">
+                <h2>{t("gameWhy")}</h2>
+                <RewardTickets tiers={config.tiers} />
+              </section>
             )}
           </div>
           {config.enabled && (
@@ -150,7 +144,7 @@ const RunnerGame = ({ theme, onBusy }) => {
                 ))}
               </fieldset>
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <button type="button" className="brand-button min-w-40" disabled={isStarting} onClick={() => { play("milestone"); start(); }}>{t(isStarting ? "gameStarting" : "gamePlay")}</button>
+                <button type="button" className="brand-button game-go" disabled={isStarting} onClick={() => { play("milestone"); start(); }}>{t(isStarting ? "gameStarting" : "gamePlay")}</button>
                 {best > 0 && <p className="text-sm text-[var(--mist)]">{t("gameBest")} {best.toLocaleString("vi-VN")}</p>}
               </div>
             </div>

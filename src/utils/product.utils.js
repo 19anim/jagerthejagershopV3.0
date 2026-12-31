@@ -38,6 +38,9 @@ export const productTitle = (product) => {
   return name;
 };
 
+// What sets a special bottle apart: "Orange", "Cold Brew". The whole name when there is nothing else.
+export const productFlavour = (product) => productTitle(product).replace(SHOP_NAME, "").trim() || SHOP_NAME;
+
 export const volumeMl = (vol) => {
   const match = normalizeText(vol).match(/(\d+(?:[.,]\d+)?)\s*(ml|cl|l)/);
   if (!match) return null;

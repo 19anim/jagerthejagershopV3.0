@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import AddButton from "../components/add-button/add-button.component";
+import GameInvite from "../components/game/game-invite.component";
 import LoadingSpinner from "../components/loading-spinner/loading-spinner.component";
 import ProductCard from "../components/productCard/productCard.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
@@ -9,7 +10,8 @@ import QuantityStepper from "../components/quantity-stepper/quantity-stepper.com
 import { useLocale } from "../context/locale.context";
 import { apiUrl } from "../utils/api.utils";
 import { categoryTitle } from "../utils/category.utils";
-import { clampQuantityToStock, getProductCategorySlug, getProductStock, productTitle, shopText } from "../utils/product.utils";
+import { clampQuantityToStock, getProductCategorySlug, getProductStock, productFlavour, productTitle, shopText } from "../utils/product.utils";
+import "../components/counter/counter.css";
 
 const ProductDetailPage = () => {
   const { productSlug } = useParams();
@@ -68,14 +70,16 @@ const ProductDetailPage = () => {
         {product.category ? categoryTitle(product.category) : t("products")}
       </Link>
       <div className="mt-4 grid items-center gap-7 md:grid-cols-2 lg:gap-14">
-        <div className="aspect-[4/5] max-h-[680px] w-full overflow-hidden rounded-[20px] bg-mainGreen">
-          <ProductPhoto image={product.image} alt={productTitle(product)} variant="large" />
+        <div className="product-stand">
+          <div className="on-shelf-shot">
+            <ProductPhoto image={product.image} alt={productTitle(product)} variant="large" fallback={<span className="no-photo">{productFlavour(product)}<small>{t("imagePending")}</small></span>} />
+          </div>
+          <div className="plank"><strong className="brass-label">{product.price}</strong></div>
         </div>
         <div>
           <h1 className="section-title">{productTitle(product)}</h1>
           {product.vol && <p className="mt-3 text-lg text-soft">{product.vol}</p>}
-          <p className="mt-6 text-3xl font-bold">{product.price}</p>
-          <p className="mt-1 text-soft">{isSoldOut ? t("soldOut") : `${t("stock")}: ${stock}`}</p>
+          <p className="mt-5 text-soft">{isSoldOut ? t("soldOut") : `${t("stock")}: ${stock}`}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             {!isSoldOut && (
               <QuantityStepper
@@ -86,6 +90,7 @@ const ProductDetailPage = () => {
             )}
             <AddButton product={product} quantity={quantity} text />
           </div>
+          <GameInvite />
           {(detail.descriptionTitle || detail.description) && (
             <div className="mt-9 max-w-[65ch] border-t border-edge pt-7">
               {detail.descriptionTitle && <h2 className="font-heading text-xl font-bold">{shopText(detail.descriptionTitle)}</h2>}

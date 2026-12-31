@@ -1,12 +1,12 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import GameResult from "../game/game-result.component";
+import { RewardTickets } from "../game/reward-ticket.component";
 import SceneBoundary from "../showroom3d/scene-boundary.component";
 import NightAsked from "./night-asked.component";
 import NightBoard from "./night-board.component";
 import NightBook from "./night-book.component";
 import NightCanvas from "./night-canvas.component";
-import { CategoriesContext } from "../../context/categories.context";
 import { useLocale } from "../../context/locale.context";
 import { UserContext } from "../../context/user.context";
 import { useGameConfig } from "../../hooks/useGameConfig.hook";
@@ -14,8 +14,7 @@ import { useGameRun } from "../../hooks/useGameRun.hook";
 import { useProducts } from "../../hooks/useProducts.hook";
 import { SHOP_MODE, useShopMode } from "../../hooks/useShopMode.hook";
 import { gameApi } from "../../services/game.api";
-import { categoryTitle } from "../../utils/category.utils";
-import { rewardTerms, rewardText } from "../../utils/game/rewards";
+import { fillTickets, rewardText, rewardValue } from "../../utils/game/rewards";
 import { isMuted, setMuted } from "../../utils/game/sound";
 import { getOptimizedImageUrl } from "../../utils/image.utils";
 import { addToBook, readBook, readCalm, readNightBest, saveCalm, saveNightBest } from "../../utils/night/book";
@@ -40,7 +39,6 @@ const clock = (game, tick) => {
 const NightGame = ({ onBusy }) => {
   const { localize, t } = useLocale();
   const { mode } = useShopMode();
-  const { categories } = useContext(CategoriesContext);
   const { isLoggedIn } = useContext(UserContext);
   const { products } = useProducts();
   const config = useGameConfig();
@@ -57,7 +55,6 @@ const NightGame = ({ onBusy }) => {
   const [notice, setNotice] = useState(null); // { text, tone, id }
   const [voucher, setVoucher] = useState(null);
   const press = useRef(() => {});
-  const names = Object.fromEntries(categories.map((category) => [category._id, categoryTitle(category)]));
   const best = readNightBest();
 
   // People ask for what the shop can sell them today.
@@ -86,6 +83,7 @@ const NightGame = ({ onBusy }) => {
   const begin = () => {
     playNight("bell");
     asked.current = [];
+    reached.current = 0;
     setNotice(null);
     setVoucher(null);
     start();
@@ -116,7 +114,7 @@ const NightGame = ({ onBusy }) => {
   };
 
   // These change too often for React, so they are written straight to the page.
-  const scoreRef = useRef(null), clockRef = useRef(null), strikesRef = useRef(null), comboRef = useRef(null), nextRef = useRef(null);
+  const scoreRef = useRef(null), clockRef = useRef(null), strikesRef = useRef(null), comboRef = useRef(null), nextRef = useRef(null), railRef = useRef(null), reached = useRef(0);
   const bubbleRef = useRef(null), doorRef = useRef(null), countRef = useRef(null), spoken = useRef(null);
   const write = (ref, text) => {
     if (ref.current && ref.current.textContent !== text) ref.current.textContent = text;
@@ -128,7 +126,10 @@ const NightGame = ({ onBusy }) => {
     write(comboRef, game.combo > 1 ? t("nightCombo").replace("{n}", game.combo) : "");
     write(countRef, count ? String(count) : "");
     if (config.rewardsEnabled) {
-      const next = config.tiers.find((tier) => game.score < tier.score);
+      const count = fillTickets(railRef.current, config.tiers, game.score);
+      if (count > reached.current) say(t("ticketGot").replace("{value}", rewardValue(config.tiers[count - 1])), "ticket");
+      reached.current = count;
+      const next = config.tiers[count];
       write(nextRef, next ? t("gameNext").replace("{points}", (next.score - game.score).toLocaleString("vi-VN")).replace("{reward}", rewardText(next, t)) : t("gameAllReached"));
     }
     if (strikesRef.current.dataset.lost !== String(game.strikes)) {
@@ -211,6 +212,7 @@ const NightGame = ({ onBusy }) => {
             <div className="pointer-events-none">
               <p className="game-score" aria-label={t("gameScore")} ref={scoreRef}>0</p>
               <p className="night-combo" ref={comboRef}></p>
+              {config.rewardsEnabled && <p className="ticket-rail" ref={railRef} aria-hidden="true">{config.tiers.map((tier) => <i key={tier.score}>{rewardValue(tier)}</i>)}</p>}
               <p className="game-next" ref={nextRef}></p>
             </div>
           ) : (
@@ -249,20 +251,16 @@ const NightGame = ({ onBusy }) => {
               <h1 className="game-title">{t("gameTitle_night")}</h1>
               <p className="game-how">{t(config.enabled ? "nightHow" : "gameClosed")}</p>
               {config.enabled && config.rewardsEnabled && (
-                <ul className="game-tiers">
-                  {config.tiers.map((tier) => (
-                    <li key={tier.score}>
-                      <b className="tabular-nums">{tier.score.toLocaleString("vi-VN")}</b>
-                      <span>{rewardText(tier, t)}{rewardTerms(tier, t, names) && <small>{rewardTerms(tier, t, names)}</small>}</span>
-                    </li>
-                  ))}
-                </ul>
+                <section className="game-tiers">
+                  <h2>{t("gameWhy")}</h2>
+                  <RewardTickets tiers={config.tiers} />
+                </section>
               )}
             </div>
             {config.enabled && (
               <div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <button type="button" className="brand-button min-w-40" disabled={isStarting || !isReady} onClick={begin}>{t(isStarting || !isReady ? "gameStarting" : "nightStart")}</button>
+                  <button type="button" className="brand-button game-go" disabled={isStarting || !isReady} onClick={begin}>{t(isStarting || !isReady ? "gameStarting" : "nightStart")}</button>
                   {best > 0 && <p className="text-sm text-[var(--mist)]">{t("gameBest")} {best.toLocaleString("vi-VN")}</p>}
                 </div>
                 <label className="night-calm">

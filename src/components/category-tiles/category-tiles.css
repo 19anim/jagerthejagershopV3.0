@@ -1,47 +1,73 @@
-.category-tiles-section { padding-top: 56px; }
+.cabinet-section { padding-top: 88px; }
 
-.category-tiles {
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 190px));
-  gap: 24px 16px;
+.cabinet {
+  min-height: 420px;
+  margin-top: 32px;
+  border-radius: 6px;
+  background: #1a0d07;
+  box-shadow: 0 34px 60px -20px rgb(0 0 0 / 0.85);
 }
 
-.category-tiles a {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  text-align: center;
+/* The cornice on top and the foot below. */
+.cabinet::before,
+.cabinet::after {
+  content: "";
+  display: block;
+  height: 26px;
+  margin-inline: -12px;
+  border-radius: 5px;
+  background: url("../../assets/counter/shelf.webp") 0 0 / auto 62px;
+  box-shadow: 0 9px 12px -4px rgb(0 0 0 / 0.75);
 }
+.cabinet::before { position: relative; z-index: 1; }
 
-.category-shot {
-  display: grid;
-  width: 100%;
-  aspect-ratio: 1;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid var(--edge);
-  border-radius: 20px;
-  background: var(--surface);
-  color: var(--accent);
-  font-size: 44px;
-  transition: border-color 250ms;
+.cabinet-open { display: grid; grid-template-columns: repeat(var(--open, 2), minmax(0, 1fr)); }
+.cabinet-open[data-count="1"] { --open: 1; }
+.cabinet-open[data-count="3"] { --open: 3; }
+.cabinet-open[data-count="4"] { --open: 4; }
+.cabinet-open a { display: block; }
+.cabinet-open .niche { display: grid; height: 530px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: #120b07; color: var(--accent); font-size: 72px; }
+.cabinet-open .niche img { object-position: 50% 66%; transition: transform 1100ms var(--ease); }
+.cabinet-open a:hover .niche img { transform: scale(1.05); }
+.cabinet-open .plank { height: 86px; justify-content: center; }
+.cabinet-open .brass-label { min-width: min(300px, 78%); padding: 5px 18px 7px; }
+.cabinet-open strong { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 26px; font-stretch: 85%; font-weight: 800; }
+.cabinet-open small { margin-left: 6px; font-size: 15px; font-weight: 500; }
+
+.cabinet-drawers { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+
+.drawer {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.6 / 1.12;
+  background: url("../../assets/counter/drawer.webp") 0 0 / 100% 100%;
+  color: #241a0d;
+  container-type: inline-size;
+  transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
 }
-
-.category-shot img { transition: transform 900ms var(--ease); }
-.category-tiles a:hover .category-shot { border-color: var(--accent); }
-.category-tiles a:hover img { transform: scale(1.05); }
-
-.category-tiles strong { margin-top: 12px; font-weight: 600; }
-.category-tiles small { color: var(--soft); font-size: 14px; }
+.drawer:hover,
+.drawer:focus-visible { z-index: 1; box-shadow: 0 22px 30px -6px rgb(0 0 0 / 0.8); transform: translateY(5px) scale(1.055); }
+.drawer > span { position: absolute; inset: 19.5% 19% 46%; display: grid; place-content: center; line-height: 1.15; text-align: center; }
+.drawer strong { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 11cqw; font-stretch: 85%; font-weight: 800; }
+.drawer small { color: #5d4a2c; font-size: max(12px, 6cqw); font-weight: 600; }
 
 @media (max-width: 1023px) {
-  .category-tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .cabinet-open[data-count] { --open: 2; }
+  .cabinet-open[data-count="1"] { --open: 1; }
 }
 
 @media (max-width: 767px) {
-  .category-tiles-section { padding-top: 32px; }
-  .category-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 10px; }
-  .category-shot { border-radius: 14px; font-size: 32px; }
-  .category-tiles strong { margin-top: 8px; font-size: 14px; }
-  .category-tiles small { font-size: 12px; }
+  .cabinet-section { padding-top: 56px; }
+  .cabinet { min-height: 0; margin: 22px -6px 0; }
+  .cabinet::before,
+  .cabinet::after { height: 18px; margin-inline: -5px; }
+  .cabinet-open .niche { height: 270px; font-size: 44px; }
+  .cabinet-open .plank { height: 70px; }
+  .cabinet-open .brass-label { min-width: 84%; padding: 2px 6px 4px; }
+  .cabinet-open strong { display: block; font-size: 19px; }
+  .cabinet-open small { margin: 0; font-size: 12.5px; }
+  /* More drawers than fit: the row slides, the next one always peeks out. */
+  .cabinet-drawers { grid-template-columns: none; grid-auto-columns: 42%; grid-auto-flow: column; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .cabinet-drawers > li { scroll-snap-align: start; }
+  .drawer:hover { transform: none; }
 }

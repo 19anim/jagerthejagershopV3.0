@@ -19,7 +19,7 @@ const HomePage = () => {
   const [best, special] = useMemo(() => {
     const available = filterAndSortProducts(products, { inStockOnly: true });
     return [
-      available.slice(0, 2),
+      available.slice(0, 3),
       available.filter((product) => ["special", "limited"].includes(categoryKind(product.category))).slice(0, 5),
     ];
   }, [products]);

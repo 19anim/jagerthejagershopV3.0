@@ -55,6 +55,9 @@
 .site-nav > .menu > button[aria-expanded="true"] { border-color: var(--accent); }
 
 .site-nav > .site-nav-game { color: #ffc65a; font-weight: 700; }
+/* The best discount of the game, as a small ticket. */
+.site-nav-game b { margin-left: 8px; border-radius: 4px; background: #c24310; padding: 1px 7px 2px; color: #fff6e2; font-size: 13px; }
+@media (min-width: 768px) and (max-width: 899px) { .site-nav-game b { display: none; } }
 
 .site-tools {
   display: flex;
@@ -108,6 +111,8 @@
   .site-nav > a,
   .site-nav > button,
   .site-nav > .menu > button { padding: 15px 6px 13px; }
+
+  .site-nav-game b { position: absolute; top: 3px; margin-left: -14px; padding: 0 5px; font-size: 11px; }
 
   /* The shop owner has one more item. */
   .site-nav:has(> .menu) { font-size: 12px; }

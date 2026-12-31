@@ -7,6 +7,25 @@ export const rewardText = ({ type, amount, percent, maxDiscount }, t) => {
   return maxDiscount ? `${text}, ${t("rewardMax").replace("{amount}", money(maxDiscount))}` : text;
 };
 
+// The two halves of a ticket: how much, and on what.
+export const rewardValue = ({ type, amount, percent }) => (type === "SHIPPING" ? `-${money(amount)}` : `-${percent}%`);
+export const rewardWhat = ({ type, maxDiscount }, t) => {
+  if (type === "SHIPPING") return t("ticketShipping");
+  return maxDiscount ? `${t("ticketBill")}, ${t("rewardMax").replace("{amount}", money(maxDiscount))}` : t("ticketBill");
+};
+
+// Fills the small tickets on screen while playing. Returns how many are reached.
+export const fillTickets = (rail, tiers, score) => {
+  let from = 0;
+  tiers.forEach((tier, i) => {
+    const ticket = rail.children[i];
+    ticket.style.setProperty("--p", Math.min(1, Math.max(0, (score - from) / (tier.score - from))).toFixed(3));
+    ticket.dataset.reached = score >= tier.score;
+    from = tier.score;
+  });
+  return tiers.filter((tier) => score >= tier.score).length;
+};
+
 // What the buyer has to know before choosing it; empty when it fits any order.
 export const rewardTerms = ({ minOrder, categories }, t, categoryNames = {}) => {
   const terms = [];
