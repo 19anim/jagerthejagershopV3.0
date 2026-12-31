@@ -153,7 +153,7 @@ describe("lion dance rules", () => {
     const next = game.jump;
     for (let i = 0; i < TAP_TICKS; i += 1) step(game);
     const after = [step(game, UP), ...Array.from({ length: 40 + FALL_TICKS }, () => step(game))].flat().map(({ type }) => type);
-    expect(after).toEqual(["jump", "saved", "back"]);
+    expect(after.filter((type) => type !== "stage")).toEqual(["jump", "saved", "back"]);
     expect(game).toMatchObject({ lives: LIVES, guard: false, jump: next + 1, combo: 0 });
   });
 

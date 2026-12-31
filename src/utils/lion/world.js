@@ -441,9 +441,11 @@ export const createWorld = ({ parts, kind, air, sheets }, plan, { low }) => {
   }));
 
   // ---- an arch of flowers at the start of every stage
+  const gates = [];
   const addGate = (stage, text) => {
     const at = besideWay(plan, from[stage] + (stage ? 1.7 : 6.6), 0), y = stage ? plan.steps[STAGES[stage]].middle.y : plan.start.y + 0.4;
     const matrix = matrixAt(at.x, y + 4.35, at.z, at.turn);
+    const before = zones[stage].children.length;
     scatter(stage, "tet/cong", [{ matrix }]);
     const map = mine(canvasOf(1024, 176, (c) => {
       c.font = `800 118px ${FONT}`;
@@ -457,7 +459,14 @@ export const createWorld = ({ parts, kind, air, sheets }, plan, { low }) => {
     const board = new Mesh(mine(new PlaneGeometry(5.1, 0.88)), mine(new MeshBasicMaterial({ map, transparent: true, color: new Color(1.3, 1.25, 1.2) })));
     board.applyMatrix4(new Matrix4().multiplyMatrices(matrix, matrixAt(0, 0.35, -0.13, Math.PI))); // read by whoever comes
     zones[stage].add(board);
+    gates.push({ parts: zones[stage].children.slice(before).map((part) => ({ part, y: part.position.y })), at, go: forward(at.turn) });
   };
+  // It is lifted out of the picture as the eye comes near, or its board would hide half of the way.
+  const liftGates = (eye) => gates.forEach(({ parts: all, at, go }) => {
+    const ahead = (at.x - eye.x) * go.x + (at.z - eye.z) * go.z;
+    const up = ahead > 4.2 ? 0 : Math.min(1, (4.2 - ahead) / 2.6) ** 2 * 5;
+    all.forEach(({ part, y }) => { part.position.y = y + up; });
+  });
 
   // ---- the hour of the day, going over from one stage to the next
   let shown = -1;
@@ -520,6 +529,7 @@ export const createWorld = ({ parts, kind, air, sheets }, plan, { low }) => {
       halos.forEach(({ material }, i) => { material.opacity = mood.halo * (0.95 + 0.08 * Math.sin(now * 3 + i)) * (1 + party * (0.5 + 0.5 * Math.sin(now * 12))); });
       if (stage < 2) swallows.update(now, lion);
       if (stage) rock(now, stage);
+      liftGates(eye);
       return mood;
     },
     dispose: () => {

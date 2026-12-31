@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "../../context/locale.context";
 import { LEFT, NOTHING, RIGHT, TICKS_PER_SECOND, UP, createClimb, packInput, seedOfDay, step } from "../../utils/lion/engine";
-import { drumNow, playLion, setBand, startBand, stopBand } from "../../utils/lion/sound";
+import { drumNow, playLion, setBand, startBand, stopBand, strikeDrum } from "../../utils/lion/sound";
 import { createStage, loadLion } from "../../utils/lion/stage";
 import { detectTier } from "../showroom3d/quality";
 
@@ -71,16 +71,28 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
         }
         while (waiting.length) {
           const input = waiting.shift();
-          if (input === UP ? mode === "charge" : mode === "stand" || mode === "hang" || (mode === "fly" && !flight.stretched && game.tick + 1 - game.since < flight.ticks - 2)) return input;
+          if (input === UP ? mode === "charge" : mode === "stand" || mode === "hang" || mode === "pluck" || (mode === "fly" && !flight.stretched && game.tick + 1 - game.since < flight.ticks - 2)) return input;
           if (input !== UP && (mode === "fly" || mode === "fall")) early = input;
         }
         return NOTHING;
       };
 
-      const hear = ({ type, isPerfect, combo, isGold, taps, ending }) => {
-        if (type === "jump" || type === "stretch" || type === "hang" || type === "climb" || type === "party" || type === "stage") playLion(type);
+      const hear = ({ type, isPerfect, combo, isGold, isHit, isGood, beat, taps, ending }) => {
+        if (["jump", "stretch", "hang", "climb", "party", "stage", "dodge", "guest", "saved"].includes(type)) playLion(type);
         else if (type === "bite") playLion("bite", isGold);
         else if (type === "grab") playLion("grab", taps);
+        else if (type === "beat") {
+          strikeDrum();
+          playLion("beat", beat);
+        } else if (type === "pluck") {
+          playLion(isHit ? "bite" : "miss", isGood);
+          if (isHit) navigator.vibrate?.(24);
+        } else if (type === "bunch") playLion("party");
+        else if (type === "hit") {
+          playLion("hit");
+          shake = 0.6;
+          navigator.vibrate?.(60);
+        }
         else if (type === "land") {
           playLion(isPerfect ? "perfect" : "land", combo);
           if (isPerfect) navigator.vibrate?.(16);
@@ -136,7 +148,7 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
               onEvent?.(event, game);
             });
           }
-          setBand(game.party ? 2 : game.combo >= 3 ? 1 : 0);
+          setBand(game.mode === "pluck" ? -1 : game.party ? 2 : game.combo >= 3 ? 1 : 0);
           // The drummer hurries as the jump grows.
           if (game.mode === "charge") {
             const long = Math.min(1, (game.tick - game.since) / 70);
@@ -154,8 +166,8 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
         onFrame?.({ game, head: stage.headOnScreen(), count: hold > 0 ? Math.ceil(hold) : 0 });
         if (game.over && !told && lived - overAt > LAST_LOOK[game.ending]) {
           told = true;
-          const { score, ending, jump, perfects, bestCombo, envelopes, lives } = game;
-          onOver?.({ score, presses, ending, jump, perfects, bestCombo, envelopes, lives });
+          const { score, ending, jump, perfects, bestCombo, envelopes, dodged, guests, plucks, lives } = game;
+          onOver?.({ score, presses, ending, jump, perfects, bestCombo, envelopes, dodged, guests, plucks, lives });
         }
         return undefined;
       };

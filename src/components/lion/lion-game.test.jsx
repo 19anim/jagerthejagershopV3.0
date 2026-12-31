@@ -6,7 +6,7 @@ import { LocaleProvider } from "../../context/locale.context";
 import { UserContext } from "../../context/user.context";
 import { forgetGameConfig } from "../../hooks/useGameConfig.hook";
 import { gameApi } from "../../services/game.api";
-import { JUMPS, LEFT, RIGHT, createClimb, seedOfDay } from "../../utils/lion/engine";
+import { BEAT, JUMPS, LEFT, RIGHT, createClimb, seedOfDay } from "../../utils/lion/engine";
 
 vi.mock("../../services/game.api", async (original) => ({
   ...(await original()),
@@ -31,7 +31,7 @@ vi.mock("../../utils/lion/sound", () => ({ playLion: vi.fn() }));
 vi.mock("../../utils/game/sound", () => ({ play: vi.fn(), isMuted: () => true, setMuted: vi.fn() }));
 
 const TIERS = [{ score: 500, type: "BILL", amount: 0, percent: 10, maxDiscount: 0, minOrder: 0, categories: [] }];
-const CLIMB = { score: 720, presses: [5, 131], ending: "fell", jump: 14, perfects: 6, bestCombo: 4, envelopes: 3, lives: 0 };
+const CLIMB = { score: 720, presses: [5, 131], ending: "fell", jump: 14, perfects: 6, bestCombo: 4, envelopes: 3, dodged: 2, guests: 0, plucks: 0, lives: 0 };
 const FRIEND = { name: "an***h", score: 900, isMe: false };
 
 const open = async ({ rewards = false, isLoggedIn = true, enabled = true, onBusy } = {}) => {
@@ -159,6 +159,55 @@ describe("LionGame", () => {
     expect(screen.getByText("Sân đình")).toBeInTheDocument();
     act(() => mocks.canvas.onEvent({ type: "stage", stage: 2 }));
     expect(screen.getByText("Chợ nổi: cột trôi qua lại, canh rồi hãy thả")).toBeInTheDocument();
+  });
+
+  it("says when the way is blocked, until a few things have been dodged", async () => {
+    await open();
+    await begin();
+    const game = createClimb(7), jump = game.course.findIndex(({ hazard }) => hazard), { hazard } = game.course[jump];
+    const show = (change) => act(() => mocks.canvas.onFrame({ game: { ...game, jump, ...change }, head: { x: 10, y: 10 }, count: 0 }));
+    show({});
+    expect(screen.getByText(/^Đèn lồng đưa ngang/)).toBeInTheDocument();
+    // hold for a moment and look at it a whole period long: both must come up
+    const seen = new Set();
+    for (let tick = 0; tick < hazard.period; tick += 1) {
+      show({ mode: "charge", since: tick, tick });
+      seen.add(screen.getAllByRole("status")[0].textContent);
+    }
+    expect(seen).toEqual(new Set(["Đang bị chắn, giữ thêm chút!", "Thả khi vòng sáng xanh nằm trên cột"]));
+    show({ dodged: 3 });
+    expect(screen.queryByText(/^Đèn lồng đưa ngang/)).toBeNull();
+  });
+
+  it("tells of the earth god and shows him while he comes along", async () => {
+    await open();
+    await begin();
+    const game = createClimb(7), jump = game.course.findIndex(({ posts }) => posts[0].guest);
+    const show = (change) => act(() => mocks.canvas.onFrame({ game: { ...game, jump, ...change }, head: { x: 10, y: 10 }, count: 0 }));
+    show({});
+    expect(screen.getByText(/^Ông Địa đứng chờ kìa/)).toBeInTheDocument();
+    expect(screen.getByTitle(/^Ông Địa đang đi theo/)).toHaveAttribute("data-on", "false");
+    act(() => mocks.canvas.onEvent({ type: "guest", isNew: true }));
+    expect(screen.getByText("Ông Địa đi theo, đỡ cho một lần ngã")).toBeInTheDocument();
+    show({ guard: true, guests: 1 });
+    expect(screen.queryByText(/^Ông Địa đứng chờ kìa/)).toBeNull();
+    expect(screen.getByTitle(/^Ông Địa đang đi theo/)).toHaveAttribute("data-on", "true");
+    act(() => mocks.canvas.onEvent({ type: "saved" }));
+    expect(screen.getByText("Ông Địa quạt lân lên rồi!")).toBeInTheDocument();
+  });
+
+  it("asks for the beat at the top and tells how much luck was plucked", async () => {
+    await open();
+    await begin();
+    act(() => mocks.canvas.onFrame({ game: { ...createClimb(7), mode: "pluck", jump: JUMPS, tick: BEAT }, head: { x: 10, y: 10 }, count: 0 }));
+    expect(screen.getByText(/^Hái lộc nào!/)).toBeInTheDocument();
+    act(() => mocks.canvas.onEvent({ type: "pluck", beat: 0, isHit: true, isGood: true }));
+    expect(screen.getByText("Đúng nhịp!")).toBeInTheDocument();
+    act(() => mocks.canvas.onEvent({ type: "pluck", beat: 1, isHit: false, isGood: false }));
+    expect(screen.getByText("Lệch nhịp")).toBeInTheDocument();
+    await end({ ending: "top", jump: JUMPS, dodged: 9, plucks: 2 });
+    expect(screen.getByText("Lộc trên đỉnh").nextSibling).toHaveTextContent("2/3");
+    expect(screen.getByText("Né vật cản").nextSibling).toHaveTextContent("9");
   });
 
   it("closes when the admin turns it off", async () => {

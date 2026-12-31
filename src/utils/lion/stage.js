@@ -4,13 +4,16 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
   FogExp2, Group, HemisphereLight, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFSoftShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry,
-  PointLight, Points, PointsMaterial, RingGeometry, SRGBColorSpace, Scene, TorusGeometry, Vector3, WebGLRenderer,
+  PointLight, Points, PointsMaterial, RingGeometry, SRGBColorSpace, Scene, TorusGeometry, Vector3, Vector4, WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { besideWay, forward, layCourse, rightOf } from "./course";
 import { createEffects } from "./effects";
-import { CLIMB_TICKS, JUMPS, STAGES, STRETCH, createClimb, driftAt, envelopeTick, flightTicks, reachAt, sinkLeft, stageOf, targetOf } from "./engine";
+import {
+  BEAT, CLIMB_TICKS, FALL_TICKS, JUMPS, LEAD_BEATS, PLUCKS, PLUCK_OK, STAGES, STRETCH, createClimb, driftAt, envelopeTick, flightTicks, reachAt, sinkLeft, stageOf, targetOf, wouldHit,
+} from "./engine";
+import { createExtras } from "./extras";
 import { createLion } from "./figure";
 import { createMaterials, loadSheets } from "./surfaces";
 import { createWorld } from "./world";
@@ -24,8 +27,8 @@ const RIM = { plain: "#ffd9a0", hard: "#ffbe1a", sink: "#ff6a2a", drift: "#4fe0d
 const models = import.meta.glob("../../assets/lion/*.glb", { query: "?url", import: "default", eager: true });
 const pictures = import.meta.glob("../../assets/lion/*.webp", { query: "?url", import: "default", eager: true });
 const modelOf = (name) => models[`../../assets/lion/${name}.glb`], pictureOf = (name) => pictures[`../../assets/lion/${name}.webp`];
-const KITS = ["crowd", "tet", "dinh", "street", "river"]; // the models of the surroundings
-const SHEETS = { crowd: { relief: true }, tet: {}, flora: {}, dinh: { lit: true }, street: { lit: true }, river: { lit: true }, gach: { tiled: true }, duong: { tiled: true }, co: { tiled: true } };
+const KITS = ["crowd", "tet", "dinh", "street", "river", "extras"]; // the models of the surroundings
+const SHEETS = { crowd: { relief: true }, extras: { relief: true }, tet: {}, flora: {}, dinh: { lit: true }, street: { lit: true }, river: { lit: true }, gach: { tiled: true }, duong: { tiled: true }, co: { tiled: true } };
 
 const kept = {};
 const loadModel = (url) => {
@@ -169,6 +172,7 @@ const createPosts = (plan, low, { parts, kind }) => {
 
 // The mark on the way: a ring, with a dotted arc leading to it.
 const DOTS = 15;
+const BLOCKED = "#ff3b2e";
 const createMark = (dot) => {
   const root = new Group();
   const make = (colour) => {
@@ -181,13 +185,17 @@ const createMark = (dot) => {
     return { root: one, ring, disc };
   };
   const main = make("#ffffff"), far = make("#ffc21f");
+  // a bar across the ring: not now
+  const bar = new Mesh(new PlaneGeometry(0.62, 0.13).rotateX(-Math.PI / 2).rotateY(Math.PI / 4), new MeshBasicMaterial({ color: BLOCKED, toneMapped: false, depthTest: false, side: DoubleSide }));
+  bar.renderOrder = 6;
+  main.root.add(bar);
   const at = new Float32Array(DOTS * 3), geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(at, 3));
   const arc = new Points(geometry, new PointsMaterial({ map: dot, size: 0.19, color: "#fff3da", transparent: true, opacity: 0.95, toneMapped: false, depthTest: false, depthWrite: false }));
   arc.frustumCulled = false;
   arc.renderOrder = 5;
   root.add(arc);
-  return { root, main, far, at, arc, geometry };
+  return { root, main, far, bar, at, arc, geometry };
 };
 
 export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, calm, skin, words, play = () => {} }) => {
@@ -220,6 +228,8 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
   const lion = createLion(lionModel, { skin, low });
   scene.add(lion.root);
   const effects = createEffects(scene, low);
+  const extras = createExtras(kit, effects, { low, play });
+  scene.add(extras.root);
 
   const softDot = canvasMap(64, 64, (c) => {
     const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -264,6 +274,7 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     posts.dispose();
   };
 
+  const CANE = 2.45;
   // Two scrolls and a gate behind the last post, rolled up until somebody gets there.
   const hangBanners = () => {
     const root = new Group(), last = plan.steps.at(-1).middle, at = besideWay(plan, last.far, 0);
@@ -295,7 +306,14 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       root.add(cloth, roll, bar, pole);
       return { cloth, roll, x: -side * 2.05 };
     });
+    // the beam of the gate, and a cane from it that reaches back over the last post
+    const beam = new Mesh(new CylinderGeometry(0.085, 0.085, 5.9, 12).rotateZ(Math.PI / 2), wood);
+    beam.position.set(0, 4.78, 0.08);
+    const cane = new Mesh(new CylinderGeometry(0.026, 0.05, Math.hypot(CANE, 0.5), 10).rotateX(-Math.PI / 2 + Math.atan2(0.5, CANE)), extras.bamboo);
+    cane.position.set(0, 4.6, -CANE / 2);
+    root.add(beam, cane);
     root.position.set(at.x + go.x * 2.1, last.y, at.z + go.z * 2.1);
+    extras.hang({ x: at.x + go.x * (2.1 - CANE), y: last.y + 4.35, z: at.z + go.z * (2.1 - CANE) });
     root.rotation.y = last.turn;
     world.root.add(root);
     return { scrolls, open: 0, root };
@@ -340,11 +358,12 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       scene.add(root);
       bags.push({ root, card, jump: i, side: k, taken: 0, size: isGold ? 1.18 : 1 });
     }));
+    extras.lay(plan, course);
     scene.add(world.root, posts.root);
     banners = hangBanners();
     camera.userData.set = false;
     // Everything is sent to the graphics card now, not when the lion first gets to it.
-    world.root.traverse((one) => { one.visible = true; });
+    [world.root, extras.root].forEach((all) => all.traverse((one) => { one.visible = true; }));
     renderer.compile(scene, camera);
     Object.values(sheets).forEach(({ map, normalMap }) => [map, normalMap].forEach((one) => one && renderer.initTexture(one)));
   };
@@ -352,8 +371,9 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
   // ---- where things are
   const placeOf = (jump, side = 0) => (jump < 0 ? posts.start : posts.steps[jump][Math.min(side, posts.steps[jump].length - 1)]);
   const lionAt = new Vector3(), aim = new Vector3(0, 0, 1), from = new Vector3(), to = new Vector3(), spot = new Vector3(), look = new Vector3(), eye = new Vector3(), side_ = new Vector3();
-  const seen = { stage: 0, turn: 0, settle: 0, settleBy: new Vector3(), stretchedAt: 0, landedAt: -9, drop: 0, on: null, jump: -1, orbit: 0, orbitBy: 0, lean: 1, spinning: 0, water: false, wet: false, party: 0, lastShell: 0, lastBit: 0, endedAt: 0 };
-  const lookNow = new Vector3(), screen = new Vector3();
+  const seen = { stage: 0, turn: 0, settle: 0, settleBy: new Vector3(), stretchedAt: 0, landedAt: -9, drop: 0, on: null, jump: -1, orbit: 0, orbitBy: 0, lean: 1, spinning: 0, water: false, wet: false, party: 0, lastShell: 0, lastBit: 0, topAt: 0, endedAt: 0, pluckedAt: -9, plucked: false, hitAt: new Vector4(), liftAt: new Vector4(), lastAt: new Vector3() };
+  const isAtTop = (game) => game?.mode === "pluck";
+  const lookNow = new Vector3(), screen = new Vector3(), mouth = new Vector3();
   let frame = { portrait: false, back: 5.2, up: 2.5, fov: 50 };
 
   const high = (reach) => 0.75 + reach * 0.00017; // of the arc, in metres
@@ -437,6 +457,18 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       root.scale.setScalar(size);
     });
   };
+  // The same ring for the beats at the top.
+  const drawBeat = (passed) => {
+    const wait = [...Array(PLUCKS).keys()].map((i) => (i + 1 + LEAD_BEATS) * BEAT - passed).find((left) => left > -PLUCK_OK);
+    if (wait === undefined || wait > BEAT) return; // from one drum beat to the next
+    const isNow = Math.abs(wait) <= PLUCK_OK;
+    closing.visible = true;
+    extras.luckAt(closing.position);
+    closing.quaternion.copy(camera.quaternion);
+    closing.scale.setScalar(0.8 + Math.max(0, wait) * 0.04);
+    closing.material.color.set(isNow ? "#ffffff" : "#ffb52e");
+    closing.material.opacity = isNow ? 1 : 0.75;
+  };
   const middleOf = (jump) => {
     if (jump < 0) return posts.start.home;
     const row = posts.steps[jump];
@@ -467,6 +499,20 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     const hasBag = rule.envelope > 0;
     mark.main.ring.material.color.set(put(mark.main, reach) ? "#7dffb0" : "#ffffff");
     mark.main.disc.material.color.copy(mark.main.ring.material.color);
+    // Something would be in the way: a moment more or less than the rules say, to be on the safe side.
+    const isBlocked = [-2, 0, 2].some((by) => wouldHit(game, Math.max(game.since, Math.trunc(tick) + by)));
+    mark.bar.visible = isBlocked;
+    mark.arc.material.color.set(isBlocked ? BLOCKED : "#fff3da");
+    mark.arc.material.size = isBlocked ? 0.27 : 0.19;
+    if (isBlocked) {
+      const { ring, disc, root } = mark.main;
+      ring.material.color.set(BLOCKED);
+      disc.material.color.set(BLOCKED);
+      ring.material.opacity = 1;
+      disc.material.opacity = 0.5;
+      root.scale.setScalar(1.2);
+      placeOf(game.jump, game.side).rim.material.color.set(BLOCKED).multiplyScalar(2.6);
+    }
     mark.far.root.visible = hasBag;
     if (hasBag) {
       mark.far.ring.material.color.set(put(mark.far, reach + STRETCH) ? "#ffe45a" : "#ff9d2e");
@@ -487,7 +533,7 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     const isFork = game && !game.over && game.course[ahead].posts.length > 1 && game.mode === "stand";
     from.copy(stood.home);
     from.y = stood.root.position.y;
-    if (game?.over && game.ending === "top") to.copy(from).add(spot.set(forward(plan.steps.at(-1).middle.turn).x, 0, forward(plan.steps.at(-1).middle.turn).z));
+    if (isAtTop(game)) to.copy(from).add(spot.set(forward(plan.steps.at(-1).middle.turn).x, 0, forward(plan.steps.at(-1).middle.turn).z));
     else to.copy(isFork ? middleOf(ahead) : placeOf(ahead, game?.side || 0).home);
     aim.subVectors(to, from).setY(0).normalize();
     lionAt.copy(stood.root.position).addScaledVector(seen.settleBy, seen.settle);
@@ -497,10 +543,16 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     let turn = Math.atan2(aim.x, aim.z), roll = 0, pitch = 0, visible = true;
     const mode = game?.mode ?? "menu";
     if (mode === "menu") lion.pose(time % 9 > 7.6 ? "cheer" : "stand", { dance: 5.2, quick: 7 });
-    else if (game.over && game.ending === "top") {
+    else if (mode === "pluck" && !game.over) {
+      // It rears up to the bunch, and jumps for it at a tap.
+      const since = time - seen.pluckedAt;
+      lion.pose("cheer", { quick: 12, gape: since < 0.3 ? 1 : 0.35 + 0.3 * beat, still: true });
+      turn += Math.PI * 0.82 * clamp(passed / 40, 0, 1);
+      if (since < 0.36) lionAt.y += (seen.plucked ? 0.42 : 0.2) * Math.sin((since / 0.36) * Math.PI);
+    } else if (game.over && game.ending === "top") {
       const since = time - seen.endedAt;
       lion.pose(since % 2.6 > 1.3 || since < 1.1 ? "cheer" : "stand", { dance: 9, quick: 8, gape: 0.9 });
-      turn += Math.PI * clamp(since / 0.9, 0, 1); // turns round to the crowd
+      turn += Math.PI * lerp(0.82, 1, clamp(since / 0.9, 0, 1)); // looks at the crowd
     } else if (mode === "stand") {
       const fresh = time - seen.landedAt;
       if (fresh < 0.17) lion.pose("land", { quick: 26 });
@@ -523,8 +575,18 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       lionAt.x = from.x + (aim.x * gone) / 1000 + seen.settleBy.x * seen.settle;
       lionAt.z = from.z + (aim.z * gone) / 1000 + seen.settleBy.z * seen.settle;
       lionAt.y = lerp(from.y, lerp(from.y, to.y, Math.min(1, whole / gap)), q) + high(flight.reach) * 4 * q * (1 - q);
+      if (flight.hit) {
+        // Knocked back, it only just reaches the near rim.
+        const target = placeOf(game.jump, game.side), size = targetOf(game).radius / 1000;
+        if (!seen.hitAt.w) seen.hitAt.set(lionAt.x, lionAt.y, lionAt.z, 1);
+        const half = envelopeTick(game), t = clamp((passed - half) / Math.max(1, flight.ticks - half), 0, 1);
+        lionAt.set(seen.hitAt.x, seen.hitAt.y, seen.hitAt.z).lerp(spot.copy(target.root.position).addScaledVector(aim, -size), t);
+        lionAt.y += 0.5 * Math.sin(t * Math.PI);
+        roll = 0.5 * Math.sin(t * Math.PI * 2);
+        pitch = -0.35 * Math.sin(t * Math.PI);
+      }
       const isStretching = flight.stretched && passed - seen.stretchedAt < 13;
-      lion.pose(isStretching ? "stretch" : q < 0.34 ? "leap" : q < 0.66 ? "glide" : "reach", { quick: isStretching ? 24 : 13 });
+      lion.pose(flight.hit ? "fall" : isStretching ? "stretch" : q < 0.34 ? "leap" : q < 0.66 ? "glide" : "reach", { quick: isStretching ? 24 : 13 });
       if ((game.combo >= 3 || game.party) && !low) effects.trail(spot.copy(lionAt).setY(lionAt.y + 0.7));
     } else if (mode === "hang" || (mode === "fall" && seen.hung)) {
       const target = placeOf(game.jump, game.side), size = targetOf(game).radius / 1000, isFar = game.flight.off > 0;
@@ -538,6 +600,16 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
         lionAt.y += game.taps * 0.14;
       }
     }
+    if (mode === "lift") {
+      // Down a little way, then up on the wind of the fan and onto the post.
+      const t = clamp(passed / FALL_TICKS, 0, 1), post = game.flight ? placeOf(game.jump, game.side).root.position : stood.home;
+      if (!seen.liftAt.w) seen.liftAt.set(seen.lastAt.x, seen.lastAt.y, seen.lastAt.z, 1);
+      const down = clamp(t / 0.3, 0, 1), rise = clamp((t - 0.3) / 0.7, 0, 1), soft = rise * rise * (3 - 2 * rise), low_ = seen.liftAt.y - 1.5;
+      lionAt.set(lerp(seen.liftAt.x, post.x, soft), 0, lerp(seen.liftAt.z, post.z, soft));
+      lionAt.y = rise ? lerp(low_, post.y, soft) + 0.9 * Math.sin(soft * Math.PI) : lerp(seen.liftAt.y, low_, down * down);
+      lion.pose(rise > 0.85 ? "land" : rise ? "glide" : "fall", { quick: 12 });
+      roll = 0.14 * Math.sin(passed * 0.22) * (1 - rise);
+    } else if (seen.liftAt.w) seen.liftAt.w = 0;
     if (mode === "fall") {
       const t = passed / 60;
       if (!seen.hung && game.flight) {
@@ -563,12 +635,13 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     seen.turn += spin * (1 - Math.exp(-dt * 11));
     lion.root.visible = visible;
     lion.root.position.copy(lionAt);
+    seen.lastAt.copy(lionAt);
     lion.root.rotation.set(pitch, seen.turn, roll, "YXZ");
     lion.update(dt, time, { beat });
   };
 
   const drawCamera = (game, dt, time, shake) => {
-    const isMenu = !game, isTop = game?.over && game.ending === "top", { portrait, back, up } = frame;
+    const isMenu = !game, isTop = isAtTop(game), { portrait, back, up } = frame;
     const ahead = game ? Math.min(JUMPS - 1, game.jump) : 0;
     const next = middleOf(ahead);
     const jump = game?.jump ?? 0;
@@ -584,14 +657,14 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       far = portrait ? 5.4 : 4.7;
       height = 0.75;
     } else if (isTop) {
-      const since = time - seen.endedAt;
-      angle = base + (calm ? 0 : 0.3 * Math.sin(since * 0.5));
-      far = portrait ? 8 : 5.6;
+      const since = time - seen.topAt;
+      angle = base + (calm ? 0 : (portrait ? 0.14 : 0.3) * Math.sin(since * 0.5));
+      far = portrait ? 8 : 6.3;
       height = 0.5;
     }
     // Look between the lion and the post to come, without going up and down with every jump.
     if (isMenu) look.copy(posts.start.home).setY(posts.start.home.y + (portrait ? 0.2 : 0.85));
-    else if (isTop) look.copy(posts.steps[JUMPS - 1][0].home).setY(posts.steps[JUMPS - 1][0].home.y + 1.7);
+    else if (isTop) look.copy(posts.steps[JUMPS - 1][0].home).setY(posts.steps[JUMPS - 1][0].home.y + (portrait ? 1.7 : 2.05));
     else {
       look.set(lionAt.x, from.y + 0.25 * Math.max(0, lionAt.y - from.y), lionAt.z).lerp(spot.copy(next), portrait ? 0.45 : 0.42);
       look.y += portrait ? 1.3 : 1.75;
@@ -640,15 +713,19 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     },
     // Forget the last climb.
     restart: () => {
-      Object.assign(seen, { settle: 0, stretchedAt: 0, landedAt: -9, jump: -1, hung: false, wet: false, party: 0, orbit: 0, endedAt: 0 });
+      Object.assign(seen, { settle: 0, stretchedAt: 0, landedAt: -9, jump: -1, hung: false, wet: false, party: 0, orbit: 0, endedAt: 0, pluckedAt: -9 });
+      [seen.hitAt, seen.liftAt].forEach((at) => { at.w = 0; });
       bags.forEach((bag) => { bag.taken = 0; });
       [posts.start, ...posts.steps.flat()].forEach((post) => { post.drop = 0; post.swing = 1; });
       banners.open = 0;
+      extras.restart();
     },
     // Something happened in the rules; `time` is the clock of draw().
-    hear: ({ type, isPerfect, combo, off, isGold }, game, time) => {
+    hear: ({ type, isPerfect, combo, off, isGold, isHit }, game, time) => {
       const feet = lion.root.position;
+      extras.hear({ type, isHit }, game);
       if (type === "jump") {
+        seen.hitAt.w = 0;
         seen.stretchedAt = 0;
         seen.hung = false;
         effects.dust(feet, 8);
@@ -685,6 +762,24 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
         seen.landedAt = time;
         const { place } = standing(game);
         effects.dust(place.root.position, 30);
+      } else if (type === "hit") {
+        effects.sparkle(spot.copy(feet).setY(feet.y + 0.8), 30, 4);
+        effects.dust(spot, 12);
+      } else if (type === "guest") {
+        extras.guestAt(spot);
+        effects.confetti(spot, 40);
+        effects.sparkle(spot, 30);
+      } else if (type === "pluck") {
+        seen.pluckedAt = time;
+        seen.plucked = isHit;
+        extras.luckAt(spot);
+        if (isHit) effects.sparkle(spot, 34, 3.6);
+        if (isHit) effects.confetti(spot, 30);
+      } else if (type === "bunch") {
+        extras.luckAt(spot);
+        effects.confetti(spot, 120);
+        effects.sparkle(spot, 60, 5);
+        for (let i = 0; i < 3; i += 1) shell(time, true);
       } else if (type === "party") {
         for (let i = 0; i < 3; i += 1) shell(time, true);
         effects.confetti(spot.copy(feet).setY(feet.y + 1.2), 90);
@@ -706,6 +801,9 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       drawLion(game, tick, dt, time, beat);
       drawBags(game, tick, time, dt);
       drawMark(game, tick);
+      extras.draw(game, tick, dt, time, { lion: lionAt, turn: Math.atan2(aim.x, aim.z), eye: camera.position, mouth: lion.mouth(mouth), narrow: frame.portrait });
+      if (!isAtTop(game)) seen.topAt = time;
+      else if (!game.over) drawBeat(tick - game.since);
 
       const isTop = game?.over && game.ending === "top";
       const wait = isTop ? 0.24 : seen.party > 0.5 ? 0.7 : [0, 9, 4.5, 1.05][stage];
@@ -772,6 +870,7 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     dispose: () => {
       clear();
       lion.dispose();
+      extras.dispose();
       effects.dispose();
       [softDot, flagMap, paper, onePoint, ...halo].forEach((one) => one.dispose());
       envelopeLooks.forEach((one) => { one.map.dispose(); one.dispose(); });
