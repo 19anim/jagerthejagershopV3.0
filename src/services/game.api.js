@@ -4,6 +4,7 @@ import { apiUrl } from "../utils/api.utils";
 const cookies = { withCredentials: true };
 const get = (path) => axios.get(apiUrl(`/api/game/${path}`), cookies).then((response) => response.data);
 const post = (path, body = {}) => axios.post(apiUrl(`/api/game/${path}`), body, cookies).then((response) => response.data);
+const toLines = (items) => items.map(({ _id, quantity }) => ({ _id, quantity }));
 
 export const gameApi = {
   config: () => get("config"),
@@ -15,7 +16,8 @@ export const gameApi = {
   board: () => get("board"),
   saveScore: (result) => post("board", { result }),
   vouchers: () => get("vouchers"),
-  vouchersForCart: (items, shippingFee) => post("vouchers/cart", { items: items.map(({ _id, quantity }) => ({ _id, quantity })), shippingFee }),
+  vouchersForCart: (items, shippingFee) => post("vouchers/cart", { items: toLines(items), shippingFee }),
+  voucherByCode: (code, items, shippingFee) => post("vouchers/code", { code, items: toLines(items), shippingFee }),
 };
 
 export const errorText = (error, fallback) => error.response?.data?.errorMessage || fallback;
