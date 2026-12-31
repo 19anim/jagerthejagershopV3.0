@@ -63,7 +63,7 @@ const NightGame = ({ onBusy }) => {
   const asked = useRef([]);
 
   useEffect(() => {
-    gameApi.board().then(setBoard).catch(() => {});
+    gameApi.board("night").then(setBoard).catch(() => {});
   }, []);
 
   // A finished shift goes on the board as soon as the server has scored it.

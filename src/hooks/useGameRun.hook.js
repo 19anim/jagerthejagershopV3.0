@@ -12,8 +12,8 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 // What every mini game shares: getting a run from the server, sending it back to be scored, and
 // keeping a result while the player signs in. `game` is the server's name for the rules.
 // `sendAll` also sends runs that reached no reward, for the weekly board. `onBusy(true)` says that the
-// player is past the menu.
-export const useGameRun = ({ game, config, sendAll = false, onBusy }) => {
+// player is past the menu. `localSeed()` is the course to play when the server gives none.
+export const useGameRun = ({ game, config, sendAll = false, onBusy, localSeed = () => Math.floor(Math.random() * 2 ** 31) }) => {
   const { t } = useLocale();
   const [outcome, setOutcome] = useState(() => {
     const pending = readPending();
@@ -45,7 +45,7 @@ export const useGameRun = ({ game, config, sendAll = false, onBusy }) => {
     setIsStarting(false);
     setOutcome(null);
     setPaused(false);
-    setRun({ seed: answer?.seed ?? Math.floor(Math.random() * 2 ** 31), token: answer?.run });
+    setRun({ seed: answer?.seed ?? localSeed(), token: answer?.run });
     setScreen("play");
   };
 

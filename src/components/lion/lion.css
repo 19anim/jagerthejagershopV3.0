@@ -1,0 +1,195 @@
+/* On top of game.css and night.css. z order: canvas, shade, words (1), bar (2), pause (3). */
+.game[data-theme="lion"] { --night: #0a0710; --shade: 14 8 18; --panel: #1b0d14; --mist: #ecd8c8; --gold: #ffca5c; }
+
+.lion .game-stage canvas { touch-action: none; }
+.lion-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 52%, transparent 52%, rgb(6 3 10 / 0.55) 100%), linear-gradient(rgb(6 3 10 / 0.5), transparent 24%);
+  pointer-events: none;
+}
+.lion[data-screen="menu"] .game-stage::after { content: none; }
+.lion[data-screen="menu"] .lion-shade { background: linear-gradient(90deg, rgb(12 6 12 / 0.92), rgb(12 6 12 / 0.74) 32%, transparent 60%); }
+.lion[data-screen="result"] .lion-shade { background: rgb(12 6 12 / 0.6); }
+
+.lion .game-score { min-width: 3ch; text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); }
+.lion .night-combo,
+.lion .game-next { text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 12px rgb(0 0 0 / 0.8); }
+.lion .game-next { color: #fff4e4; }
+
+.lion-status { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 50%; width: 250px; text-align: center; transform: translateX(-50%); }
+.lion-stage { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 20px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 10px rgb(0 0 0 / 0.8); }
+.lion-way { --done: 0; position: relative; height: 6px; margin-top: 7px; border-radius: 99px; background: rgb(255 240 220 / 0.24); }
+.lion-way i { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(90deg, #e2211c, var(--gold)); clip-path: inset(0 calc(100% - var(--done) * 100%) 0 0 round 99px); }
+.lion-way b { position: absolute; top: -3px; width: 3px; height: 12px; border-radius: 2px; background: #fff3dd; translate: -50% 0; }
+.lion-status > div { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 9px; }
+.lion-status .game-hearts { margin: 0; font-size: 21px; }
+.lion-status .game-party { width: 108px; margin: 0; }
+
+/* Words that jump out of the lion's head. */
+.lion-pops { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.lion-pops span {
+  position: absolute;
+  color: #fff4df;
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgb(70 10 6 / 0.9), 0 4px 14px rgb(0 0 0 / 0.7);
+  white-space: nowrap;
+  translate: -50% -50%;
+  animation: lion-pop 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.lion-pops span[data-tone="perfect"] { color: var(--gold); font-size: 34px; }
+.lion-pops span[data-tone="envelope"] { color: #ff9a86; font-size: 32px; animation-delay: 60ms; }
+.lion-pops span[data-tone="combo"] { color: #fff; font-size: 23px; animation-name: lion-pop-low; }
+@keyframes lion-pop {
+  0% { opacity: 0; transform: translateY(20px) scale(0.5); }
+  22% { opacity: 1; transform: translateY(-14px) scale(1.12); }
+  70% { opacity: 1; transform: translateY(-46px) scale(1); }
+  100% { opacity: 0; transform: translateY(-76px) scale(0.96); }
+}
+@keyframes lion-pop-low {
+  0% { opacity: 0; transform: translateY(44px) scale(0.6); }
+  25%, 70% { opacity: 1; transform: translateY(24px) scale(1); }
+  100% { opacity: 0; transform: translateY(12px); }
+}
+
+/* What is on each side where the way splits. The first word is the easy post, the second the hard one. */
+.lion-fork { position: absolute; inset: auto 0 calc(92px + env(safe-area-inset-bottom)); z-index: 1; display: flex; justify-content: center; gap: min(28vw, 330px); opacity: 0; pointer-events: none; transition: opacity 160ms; }
+.lion-fork[data-hard="left"],
+.lion-fork[data-hard="right"] { opacity: 1; }
+.lion-fork[data-hard="left"] { flex-direction: row-reverse; }
+.lion-fork p { width: 142px; border-radius: 14px; background: rgb(var(--shade) / 0.82); padding: 9px 10px; font-size: 16px; font-weight: 700; line-height: 1.25; text-align: center; }
+.lion-fork p:last-child { background: #f4b52c; color: #3a0d06; }
+
+.lion-taps { position: absolute; bottom: calc(150px + env(safe-area-inset-bottom)); left: 50%; z-index: 1; display: flex; gap: 14px; pointer-events: none; translate: -50% 0; }
+.lion-taps[data-left="0"] { display: none; }
+.lion-taps i { width: 34px; height: 34px; border: 4px solid #fff; border-radius: 50%; background: rgb(0 0 0 / 0.35); animation: lion-tap 300ms ease-in-out infinite alternate; }
+.lion-taps[data-left="2"] i:nth-child(1),
+.lion-taps[data-left="1"] i:nth-child(-n + 2) { border-color: var(--gold); background: var(--gold); animation: none; }
+@keyframes lion-tap { to { transform: scale(1.22); } }
+
+.lion-coach {
+  position: absolute;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: min(520px, calc(100% - 32px));
+  border-radius: 999px;
+  background: rgb(var(--shade) / 0.86);
+  padding: 11px 24px 12px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+}
+.lion-coach:empty { display: none; }
+
+.lion-notice { bottom: auto; top: calc(148px + env(safe-area-inset-top)); }
+.lion-notice[data-tone="stage"] { background: linear-gradient(#c3161a, #97100f); box-shadow: 0 0 0 2px #ffcf62, 0 14px 34px rgb(0 0 0 / 0.5); padding: 11px 26px 12px; color: #ffe9bd; font-size: 20px; }
+.lion-notice[data-tone="party"] { background: none; color: var(--gold); font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: clamp(38px, 6vw, 62px); font-weight: 800; line-height: 1.05; text-shadow: 0 3px 0 #8f130c, 0 10px 30px rgb(0 0 0 / 0.7); }
+
+/* Menu */
+.lion .lion-menu { height: 100dvh; gap: 18px; padding-bottom: 24px; }
+.lion-calm { margin-top: -4px; font-size: 15px; }
+.lion-skins { display: flex; gap: 10px; }
+.lion-skins label {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid rgb(243 239 227 / 0.2);
+  border-radius: 20px;
+  background: rgb(var(--shade) / 0.66);
+  padding: 6px 16px 6px 6px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+.lion-skins label:hover { border-color: rgb(243 239 227 / 0.5); }
+.lion-skins label:has(:checked) { border-color: var(--accent); }
+.lion-skins label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.lion-skins img { width: 62px; height: 62px; flex: none; }
+.lion-skins label[data-locked="true"] { cursor: default; }
+.lion-skins label[data-locked="true"] img { filter: grayscale(0.8) brightness(0.55); }
+.lion-skins small { display: block; max-width: 15ch; color: var(--mist); font-size: 13px; font-weight: 500; }
+
+.lion-side { display: grid; gap: 14px; }
+.lion-side h2 { font-size: 18px; font-weight: 700; }
+.lion-side .night-board { background: rgb(var(--shade) / 0.84); }
+.lion-day { display: grid; gap: 2px; border-radius: 20px; background: rgb(var(--shade) / 0.84); padding: 14px 20px 16px; color: var(--mist); font-size: 15px; }
+.lion-day b { color: var(--gold); font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 22px; font-weight: 800; }
+
+/* Result */
+.lion .night-ending[data-ending="won"] h2 { font-size: 30px; }
+.lion-wish {
+  border-radius: 14px;
+  background: linear-gradient(150deg, #cf1a1c, #920f10);
+  box-shadow: inset 0 0 0 2px #ffcf62, inset 0 0 0 7px #a81314;
+  padding: 24px 26px 25px;
+  color: #ffeac0;
+  text-align: center;
+  rotate: -1deg;
+}
+.lion-wish h2 { font-size: 15px; font-weight: 600; }
+.lion-wish p { margin-top: 6px; font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 25px; font-weight: 800; line-height: 1.22; text-wrap: balance; }
+.lion-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin-top: 22px; }
+.lion-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lion-facts dt { color: var(--mist); font-size: 15px; }
+.lion-facts dd { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lion-opened { margin-top: 16px; border-radius: 14px; background: rgb(255 202 92 / 0.14); padding: 10px 16px; color: var(--gold); font-weight: 600; }
+.lion .game-panel .night-board { margin-top: 22px; }
+
+@media (min-width: 1000px) {
+  .lion-side { position: absolute; top: 84px; right: max(30px, env(safe-area-inset-right)); width: 320px; }
+}
+@media (max-width: 999px) {
+  .lion .game-menu { height: 100dvh; }
+  .lion[data-screen="menu"] .lion-shade { background: linear-gradient(rgb(12 6 12 / 0.86), rgb(12 6 12 / 0.55) 36%, rgb(12 6 12 / 0.82) 78%); }
+}
+@media (max-width: 767px) {
+  .lion .game-score { font-size: 38px; }
+  .lion .game-next { max-width: 20ch; font-size: 13px; line-height: 1.3; }
+  .lion-status { width: 150px; }
+  .lion-stage { font-size: 16px; }
+  .lion-status > div { flex-direction: column; gap: 7px; }
+  .lion-status .game-party { height: 10px; }
+  .lion-skins { gap: 8px; }
+  .lion-skins label { flex: 1; flex-direction: column; justify-content: flex-start; gap: 2px; border-radius: 16px; padding: 6px 4px 9px; font-size: 14px; text-align: center; }
+  .lion-skins img { width: 54px; height: 54px; }
+  .lion-skins small { font-size: 12px; }
+  .lion-coach { font-size: 17px; padding-inline: 18px; border-radius: 20px; }
+  .lion-notice { top: calc(196px + env(safe-area-inset-top)); }
+  .lion .ticket-rail { margin-top: 24px; } /* under the drum */
+  .lion-wish p { font-size: 22px; }
+}
+/* Phones held upright: the name, then the lion itself, then what can be won and the drum. The rest is a scroll away. */
+@media (max-width: 767px) and (min-height: 560px) {
+  .lion { --view: clamp(140px, 100dvh - 500px, 330px); }
+  .lion .lion-menu { gap: 14px; }
+  .lion-menu > :first-child { display: contents; }
+  .lion-menu > * { order: 3; }
+  .lion-menu .game-title { max-width: 9em; margin-bottom: var(--view); font-size: 42px; }
+  .lion-menu .game-tiers { order: 1; margin-top: 0; }
+  .lion-menu .game-go { width: 100%; }
+  .lion-menu > :nth-child(2) { order: 2; }
+  .lion-menu .game-how { order: 2; margin-top: 0; }
+  .lion[data-screen="menu"] .lion-shade {
+    background: linear-gradient(rgb(12 6 12 / 0.84), rgb(12 6 12 / 0.6) 130px, transparent 190px, transparent calc(76px + var(--view)), rgb(12 6 12 / 0.86) calc(144px + var(--view)));
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  .lion .lion-menu { display: flex; height: 100dvh; padding-top: 64px; }
+  .lion[data-screen="menu"] .lion-shade { background: linear-gradient(90deg, rgb(12 6 12 / 0.92), rgb(12 6 12 / 0.74) 46%, transparent 76%); }
+  .lion-notice { top: 96px; }
+  .lion-coach { bottom: 20px; }
+  .lion-fork { bottom: 26px; }
+  .lion-taps { bottom: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lion-taps i { animation: none; }
+}
