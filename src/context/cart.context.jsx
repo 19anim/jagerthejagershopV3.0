@@ -53,6 +53,8 @@ const normalizeCartItemsWithStock = (cartItems) =>
     .map((cartItem) => ({ ...cartItem, quantity: clampQuantityToStock(cartItem.quantity, cartItem.stock) }))
     .filter((cartItem) => cartItem.quantity > 0);
 
+const NO_DELIVERY = { price: 0, quote: "", isPending: false };
+
 export const CartContext = createContext({
   isCartOpen: false,
   toggleIsCartOpen: () => {},
@@ -62,6 +64,8 @@ export const CartContext = createContext({
   modifyCartItemInCartDropdown: () => {},
   deliveryPrice: 0,
   deliveryQuote: "",
+  isDeliveryPending: false,
+  setDelivery: () => {},
   voucher: null,
   setVoucher: () => {},
   total: 0,
@@ -73,10 +77,11 @@ export const CartContext = createContext({
 export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState(() => normalizeCartItemsWithStock(JSON.parse(localStorage.getItem("cart_items")) || []));
-  const [delivery, setDelivery] = useState({ price: 0, quote: "" });
+  // `quote` is the server's signed fee for one ward; the order sends it back. Without one the fee is not known.
+  // `isPending`: too far for the shop's price table, so the shop tells the buyer the fee afterwards.
+  const [delivery, setDeliveryState] = useState(NO_DELIVERY);
+  const setDelivery = (next = NO_DELIVERY) => setDeliveryState(next);
   const deliveryPrice = delivery.price;
-  // `quote` is the server's signed fee for one address; the order sends it back.
-  const setDeliveryPrice = (price, quote = "") => setDelivery({ price, quote });
   const [voucher, setVoucher] = useState(null); // a discount code with what it takes off this cart
   const [subtotal, setSubtotal] = useState(0);
 
@@ -91,7 +96,7 @@ export const CartProvider = ({ children }) => {
   // What a code takes off depends on the goods and the fee, so any change there starts over.
   const cartKey = [deliveryPrice, ...cartItems.map((item) => `${item._id}:${item.quantity}:${item.priceInInteger}`)].join();
   useEffect(() => setVoucher(null), [cartKey]);
-  const total = subtotal + Math.max(deliveryPrice, 0) - (voucher?.discount || 0);
+  const total = subtotal + deliveryPrice - (voucher?.discount || 0);
 
   const toggleIsCartOpen = () => setIsCartOpen((currentValue) => !currentValue);
 
@@ -137,7 +142,8 @@ export const CartProvider = ({ children }) => {
     modifyCartItemInCartDropdown,
     deliveryPrice,
     deliveryQuote: delivery.quote,
-    setDeliveryPrice,
+    isDeliveryPending: delivery.isPending,
+    setDelivery,
     cartKey,
     voucher,
     setVoucher,

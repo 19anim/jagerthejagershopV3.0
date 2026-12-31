@@ -40,17 +40,17 @@ const PlaceOrder = () => {
     paymentOptions[0]
   );
   const {
-    deliveryPrice,
     deliveryQuote,
+    isDeliveryPending,
     voucher,
     setVoucher,
     total,
     cartItems,
     setCartItems,
-    setDeliveryPrice,
+    setDelivery,
     refreshCartItemsWithProducts,
   } = useContext(CartContext);
-  const { userInfor, isLoggedIn } = useContext(UserContext);
+  const { userInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
   const [orderDetailId, setOrderDetailId] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const { localize, t, locale } = useLocale();
@@ -71,7 +71,7 @@ const PlaceOrder = () => {
       setErrorMessage(t("emptyCart"));
       return;
     }
-    if (deliveryPrice <= 0) {
+    if (!deliveryQuote) {
       setErrorMessage(t("deliveryRequired"));
       return;
     }
@@ -101,7 +101,8 @@ const PlaceOrder = () => {
       if (result.status === 200) {
         localStorage.removeItem("cart_items");
         setCartItems([]);
-        setDeliveryPrice(0);
+        setDelivery();
+        if (isLoggedIn) updateUserInfor(userInfor, false); // the next order starts with this address
         handleModalTemp();
         setOrderDetailId(result.data._id);
       }
@@ -163,6 +164,7 @@ const PlaceOrder = () => {
         </div>
         <div className="mb-5 text-xl font-semibold">
           {t("total")}: {formatPrice(total)}
+          {isDeliveryPending && <p className="mt-1 text-base font-normal text-soft">{t("deliveryNotIncluded")}. {t("deliveryPendingBody")}</p>}
           {voucher?.discount > 0 && (
             <p className="mt-1 text-base font-normal text-soft">
               {voucher.code}: -{formatPrice(voucher.discount)}{" "}

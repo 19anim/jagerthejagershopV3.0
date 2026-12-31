@@ -12,7 +12,7 @@ const UserIcon = () => {
   const { setIsLoggedIn, setIsAdmin, isAdmin, email, userInfor, setUserInfor, defaultUserInfor } =
     useContext(UserContext);
   const { userName } = userInfor;
-  const { setDeliveryPrice } = useContext(CartContext);
+  const { setDelivery } = useContext(CartContext);
   const navigate = useNavigate();
   const { localize, t } = useLocale();
   const handleLogOut = () => {
@@ -23,7 +23,7 @@ const UserIcon = () => {
     setIsLoggedIn(false);
     setIsAdmin(false);
     setUserInfor(defaultUserInfor);
-    setDeliveryPrice(0);
+    setDelivery();
     localStorage.removeItem("isAdmin");
   };
   return (

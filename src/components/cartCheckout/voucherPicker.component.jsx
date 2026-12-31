@@ -9,7 +9,7 @@ import { formatPrice } from "../../utils/product.utils";
 // The signed-in buyer's unused codes for this cart. The best one is chosen for them; the server
 // checks it again when the order is placed. Shows nothing when there are no codes.
 const VoucherPicker = () => {
-  const { cartItems, cartKey, deliveryPrice, voucher, setVoucher } = useContext(CartContext);
+  const { cartItems, cartKey, deliveryPrice, isDeliveryPending, voucher, setVoucher } = useContext(CartContext);
   const { isLoggedIn } = useContext(UserContext);
   const { t } = useLocale();
   const [vouchers, setVouchers] = useState([]);
@@ -21,7 +21,7 @@ const VoucherPicker = () => {
     }
     let alive = true;
     gameApi
-      .vouchersForCart(cartItems, Math.max(deliveryPrice, 0))
+      .vouchersForCart(cartItems, deliveryPrice)
       .then((list) => {
         if (!alive || !Array.isArray(list)) return;
         setVouchers(list);
@@ -36,7 +36,8 @@ const VoucherPicker = () => {
   if (vouchers.length === 0) return null;
   const why = ({ reason, minOrder }) => (reason === "MIN_ORDER" ? t("voucherMinOrderLeft").replace("{amount}", formatPrice(minOrder)) : reason && t("voucherNotForCart"));
   // Before the fee is known a shipping code takes off nothing yet, but it is not useless.
-  const isWaiting = ({ type, reason }) => type === "SHIPPING" && !reason && deliveryPrice <= 0;
+  const isWaiting = ({ type, reason }) => type === "SHIPPING" && !reason && deliveryPrice === 0;
+  const waiting = t(isDeliveryPending ? "voucherShippingPending" : "deliveryRequired");
 
   return (
     <fieldset className="mb-5 grid gap-2">
@@ -47,7 +48,7 @@ const VoucherPicker = () => {
           {one ? (
             <span>
               <b className="tabular-nums">{one.code}</b>
-              <span className="block text-sm text-soft">{rewardText(one, t)}{(why(one) || isWaiting(one)) && `. ${why(one) || t("deliveryRequired")}`}</span>
+              <span className="block text-sm text-soft">{rewardText(one, t)}{(why(one) || isWaiting(one)) && `. ${why(one) || waiting}`}</span>
             </span>
           ) : t("voucherNone")}
         </label>
