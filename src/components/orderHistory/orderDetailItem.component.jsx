@@ -16,6 +16,8 @@ const OrderDetailItem = ({ orderItem }) => {
     city,
     shippingFee,
     shippingPending,
+    shippingMethod,
+    shippingGrams,
     voucherCode,
     voucherDiscount,
   } = orderItem;
@@ -37,6 +39,7 @@ const OrderDetailItem = ({ orderItem }) => {
         <OrderDetailItemHeader label={t("total")} value={`${total?.toLocaleString?.() || total || 0} VNĐ`} />
         {shippingFee > 0 && <OrderDetailItemHeader label={t("deliveryFee")} value={formatPrice(shippingFee)} />}
         {shippingPending && <OrderDetailItemHeader label={t("deliveryFee")} value={`${t("deliveryFeeLater")}. ${t("deliveryNotIncluded")}.`} />}
+        {shippingMethod === "GHN" && <OrderDetailItemHeader label={t("deliveryCarrier")} value={t("deliveryGhnWeight").replace("{kg}", (shippingGrams / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 }))} />}
         {voucherCode && <OrderDetailItemHeader label={t("voucherPick")} value={`${voucherCode}: -${formatPrice(voucherDiscount)}`} />}
         <OrderDetailItemHeader label={t("paymentMethod")} value={paymentMethod} />
         <OrderDetailItemHeader

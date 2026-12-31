@@ -1,16 +1,15 @@
 import { UserContext } from "../../context/user.context";
 import { useContext, useState } from "react";
 import FloattingInput from "../floatting-input/floatting-input.component";
-import WardPicker from "../ward-picker/ward-picker.component";
+import AreaFields from "../ward-picker/area-fields.component";
 import Button from "../button/button.component";
 import { useLocale } from "../../context/locale.context";
-import { CITY } from "../../utils/ward.utils";
 
 const UpdateUserInfor = () => {
   const { userInfor, updateUserInfor } = useContext(UserContext);
   const { t } = useLocale();
   const [newUserInfor, setNewUserInfor] = useState(userInfor);
-  const { receipentName, address, ward, email, phoneNumber } = newUserInfor;
+  const { receipentName, address, ward, city, email, phoneNumber } = newUserInfor;
   const handleChange = (event) => {
     const { name, value } = event.target;
     setNewUserInfor({ ...newUserInfor, [name]: value });
@@ -36,17 +35,17 @@ const UpdateUserInfor = () => {
             value: receipentName,
           }}
         />
+        <FloattingInput
+          labelName={t("streetAddress")}
+          inputOption={{
+            type: "text",
+            name: "address",
+            onChange: handleChange,
+            value: address,
+          }}
+        />
         <div className="flex w-full flex-col gap-4 md:flex-row md:gap-5">
-          <FloattingInput
-            labelName={t("streetAddress")}
-            inputOption={{
-              type: "text",
-              name: "address",
-              onChange: handleChange,
-              value: address,
-            }}
-          />
-          <WardPicker value={ward} onPick={({ name }) => setNewUserInfor({ ...newUserInfor, ward: name, district: "", city: CITY })} />
+          <AreaFields city={city} ward={ward} onChange={(fields) => setNewUserInfor({ ...newUserInfor, ...fields })} />
         </div>
         <div className="flex w-full flex-col gap-4 md:flex-row md:gap-5">
           <FloattingInput

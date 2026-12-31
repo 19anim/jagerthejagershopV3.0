@@ -8,7 +8,7 @@ import { CartProvider } from "../../context/cart.context";
 import { LocaleProvider } from "../../context/locale.context";
 import { UserContext } from "../../context/user.context";
 import { deliveryApi } from "../../services/delivery.api";
-import { searchWards } from "../../utils/ward.utils";
+import { findProvince, isCity, searchWards } from "../../utils/ward.utils";
 
 vi.mock("../../services/delivery.api", () => ({ deliveryApi: { config: vi.fn(), estimate: vi.fn() } }));
 
@@ -16,8 +16,10 @@ const wards = [
   { name: "Phường Bến Thành", old: "Bến Thành, Phạm Ngũ Lão", district: "Quận 1", km: 6.1, fee: 33000 },
   { name: "Phường Sài Gòn", old: "Bến Nghé, Đa Kao", district: "Quận 1", km: 4.8, fee: 27000 },
   { name: "Phường Vườn Lài", old: "P.1, 2, 4, 9, 10", district: "Quận 10", km: 6, fee: 33000 },
-  { name: "Xã Củ Chi", old: "Tân Phú Trung", district: "Huyện Củ Chi", km: 28.1, fee: null },
+  { name: "Xã Củ Chi", old: "Tân Phú Trung", district: "Huyện Củ Chi", km: 28.1, by: "GHN", fee: 32000 },
+  { name: "Đặc khu Côn Đảo", old: "Côn Đảo", district: "Huyện Côn Đảo", km: 217.1, by: "GHN", fee: null },
 ];
+const provinces = [{ name: "TP. Hồ Chí Minh", old: "Bình Dương, Bà Rịa - Vũng Tàu" }, { name: "Hà Nội", old: "" }, { name: "Tây Ninh", old: "Long An" }];
 const person = { receipentName: "Khách", phoneNumber: "0900000001", address: "12 Lê Lợi", ward: "", district: "Quận 1" };
 let latest;
 const Shop = ({ start }) => {
@@ -33,7 +35,7 @@ const open = async (start) => {
 const act0 = () => waitFor(() => {});
 const field = () => screen.getByRole("combobox", { name: "Phường / xã" });
 const type = (value) => fireEvent.change(field(), { target: { value } });
-const names = () => screen.queryAllByRole("option").map((one) => one.querySelector("b").textContent);
+const names = () => within(screen.getByRole("listbox")).getAllByRole("option").map((one) => one.querySelector("b").textContent);
 const orderLink = () => screen.queryByRole("link", { name: "Đặt hàng" });
 
 describe("searchWards", () => {
@@ -51,13 +53,25 @@ describe("searchWards", () => {
   });
 });
 
+describe("provinces", () => {
+  it("knows the city however it was typed, and provinces by old names", () => {
+    for (const city of ["", undefined, "Hồ Chí Minh", "TP.HCM", "Sài Gòn"]) expect(isCity(city)).toBe(true);
+    expect(isCity("Hà Nội")).toBe(false);
+    expect(findProvince(provinces, "ha noi").name).toBe("Hà Nội");
+    expect(findProvince(provinces, "Tỉnh Long An").name).toBe("Tây Ninh");
+    expect(findProvince(provinces, "vũng tàu").name).toBe("TP. Hồ Chí Minh");
+    expect(findProvince(provinces, "abc")).toBeUndefined();
+  });
+});
+
 describe("delivery at checkout", () => {
   beforeEach(() => {
     localStorage.setItem("cart_items", JSON.stringify([{ _id: "p1", name: "Chai nhỏ", priceInInteger: 60000, stock: 9, quantity: 2 }]));
-    deliveryApi.config.mockReset().mockResolvedValue({ wards });
-    deliveryApi.estimate.mockReset().mockImplementation(async (name) => {
-      const { fee } = wards.find((ward) => ward.name === name);
-      return { deliveryPrice: fee ?? 0, isPending: fee === null, quote: `signed ${name}` };
+    deliveryApi.config.mockReset().mockResolvedValue({ wards, provinces });
+    deliveryApi.estimate.mockReset().mockImplementation(async ({ city, ward: name }, items) => {
+      if (city === "Hà Nội") return { deliveryPrice: 43000 + items[0].quantity * 1000, isPending: false, by: "GHN", grams: 500, quote: "signed Hà Nội" };
+      const { fee, by = "GRAB" } = wards.find((ward) => ward.name === name);
+      return { deliveryPrice: fee ?? 0, isPending: fee === null, by, grams: null, quote: `signed ${name}` };
     });
   });
 
@@ -76,10 +90,10 @@ describe("delivery at checkout", () => {
   it("works with the keyboard alone", async () => {
     await open();
     fireEvent.keyDown(field(), { key: "ArrowDown" });
-    expect(await screen.findAllByRole("option")).toHaveLength(4);
+    expect(await within(await screen.findByRole("listbox")).findAllByRole("option")).toHaveLength(5);
     type("q1");
     fireEvent.keyDown(field(), { key: "ArrowDown" });
-    const second = screen.getAllByRole("option")[1];
+    const second = within(screen.getByRole("listbox")).getAllByRole("option")[1];
     expect(field()).toHaveAttribute("aria-activedescendant", second.id);
     fireEvent.keyDown(field(), { key: "Enter" });
     expect(latest.ward).toBe("Phường Sài Gòn");
@@ -98,8 +112,34 @@ describe("delivery at checkout", () => {
     expect([field().selectionStart, field().selectionEnd]).toEqual([0, "Phường Sài Gòn".length]);
   });
 
-  it("lets a far ward order without a fee", async () => {
-    await open({ ward: "Xã Củ Chi" });
+  it("sends to another province with GHN, by weight", async () => {
+    await open();
+    fireEvent.change(await screen.findByLabelText("Tỉnh / thành phố"), { target: { value: "Hà Nội" } });
+    expect(latest).toMatchObject({ city: "Hà Nội", ward: "", district: "" });
+    expect(await screen.findByText("165.000 VNĐ")).toBeInTheDocument(); // 120.000 + 45.000
+    expect(screen.getByText(/Gửi qua GHN/)).toBeInTheDocument();
+    expect(deliveryApi.estimate).toHaveBeenLastCalledWith({ city: "Hà Nội", ward: "" }, [expect.objectContaining({ _id: "p1", quantity: 2 })]);
+    expect(orderLink()).toBeNull();
+    expect(screen.getByText("Điền phường / xã nhận hàng để đặt hàng.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Phường / xã"), { target: { value: "Cầu Giấy" } });
+    expect(orderLink()).toBeInTheDocument();
+    expect(deliveryApi.estimate).toHaveBeenCalledTimes(1);
+  });
+
+  it("puts an address from before the merger in its province of today", async () => {
+    await open({ city: "Long An", ward: "Tân An" });
+    await waitFor(() => expect(latest.city).toBe("Tây Ninh"));
+    expect(latest.ward).toBe("Tân An");
+  });
+
+  it("shows the lowest fee for a far ward", async () => {
+    await open();
+    type("cu chi");
+    expect(await screen.findByRole("option", { name: /từ 32\.000 VNĐ/ })).toBeInTheDocument();
+  });
+
+  it("lets an island order without a fee", async () => {
+    await open({ ward: "Đặc khu Côn Đảo" });
     expect(await screen.findByText(/shop sẽ gọi báo phí giao/)).toBeInTheDocument();
     expect(screen.getByText("Chưa gồm phí giao hàng")).toBeInTheDocument();
     expect(screen.getAllByText("120.000 VNĐ").length).toBeGreaterThan(0);
@@ -153,11 +193,11 @@ describe("delivery at checkout", () => {
   });
 
   it("can load the list again", async () => {
-    deliveryApi.config.mockReset().mockImplementationOnce(() => Promise.reject(new Error("offline"))).mockResolvedValue({ wards });
+    deliveryApi.config.mockReset().mockImplementationOnce(() => Promise.reject(new Error("offline"))).mockResolvedValue({ wards, provinces });
     await open();
     fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
     await waitFor(() => expect(screen.queryByText(/Không tải được danh sách/)).toBeNull());
     fireEvent.click(field());
-    expect(await screen.findAllByRole("option")).toHaveLength(4);
+    expect(await within(await screen.findByRole("listbox")).findAllByRole("option")).toHaveLength(5);
   });
 });

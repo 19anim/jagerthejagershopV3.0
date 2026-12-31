@@ -2,6 +2,15 @@ import { normalizeText } from "./text.utils";
 
 export const CITY = "TP. Hồ Chí Minh";
 
+// An address without a city is from before the shop served other provinces.
+export const isCity = (city) => !String(city ?? "").trim() || /ho chi minh|hcm|sai gon/.test(normalizeText(city));
+
+// "ha noi", "Tỉnh Long An" -> the province that holds it now.
+export const findProvince = (provinces, city) => {
+  const wanted = normalizeText(city).replace(/^(tinh|thanh pho|tp)[.\s]+/, "").trim();
+  return provinces.find(({ name, old }) => [name, ...old.split(/,| - /)].some((one) => normalizeText(one).trim() === wanted));
+};
+
 // "P4 Q3" -> ["p", "4", "q", "3"]
 const words = (text) => normalizeText(text).match(/[a-z]+|\d+/g) || [];
 // A number has to be the whole number, so "1" does not find district 10.
