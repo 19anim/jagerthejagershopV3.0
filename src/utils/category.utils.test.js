@@ -11,6 +11,8 @@ describe("categoryKind", () => {
     expect(categoryKind(make("Bộ quà", "bo-qua"))).toBe("pack");
     expect(categoryKind(make("Jagermeister Limited", "Jagermeister-Limited"))).toBe("limited");
     expect(categoryKind(make("Lưu niệm", "luu-niem"))).toBe("souvenir");
+    expect(categoryKind(make("Bình bỏ túi", "binh-bo-tui"))).toBe("flask");
+    expect(categoryKind(make("Jagermeister Hipflask", "Jagermeister-Hipflask"))).toBe("flask");
   });
 
   it("falls back to a generic kind and icon", () => {
@@ -22,6 +24,7 @@ describe("categoryKind", () => {
   it("tells drinks from things that only have a size", () => {
     expect(isDrinkCategory(make("Jagermeister Special", "Jagermeister-Special"))).toBe(true);
     expect(isDrinkCategory(make("Ly", "ly"))).toBe(false);
+    expect(isDrinkCategory(make("Hipflask"))).toBe(false);
   });
 });
 

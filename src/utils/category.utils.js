@@ -7,6 +7,7 @@ const KINDS = [
   ["pourer", /pourer|dau rot/, "funnel-outline"],
   ["tinbox", /tin ?box|hop thiec/, "cube-outline"],
   ["zippo", /zippo|bat lua/, "flame-outline"],
+  ["flask", /flask|flachmann|binh bo tui|binh (dung )?ruou/, "water-outline"],
   ["souvenir", /souvenir|merch|luu niem|phu kien/, "bag-handle-outline"],
   ["glass", /glass|\bly\b/, "beer-outline"],
   ["pack", /pack|gift|bo qua|combo/, "gift-outline"],
@@ -14,7 +15,7 @@ const KINDS = [
   ["special", /special|dac biet/, "sparkles-outline"],
   ["original", /original|vi goc/, "wine-outline"],
 ];
-const NOT_DRINKS = ["pourer", "tinbox", "zippo", "souvenir", "glass", "pack"];
+const NOT_DRINKS = ["pourer", "tinbox", "zippo", "flask", "souvenir", "glass", "pack"];
 
 const findKind = (category) => {
   const text = normalizeText(`${category?.slug || ""} ${category?.name || ""}`).replace(/[-_]/g, " ");

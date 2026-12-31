@@ -1,12 +1,21 @@
 // The gift cabinet: one object on the shelf stands for each category that is not a drink.
+// Shapes come from gift-geometry.js in millimetres; every object is scaled to fill its shelf, about 0.42 wide and 0.6 tall.
 import { useMemo } from "react";
-import { RoundedBox } from "@react-three/drei";
-import {
-  BoxGeometry, CatmullRomCurve3, CylinderGeometry, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, SphereGeometry, TubeGeometry, Vector3,
-} from "three";
+import { useGLTF, useTexture } from "@react-three/drei";
+import { BackSide, BoxGeometry, Color, DoubleSide, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Vector2 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import flaskUrl from "../../assets/gifts/flask.webp";
+import glassUrl from "../../assets/gifts/glass.webp";
+import hatUrl from "../../assets/gifts/hat.webp";
+import markUrl from "../../assets/gifts/mark.webp";
+import packUrl from "../../assets/gifts/pack.webp";
+import furUrl from "../../assets/gifts/stag-fur.webp";
+import stagUrl from "../../assets/gifts/stag.glb?url";
+import tinUrl from "../../assets/gifts/tin.webp";
 import woodUrl from "../../assets/shop3d-textures/dark_wood_diff.webp";
-import { lathe, useMap } from "./materials";
+import { Bottle } from "./bottle";
+import { PACK, flask, giftBox, hat, lighter, pack, stopper, tin, tumbler } from "./gift-geometry";
+import { useMap } from "./materials";
 import { useShowroom } from "./showroom-context";
 
 export const Cabinet = ({ count, led }) => {
@@ -29,83 +38,131 @@ export const Cabinet = ({ count, led }) => {
   );
 };
 
-const SHOT = lathe([[0, 0], [0.062, 0], [0.066, 0.01], [0.078, 0.2], [0.072, 0.2], [0.062, 0.03], [0, 0.03]]);
-const shotMat = (color) => ({
-  real: new MeshPhysicalMaterial({ color, roughness: 0.32, transmission: 0.55, thickness: 0.05, clearcoat: 0.4 }),
-  simple: new MeshStandardMaterial({ color, roughness: 0.32, transparent: true, opacity: 0.85 }),
-});
-const SHOTS = [[-0.13, 0.03, shotMat("#2f8a4b")], [0.14, 0.05, shotMat("#ff9a3c")], [0.01, -0.12, shotMat("#f3f6f2")]];
-const Glasses = () => {
-  const { quality } = useShowroom();
-  return SHOTS.map(([x, z, material], i) => (
-    <mesh key={i} geometry={SHOT} material={material[quality.realGlass ? "real" : "simple"]} position={[x, 0, z]} scale={1.3} castShadow />
-  ));
+const metal = (color, roughness, more) => new MeshStandardMaterial({ color, metalness: 1, roughness, ...more });
+const paint = (color, roughness, more) => new MeshStandardMaterial({ color, roughness, ...more });
+const gold = metal("#d9a441", 0.2, { envMapIntensity: 1.5 });
+const steel = metal("#d3d6d8", 0.3, { envMapIntensity: 2 });
+const black = new MeshBasicMaterial({ color: "#050303" });
+const rubber = paint("#15151a", 0.72);
+const charcoal = paint("#141a18", 0.42, { metalness: 0.35 });
+const SHADOW = /glass|body|case|cloth|carton|base|lid|rubber|stand|cap|stag|antlers/;
+
+// One mesh per part, drawn with the material of the same name.
+const Parts = ({ parts, materials, order = {}, ...props }) => (
+  <group {...props}>
+    {Object.entries(materials).map(([name, material]) => (
+      <mesh key={name} geometry={parts[name]} material={material} renderOrder={order[name] || 0} castShadow={SHADOW.test(name)} receiveShadow={!order[name]} />
+    ))}
+  </group>
+);
+
+// A printed sheet as the map of a new material.
+const usePrint = (url, build) => {
+  const map = useTexture(url, (t) => {
+    t.colorSpace = SRGBColorSpace;
+    t.wrapS = RepeatWrapping;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+  });
+  return useMemo(() => build(map), [map, build]);
 };
 
-const ribbon = new MeshStandardMaterial({ color: "#e0641c", roughness: 0.45 });
-const GiftBox = () => (
-  <>
-    <RoundedBox args={[0.42, 0.26, 0.32]} radius={0.012} position={[0, 0.13, 0]} castShadow><meshStandardMaterial color="#0f3a22" roughness={0.5} /></RoundedBox>
-    <RoundedBox args={[0.45, 0.07, 0.35]} radius={0.012} position={[0, 0.285, 0]} castShadow><meshStandardMaterial color="#14472b" roughness={0.5} /></RoundedBox>
-    <mesh position={[0, 0.161, 0]} material={ribbon}><boxGeometry args={[0.055, 0.325, 0.356]} /></mesh>
-    <mesh position={[0, 0.161, 0]} material={ribbon}><boxGeometry args={[0.456, 0.325, 0.055]} /></mesh>
-    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.065, 0.365, 0]} rotation={[0, 0, s * -0.5]} scale={[1, 0.62, 0.7]} material={ribbon} castShadow><torusGeometry args={[0.06, 0.018, 10, 28]} /></mesh>)}
-  </>
-);
+// Lays a print twice round an object, with the point `middle` of its width at the front.
+const twice = (map, middle) => {
+  map.repeat.x = 2;
+  map.offset.x = middle;
+};
 
-// Stag-head pourer: cork, collar, head and antlers.
-const tube = (points, r) => new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), 16, r, 8);
-const antler = (s) => [
-  tube([[s * 0.022, 0.3, 0], [s * 0.07, 0.36, -0.02], [s * 0.115, 0.44, -0.02], [s * 0.1, 0.54, 0]], 0.008),
-  tube([[s * 0.05, 0.335, -0.01], [s * 0.05, 0.38, 0.03], [s * 0.04, 0.42, 0.05]], 0.006),
-  tube([[s * 0.1, 0.405, -0.02], [s * 0.15, 0.44, 0], [s * 0.165, 0.5, 0.01]], 0.006),
-  tube([[s * 0.116, 0.46, -0.018], [s * 0.075, 0.5, 0.01], [s * 0.06, 0.54, 0.02]], 0.006),
+// Frosted shot glasses: clear with a pour inside, dark green, and orange.
+const frosted = (color, tint, opacity, deep, transmission = 0.86) => ({
+  real: new MeshPhysicalMaterial({ color, roughness: 0.3, transmission, ior: 1.45, thickness: 2, attenuationColor: new Color(tint), attenuationDistance: deep, envMapIntensity: 1.1 }),
+  simple: new MeshStandardMaterial({ color: tint, roughness: 0.42, transparent: true, opacity, depthWrite: false, envMapIntensity: 1.2 }),
+});
+const lip = (color) => new MeshPhysicalMaterial({ color, roughness: 0.06, transparent: true, opacity: 0.62, envMapIntensity: 1.8 });
+const herb = new MeshPhysicalMaterial({ color: "#220603", roughness: 0.2, envMapIntensity: 0.25 });
+const amber = new MeshPhysicalMaterial({ color: "#ec7d12", roughness: 0.12, envMapIntensity: 0.5 });
+const GLASSES = [
+  { at: [-0.106, 0, 0.05], turn: 0.16, glass: frosted("#ffffff", "#f1f7f5", 0.36, 0.5, 0.93), lip: lip("#f4fbf9"), drink: herb, ink: ["#ffffff", 0.55] },
+  { at: [0.108, 0, 0.07], turn: 0.5, glass: frosted("#ffb055", "#ff8a1c", 0.6, 0.09), lip: lip("#ffc27a"), drink: amber, ink: ["#ffdca8", 0.6], word: true },
+  { at: [0.006, 0.085, -0.115], turn: 0, glass: frosted("#5fae7c", "#0f5a30", 0.68, 0.06), lip: lip("#7fc79a"), drink: herb, ink: ["#d8f0dd", 0.6] },
 ];
-const STAG = mergeGeometries([
-  new CylinderGeometry(0.055, 0.055, 0.03, 32).translate(0, 0.125, 0),
-  new CylinderGeometry(0.03, 0.045, 0.12, 24).translate(0, 0.19, 0),
-  new SphereGeometry(0.05, 24, 18).scale(0.85, 1.05, 1).translate(0, 0.27, 0.012),
-  new CylinderGeometry(0.02, 0.038, 0.1, 20).rotateX(1.95).translate(0, 0.247, 0.07),
-  new SphereGeometry(0.021, 16, 12).translate(0, 0.229, 0.118),
-  ...[-1, 1].map((s) => new SphereGeometry(0.03, 14, 10).scale(1.25, 0.5, 0.35).rotateZ(s * 0.35).translate(s * 0.07, 0.288, -0.005)),
-  ...antler(1), ...antler(-1),
-]);
-const gold = new MeshStandardMaterial({ color: "#d9a84e", metalness: 1, roughness: 0.24, envMapIntensity: 1.4 });
-const StagPourer = () => (
-  <group scale={1.05}>
-    <mesh position-y={0.055} castShadow><cylinderGeometry args={[0.036, 0.03, 0.11, 24]} /><meshStandardMaterial color="#a77a4c" roughness={0.95} /></mesh>
-    <mesh geometry={STAG} material={gold} castShadow />
-  </group>
-);
+const glassPrint = (map) => {
+  const ink = (color, opacity) => new MeshStandardMaterial({ map, color, opacity, transparent: true, depthWrite: false, roughness: 0.5 });
+  return { names: GLASSES.map(({ ink: [color, opacity] }) => ink(color, opacity)), word: ink("#ffffff", 1) };
+};
+const GLASS_ORDER = { glass: 1, lip: 2, name: 3, word: 3 };
+const Glasses = () => {
+  const { quality } = useShowroom();
+  const print = usePrint(glassUrl, glassPrint);
+  return (
+    <>
+      <mesh position={[0.006, 0.0425, -0.115]} material={charcoal} receiveShadow castShadow><boxGeometry args={[0.24, 0.085, 0.2]} /></mesh>
+      {GLASSES.map(({ at, turn, glass, word, ...rest }, i) => (
+        <Parts
+          key={i} parts={tumbler()} position={at} rotation-y={turn} scale={0.0045} order={GLASS_ORDER}
+          materials={{ drink: rest.drink, glass: glass[quality.realGlass ? "real" : "simple"], lip: rest.lip, name: print.names[i], ...(word && { word: print.word }) }}
+        />
+      ))}
+    </>
+  );
+};
 
-const HAT = lathe([[0.255, 0.012], [0.25, 0.02], [0.155, 0.075], [0.15, 0.09], [0.125, 0.215], [0.115, 0.228], [0, 0.235]], 64);
-const BAND = lathe([[0.157, 0.076], [0.153, 0.092], [0.1475, 0.118], [0.1445, 0.118]], 64);
-const BucketHat = () => (
-  <group rotation-x={0.22} position-y={0.03}>
-    <mesh geometry={HAT} castShadow><meshStandardMaterial color="#1d5b38" roughness={0.95} side={DoubleSide} /></mesh>
-    <mesh geometry={BAND} material={ribbon} scale={1.012} />
-  </group>
-);
+// Stag-head pourer standing in a low holder. The head is a sculpted model with its fur in a normal map.
+const Pourer = () => {
+  const { nodes } = useGLTF(stagUrl);
+  const fur = useTexture(furUrl, (t) => { t.flipY = false; t.needsUpdate = true; });
+  const materials = useMemo(() => ({
+    stag: metal("#dba43f", 0.27, { envMapIntensity: 1.5, normalMap: fur, normalScale: new Vector2(1.1, 1.1) }),
+    antlers: gold, rubber, throat: black, tube: steel, stand: charcoal, band: gold,
+  }), [fur]);
+  const parts = { ...stopper(), stag: nodes.stag.geometry, antlers: nodes.antlers.geometry };
+  return <Parts parts={parts} materials={materials} position-y={0.2} rotation-y={0.32} scale={0.0945} />;
+};
 
-const steel = new MeshStandardMaterial({ color: "#c4c8c9", metalness: 1, roughness: 0.3 });
-const Lighter = () => (
-  <group scale={1.5} rotation-y={-0.35}>
-    <RoundedBox args={[0.13, 0.12, 0.05]} radius={0.01} position={[0, 0.06, 0]} material={steel} castShadow />
-    <RoundedBox args={[0.13, 0.06, 0.05]} radius={0.01} position={[0.105, 0.172, 0]} rotation-z={-1.25} material={steel} castShadow />
-    <mesh position={[-0.012, 0.145, 0]} material={gold}><boxGeometry args={[0.06, 0.05, 0.034]} /></mesh>
-    <mesh position={[0.042, 0.15, 0]} rotation-x={Math.PI / 2} material={steel}><cylinderGeometry args={[0.016, 0.016, 0.03, 20]} /></mesh>
-  </group>
-);
+const orange = paint("#e2570f", 0.4);
+const capGreen = paint("#1a4a2c", 0.42);
+const flaskLook = (map) => ({ body: new MeshPhysicalMaterial({ map, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4 }), trim: orange, cap: capGreen, pin: steel });
+const Flask = () => <Parts parts={flask()} materials={usePrint(flaskUrl, flaskLook)} rotation-y={-0.28} scale={0.0047} />;
 
-const TinBox = () => (
+// The sheet shows the front and one side of the tin.
+const tinLook = (map) => {
+  twice(map, 430 / 1500);
+  return { body: new MeshStandardMaterial({ map, metalness: 0.45, roughness: 0.4 }), rim: gold };
+};
+const Tin = () => <Parts parts={tin()} materials={usePrint(tinUrl, tinLook)} rotation-y={-0.52} scale={0.00245} />;
+
+const chrome = metal("#d9dcde", 0.26, { envMapIntensity: 2.2 });
+const wick = paint("#cbbd9c", 0.95);
+const lighterLook = (map) => ({ case: chrome, insert: steel, wheel: metal("#83878a", 0.4, { envMapIntensity: 2 }), wick, dark: black, mark: new MeshStandardMaterial({ map, color: "#3a3c3b", metalness: 0.6, roughness: 0.7, transparent: true }) });
+const Lighter = () => <Parts parts={lighter()} materials={usePrint(markUrl, lighterLook)} order={{ mark: 1 }} position-x={0.06} rotation-y={0.26} scale={0.0067} />;
+
+const hatLook = (map) => {
+  twice(map, 0.5);
+  return { cloth: new MeshStandardMaterial({ map, roughness: 0.92 }), lining: paint("#10130f", 0.95, { side: BackSide }) };
+};
+const Hat = () => (
   <>
-    <RoundedBox args={[0.42, 0.24, 0.26]} radius={0.05} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#12502d" metalness={0.7} roughness={0.35} /></RoundedBox>
-    <RoundedBox args={[0.43, 0.07, 0.27]} radius={0.034} position={[0, 0.235, 0]} material={gold} castShadow />
+    <mesh position-y={0.1} material={charcoal} castShadow><cylinderGeometry args={[0.07, 0.115, 0.2, 48]} /></mesh>
+    <Parts parts={hat()} materials={usePrint(hatUrl, hatLook)} position={[0, 0.14, 0]} rotation={[0.2, -0.2, 0]} scale={0.00142} />
   </>
 );
+
+const PACK_SCALE = 0.00166;
+const packLook = (map) => ({ carton: new MeshStandardMaterial({ map, roughness: 0.62 }), tray: paint("#17241d", 0.8), shots: metal("#b98a5c", 0.24, { side: DoubleSide }) });
+const Pack = () => (
+  <group rotation-y={-0.2}>
+    <Parts parts={pack()} materials={usePrint(packUrl, packLook)} scale={PACK_SCALE} />
+    {/* The real 1 litre bottle, at the same scale, behind the left window. */}
+    <Bottle model="goc-1000ml" scale={PACK_SCALE * 1000} position={[(-0.232 * PACK.w) * PACK_SCALE, 0.03, 0.002]} />
+  </group>
+);
+
+const silk = paint("#d8560f", 0.34, { side: DoubleSide });
+const GIFT_BOX = { base: paint("#0d3420", 0.55), lid: paint("#124229", 0.5), ribbon: silk, bow: silk };
+const GiftBox = () => <Parts parts={giftBox()} materials={GIFT_BOX} rotation-y={-0.35} scale={0.0019} />;
 
 // Categories this list does not know get a gift box.
-const GIFTS = { pack: GiftBox, glass: Glasses, pourer: StagPourer, souvenir: BucketHat, zippo: Lighter, tinbox: TinBox };
+const GIFTS = { pack: Pack, glass: Glasses, pourer: Pourer, flask: Flask, souvenir: Hat, zippo: Lighter, tinbox: Tin };
 export const GiftObject = ({ kind }) => {
   const Model = GIFTS[kind] || GiftBox;
   return <Model />;
