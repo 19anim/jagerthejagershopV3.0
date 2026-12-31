@@ -5,40 +5,50 @@
 }
 
 .hero-grid {
+  --half: minmax(0, 1fr);
   position: relative;
   display: grid;
-  height: clamp(480px, calc(100dvh - 237px), 760px); /* leaves the top of the game band in view */
-  grid-template-columns: 1.25fr 1fr;
-  grid-template-rows: minmax(0, 1fr);
+  height: clamp(520px, calc(100dvh - 190px), 730px); /* leaves the top of the game in view */
+  grid-template-columns: var(--half) clamp(210px, 19vw, 292px) var(--half);
+  grid-template-rows: 1.12fr 1fr;
 }
-
-.hero-copy { z-index: 1; align-self: center; padding-block: 40px; }
 
 .hero h1 {
-  max-width: 9.2em;
+  z-index: 2;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: inherit;
+  align-items: end;
   font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(40px, 5.9vw, 88px);
-  font-stretch: 76%;
+  font-size: min(10.9vw, 20dvh, 152px);
+  font-stretch: 75%;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.04;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 6px 30px rgb(0 0 0 / 0.45);
 }
+.hero h1 small { grid-column: 1; grid-row: 1; align-self: end; margin-bottom: 4.9em; font-size: 0.27em; font-stretch: 85%; font-weight: 700; letter-spacing: -0.01em; }
+.hero h1 span { grid-row: 1; }
+.hero h1 span:nth-of-type(1) { grid-column: 1; animation: hero-word 800ms 100ms var(--ease) both; }
+.hero h1 span:nth-of-type(2) { grid-column: 3; animation: hero-word 800ms 220ms var(--ease) both; }
+.hero h1 small { animation: hero-word 800ms var(--ease) both; }
+@keyframes hero-word { from { opacity: 0; transform: translateY(0.3em); } }
 
-.hero-copy p {
-  max-width: 38ch;
-  margin: 22px 0 30px;
-  color: var(--soft);
-  font-size: 18px;
-}
+.hero-copy { z-index: 2; grid-column: 3; grid-row: 2; padding-top: 26px; }
+.hero-copy p { max-width: 34ch; margin-bottom: 26px; text-wrap: balance; color: #e3ddcc; font-size: 18px; }
 
 .hero-bottle {
   z-index: 1;
   width: auto;
   max-width: none;
-  height: 90%;
+  height: 95%;
   min-height: 0;
+  grid-column: 2;
+  grid-row: 1 / -1;
   place-self: end center;
-  margin-bottom: 26px;
+  margin-bottom: 14px;
   filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.65));
   animation: hero-rise 900ms var(--ease) both;
 }
@@ -49,34 +59,34 @@
 
 .home-section { padding-block: 88px; }
 
-.best-sellers {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: 1.35fr 1fr;
-  margin-top: 32px;
-}
+.best-shelf { overflow-x: clip; }
 
+.best-sellers {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  margin-top: 36px;
+}
+.best-sellers[data-count="2"] { grid-template-columns: 1.4fr 1fr; }
 .best-sellers[data-count="1"] { grid-template-columns: 1fr; }
 
-.feature-card { overflow: hidden; border-radius: 20px; background: var(--surface); }
-.feature-shot { display: block; height: 420px; overflow: hidden; }
-.feature-shot img,
-.mosaic-shot img { object-position: 50% 45%; transition: transform 900ms var(--ease); }
-.feature-copy { padding: 22px 28px 26px; }
-
-.feature-card h3 {
-  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(26px, 2.6vw, 36px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+.best-sellers .on-shelf-shot { height: 430px; }
+.best-sellers .on-shelf .brass-label { padding: 5px 20px 7px; font-size: 25px; }
+.best-sellers .plank { height: 84px; background: none; box-shadow: none; }
+/* One plank behind all of them, wall to wall. */
+.best-sellers::before {
+  content: "";
+  position: absolute;
+  top: 430px;
+  right: -50vw;
+  left: -50vw;
+  z-index: -1;
+  height: 84px;
+  background: url("../../assets/counter/shelf.webp") 0 0 / auto 100% repeat-x;
+  box-shadow: 0 22px 30px -8px rgb(0 0 0 / 0.75);
 }
-
-.feature-card p { margin-top: 6px; color: var(--soft); }
-.feature-card strong { font-size: 26px; }
-
-.feature-card:hover .feature-shot img,
-.mosaic article:hover .mosaic-shot img { transform: scale(1.04); }
+.best-sellers .on-shelf-copy h3 { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 26px; font-stretch: 85%; font-weight: 700; line-height: 1.15; }
 
 .special-line { background: var(--surface); padding-block: 88px; }
 
@@ -107,60 +117,62 @@
 
 .mosaic-shot > * { position: absolute; inset: 0; }
 .mosaic h3 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.mosaic h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.mosaic p { color: #ffc65a; font-size: 20px; font-weight: 700; }
+.mosaic .no-photo { font-size: clamp(40px, 7vw, 104px); }
 
 .mosaic[data-count="1"] { grid-template-columns: 1fr; }
 .mosaic[data-count="2"] { grid-template-columns: 1.4fr 1fr; }
 .mosaic[data-count="1"] .mosaic-shot,
-.mosaic[data-count="2"] .mosaic-shot { min-height: 460px; }
+.mosaic[data-count="2"] .mosaic-shot { min-height: 400px; }
 .mosaic[data-count="3"] { grid-template-columns: 1.7fr 1fr; }
 .mosaic[data-count="3"] article:first-child,
 .mosaic[data-count="4"] article:first-child,
 .mosaic[data-count="5"] article:first-child { grid-row: span 2; }
 .mosaic[data-count="4"] article:last-child { grid-column: span 2; }
 
-.showroom-banner { position: relative; overflow: hidden; border-radius: 20px; background: var(--surface); }
+.showroom-banner { position: relative; display: grid; min-height: min(720px, 86dvh); align-items: end; overflow: hidden; background: var(--deep); }
+.showroom-banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.showroom-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(7 13 10 / 0.92)); }
+.showroom-banner > div { position: relative; z-index: 1; padding-block: 56px; }
+.showroom-banner h2 { font-size: clamp(44px, 8vw, 116px); font-stretch: 75%; }
+.showroom-banner p { margin: 10px 0 22px; color: #dfe5dc; font-size: 18px; }
 
-.showroom-banner > img {
-  width: 100%;
-  height: clamp(380px, 46vw, 600px);
-  object-fit: cover;
+@media (max-width: 1023px) and (min-width: 768px) {
+  .hero-grid { height: 540px; }
+  .hero h1 { font-size: 9.4vw; }
+  .hero-copy > div { flex-direction: column; align-items: flex-start; }
+  .best-sellers[data-count] { grid-template-columns: 1fr 1fr; }
+  .best-sellers[data-count="3"] .on-shelf:last-child { display: none; }
 }
-
-.showroom-banner > div {
-  position: absolute;
-  bottom: 24px;
-  left: 24px;
-  width: min(360px, 100% - 48px);
-  border: 1px solid var(--edge);
-  border-radius: 20px;
-  background: var(--surface);
-  padding: 26px;
-}
-
-.showroom-banner h2 { font-size: 36px; }
-.showroom-banner p { margin: 10px 0 18px; color: var(--soft); }
 
 @media (max-width: 767px) {
   .hero-grid {
-    height: calc(100dvh - 256px);
-    min-height: 500px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
+    min-height: min(640px, calc(100dvh - 190px));
+    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-rows: auto minmax(280px, 1fr);
+    padding-top: 26px;
   }
-
-  .hero-copy { padding: 26px 0 14px; }
-  .hero h1 { font-size: clamp(38px, 11.6vw, 52px); }
-  .hero-copy p { margin: 12px 0 18px; font-size: 16px; }
-  .hero-copy .brand-button,
-  .hero-copy .brand-button-outline { padding: 0 17px; }
-  .hero-bottle { height: 96%; margin-bottom: 14px; }
+  .hero h1 { display: block; font-size: min(24.5vw, 118px); line-height: 0.93; }
+  .hero h1 small { display: block; margin-bottom: 20px; font-size: 0.26em; line-height: 1.2; }
+  .hero h1 span { display: block; }
+  .hero h1 span:nth-of-type(2) { text-align: right; }
+  .hero-copy { grid-column: 1; align-self: start; padding: 26px 0 118px; }
+  .hero-copy p { margin-bottom: 18px; font-size: 16px; }
+  .hero-copy > div { flex-direction: column; align-items: flex-start; }
+  .hero-bottle { height: 122%; max-height: 380px; grid-column: 2; grid-row: 2; margin: 0 0 12px; }
 
   .home-section,
   .special-line { padding-block: 56px; }
 
-  .best-sellers { gap: 14px; grid-template-columns: 1fr; }
-  .feature-shot { height: 320px; }
-  .feature-copy { padding: 18px 20px 20px; }
+  .best-sellers[data-count] { gap: 30px; grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  .best-sellers::before { display: none; }
+  .best-sellers .on-shelf-shot { height: 300px; }
+  .best-sellers .plank { height: 70px; margin-inline: -16px; background: url("../../assets/counter/shelf.webp") 0 0 / auto 100% repeat-x; box-shadow: 0 16px 22px -8px rgb(0 0 0 / 0.65); padding-inline: 22px; }
+  .best-sellers .on-shelf .brass-label { font-size: 21px; }
+  .best-sellers .on-shelf-copy { padding: 16px 6px 0; }
+  .best-sellers .on-shelf-copy h3 { font-size: 22px; }
 
   .mosaic,
   .mosaic[data-count] { gap: 24px 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -174,8 +186,8 @@
   .mosaic[data-count="5"] article:first-child .mosaic-shot { aspect-ratio: 1; }
   .mosaic article { grid-template-rows: auto 1fr; align-items: start; }
   .mosaic h3 { font-size: 15px; }
-  .mosaic p { font-size: 15px; white-space: nowrap; }
+  .mosaic p { font-size: 16px; white-space: nowrap; }
 
-  .showroom-banner > img { height: 300px; }
-  .showroom-banner > div { position: static; width: auto; border: 0; }
+  .showroom-banner { min-height: 520px; }
+  .showroom-banner > div { padding-block: 40px; }
 }

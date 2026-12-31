@@ -4,6 +4,7 @@ import ProductPhoto from "../product-photo/product-photo.component";
 import { useLocale } from "../../context/locale.context";
 import { getProductDetailPath, getProductStock, productTitle, LOW_STOCK } from "../../utils/product.utils";
 import "../catalogue/catalogue.css";
+import "../counter/counter.css";
 
 const ProductCard = ({ product }) => {
   const { localize, t } = useLocale();
@@ -11,21 +12,21 @@ const ProductCard = ({ product }) => {
   const stock = getProductStock(product);
 
   return (
-    <article className="product-card">
-      <Link to={path} className="product-shot" tabIndex={-1} aria-hidden="true">
+    <article className="product-card on-shelf">
+      <Link to={path} className="on-shelf-shot" tabIndex={-1} aria-hidden="true">
         <ProductPhoto image={product.image} />
       </Link>
-      <div className="product-copy">
+      <div className="plank">
+        <strong className="brass-label">{product.price}</strong>
+        <AddButton product={product} />
+      </div>
+      <div className="on-shelf-copy">
         <h3><Link to={path}>{productTitle(product)}</Link></h3>
         <p>
           {product.vol}
           {stock === 0 && <em>{t("soldOut")}</em>}
           {stock > 0 && stock < LOW_STOCK && <em>{t("onlyLeft")} {stock}</em>}
         </p>
-        <div className="product-foot">
-          <strong>{product.price}</strong>
-          <AddButton product={product} />
-        </div>
       </div>
     </article>
   );

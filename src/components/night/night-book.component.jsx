@@ -15,7 +15,7 @@ const NightBook = ({ known, only }) => {
           const isKnown = known.includes(page);
           return (
             <li key={page} data-known={isKnown}>
-              <img src={portrait(page)} alt="" loading="lazy" />
+              <img src={portrait(page)} alt="" />
               <span>{isKnown ? t(`nightSign_${page}`) : t("nightUnknown")}</span>
             </li>
           );

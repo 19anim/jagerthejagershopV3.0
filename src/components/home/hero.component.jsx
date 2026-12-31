@@ -16,8 +16,8 @@ const Hero = () => {
     <section className="hero" data-season={theme || "none"}>
       <HeroDecor theme={theme} />
       <div className="wrap hero-grid">
+        <h1><small>{t("heroSay")}</small> <span>{t("heroLeft")}</span> <span>{t("heroRight")}</span></h1>
         <div className="hero-copy">
-          <h1>{t("brandHeroSubLabel")}</h1>
           <p>{t(LINES[theme] || "heroLine")}</p>
           <div className="flex flex-wrap gap-3">
             <Link className="brand-button" to={localize("/products/all")}>{t("viewProducts")}</Link>

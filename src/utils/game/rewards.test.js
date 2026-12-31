@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { rewardTerms, rewardText, priceWith } from "./rewards";
+import { fillTickets, rewardTerms, rewardText, rewardValue, rewardWhat, priceWith } from "./rewards";
 import { readPending, readRunner, savePending, saveRunner } from "./session";
 import { afterSignIn, clearAfterSignIn, returnAfterSignIn } from "../after-sign-in";
 
 const words = {
   rewardShipping: "Giảm {amount} phí ship", rewardBill: "Giảm {percent}% hóa đơn", rewardMax: "tối đa {amount}",
   rewardMinOrder: "Đơn từ {amount}", rewardOnlyFor: "Chỉ áp dụng cho {names}", rewardSomeProducts: "Chỉ áp dụng cho một số sản phẩm",
+  ticketShipping: "Giảm phí ship", ticketBill: "Giảm cả hóa đơn",
 };
 const t = (key) => words[key];
 
@@ -15,6 +16,21 @@ describe("reward words", () => {
     expect(rewardText({ type: "SHIPPING", amount: 12500 }, t)).toBe("Giảm 12.500đ phí ship");
     expect(rewardText({ type: "BILL", percent: 10, maxDiscount: 100000 }, t)).toBe("Giảm 10% hóa đơn, tối đa 100k");
     expect(rewardText({ type: "BILL", percent: 10, maxDiscount: 0 }, t)).toBe("Giảm 10% hóa đơn");
+  });
+
+  it("splits a reward over the two halves of a ticket", () => {
+    const shipping = { type: "SHIPPING", amount: 20000 };
+    const bill = { type: "BILL", percent: 10, maxDiscount: 100000 };
+    expect([rewardValue(shipping), rewardWhat(shipping, t)]).toEqual(["-20k", "Giảm phí ship"]);
+    expect([rewardValue(bill), rewardWhat(bill, t)]).toEqual(["-10%", "Giảm cả hóa đơn, tối đa 100k"]);
+    expect(rewardWhat({ ...bill, maxDiscount: 0 }, t)).toBe("Giảm cả hóa đơn");
+  });
+
+  it("fills one ticket after the other", () => {
+    const rail = document.createElement("p");
+    rail.innerHTML = "<i></i><i></i>";
+    expect(fillTickets(rail, [{ score: 500 }, { score: 1000 }], 750)).toBe(1);
+    expect([...rail.children].map((ticket) => [ticket.style.getPropertyValue("--p"), ticket.dataset.reached])).toEqual([["1.000", "true"], ["0.500", "false"]]);
   });
 
   it("says what a reward is limited to", () => {

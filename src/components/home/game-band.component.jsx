@@ -3,10 +3,10 @@ import { useLocale } from "../../context/locale.context";
 import { useGameConfig } from "../../hooks/useGameConfig.hook";
 import { useGameTheme } from "../../hooks/useGameTheme.hook";
 import { NIGHT } from "../../utils/game/choice";
-import { rewardText } from "../../utils/game/rewards";
 import { SKINS } from "../../utils/game/skins";
+import { RewardTickets } from "../game/reward-ticket.component";
 import RunnerImage from "../game/runner-image.component";
-import NightBandArt from "./night-band-art.component";
+import NightTrial from "./night-trial.component";
 
 const bandLook = ({ skies, paving }) => ({ "--top": skies[0][0], "--middle": skies[0][1], "--low": skies[0][2], "--edge": paving.edge[0], "--ground": paving.stones[2] });
 
@@ -22,7 +22,7 @@ const RunnerBandArt = ({ skin: { scene, art } }) => (
   </div>
 );
 
-// The way into the mini game, right under the hero: the real art, already moving.
+// The way into the mini game, right under the hero: what there is to win, and a taste of the game itself.
 const GameBand = () => {
   const { localize, t } = useLocale();
   const { enabled, rewardsEnabled, tiers } = useGameConfig();
@@ -33,19 +33,14 @@ const GameBand = () => {
 
   return (
     <section className={isNight ? "game-band game-band-night" : "game-band"} style={isNight ? undefined : bandLook(SKINS[theme])} aria-labelledby="game-band-title">
-      {isNight ? <NightBandArt /> : <RunnerBandArt skin={SKINS[theme]} />}
+      {!isNight && <RunnerBandArt skin={SKINS[theme]} />}
       <div className="wrap game-band-copy">
         <h2 id="game-band-title" className="section-title">{t(`gameTitle_${theme}`)}</h2>
         <p>{t(!rewardsEnabled ? body : isNight ? "nightBandRewards" : "gameBandRewards")}</p>
-        {rewardsEnabled && (
-          <ul>
-            {tiers.map((tier) => (
-              <li key={tier.score}><b>{tier.score.toLocaleString("vi-VN")}</b> {rewardText(tier, t)}</li>
-            ))}
-          </ul>
-        )}
+        {rewardsEnabled && <RewardTickets tiers={tiers} />}
         <Link className="brand-button" to={localize("/game")}>{t("gamePlay")}</Link>
       </div>
+      {isNight && <NightTrial firstTicket={rewardsEnabled ? tiers[0] : null} />}
     </section>
   );
 };

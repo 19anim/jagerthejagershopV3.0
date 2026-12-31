@@ -6,14 +6,12 @@ const ShowroomBanner = () => {
   const { t } = useLocale();
   const enterShop3d = useEnterShop3d();
   return (
-    <section className="wrap home-section">
-      <div className="showroom-banner">
-        <img src={showroom} alt="" loading="lazy" />
-        <div>
-          <h2 className="section-title">{t("visit3D")}</h2>
-          <p>{t("visit3DBody")}</p>
-          <button type="button" className="brand-button" onClick={enterShop3d}>{t("enter3D")}</button>
-        </div>
+    <section className="showroom-banner">
+      <img src={showroom} alt="" loading="lazy" />
+      <div className="wrap">
+        <h2 className="section-title">{t("visit3D")}</h2>
+        <p>{t("visit3DBody")}</p>
+        <button type="button" className="brand-button" onClick={enterShop3d}>{t("enter3D")}</button>
       </div>
     </section>
   );
