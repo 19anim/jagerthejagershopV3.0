@@ -1,21 +1,52 @@
 import { CartContext } from "../../context/cart.context";
-import { useContext } from "react";
+import { useContext, useState } from "react";
+import axios from "axios";
 import VoucherPicker from "./voucherPicker.component";
 import Button from "../button/button.component";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../context/user.context";
 import { useLocale } from "../../context/locale.context";
+import { apiUrl } from "../../utils/api.utils";
 import { isPhone } from "../../utils/text.utils";
 import { formatPrice, getProductStock } from "../../utils/product.utils";
 
+// What the order costs, and the one button that sends it. The website takes no payment: the order goes to the shop,
+// which calls the buyer.
 const OrderSummary = () => {
-  const { cartItems, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
-  const { userInfor } = useContext(UserContext);
+  const { cartItems, setCartItems, refreshCartItemsWithProducts, delivery, setDelivery, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
+  const { userInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
   const { localize, t } = useLocale();
+  const navigate = useNavigate();
+  const [isSending, setIsSending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
   const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired");
   const canPlaceOrder = cartItems.length > 0 && !missing;
+
+  const sendOrder = async () => {
+    setErrorMessage("");
+    setIsSending(true);
+    try {
+      const products = await Promise.all(cartItems.map(({ _id }) => axios.get(apiUrl(`/api/products/getProductById/${_id}`))));
+      if (refreshCartItemsWithProducts(products.map(({ data }) => data)) > 0) return setErrorMessage(t("cartRevalidated"));
+      const { data } = await axios.post(
+        apiUrl("/api/orders/placeOrder"),
+        { order: { userInfor, items: cartItems, total: total.toLocaleString(), deliveryQuote, voucherId: voucher?._id } },
+        { withCredentials: true }
+      );
+      setCartItems([]);
+      setDelivery();
+      if (isLoggedIn) updateUserInfor(userInfor, false); // the next order starts with this address
+      return navigate(localize("/cartCheckout/orderSent"), { replace: true, state: { orderId: data._id, phoneNumber: userInfor.phoneNumber, by: delivery.by, isPending: isDeliveryPending } });
+    } catch (error) {
+      setErrorMessage(error.response?.data?.errorMessage || t("orderFailed"));
+      if (error.response?.status === 409) askDeliveryAgain(); // the fee, the 4-hour offer or the code is out of date
+      return undefined;
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <div className="brand-panel p-5">
@@ -57,15 +88,11 @@ const OrderSummary = () => {
             {t(missing)}
           </p>
         )}
-        {canPlaceOrder ? (
-          <Link to={localize("/cartCheckout/placeOrder")}>
-            <Button>{t("placeOrder")}</Button>
-          </Link>
-        ) : (
-          <button className="brand-button w-full cursor-not-allowed opacity-50" disabled>
-            {t("placeOrder")}
-          </button>
-        )}
+        {errorMessage && <p role="alert" className="mb-3 text-sm text-red-300">{errorMessage}</p>}
+        <Button className="brand-button w-full disabled:cursor-not-allowed disabled:opacity-50" disabled={!canPlaceOrder || isSending} onClick={sendOrder}>
+          {t(isSending ? "sendingOrder" : "placeOrder")}
+        </Button>
+        <p className="mt-3 text-sm text-soft">{t("placeOrderNote")}</p>
       </div>
     </div>
   );

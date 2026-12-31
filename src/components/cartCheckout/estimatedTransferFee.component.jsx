@@ -8,15 +8,18 @@ import { deliveryApi } from "../../services/delivery.api";
 import { formatPrice } from "../../utils/product.utils";
 import { CITY, isCity } from "../../utils/ward.utils";
 
+const toDelivery = ({ deliveryPrice, quote, isPending, by, grams }) => ({ price: deliveryPrice, quote, isPending, by, grams });
+
 const FIELDS = [["recipientName", "receipentName", "name"], ["phoneNumber", "phoneNumber", "tel"], ["streetAddress", "address", "street-address"]];
 
 // Who receives the goods and where. The fee is asked for as soon as the place is known, and again when the
-// goods change, because GHN counts their weight.
+// goods change, because GHN counts their weight. Near the shop the buyer may choose the cheaper delivery within
+// 4 hours, during the hours when the shop takes it.
 const EstimatedTransferFee = () => {
-  const { cartItems, delivery, setDelivery } = useContext(CartContext);
+  const { cartItems, delivery, setDelivery, deliveryAsk, askDeliveryAgain } = useContext(CartContext);
   const { userInfor, setUserInfor } = useContext(UserContext);
   const [status, setStatus] = useState("");
-  const [attempt, setAttempt] = useState(0);
+  const [wantsSlow, setWantsSlow] = useState(delivery.by === "GRAB_4H");
   const { t } = useLocale();
   const isInCity = isCity(userInfor.city);
   const city = isInCity ? CITY : userInfor.city;
@@ -35,9 +38,9 @@ const EstimatedTransferFee = () => {
     setStatus("calculating");
     deliveryApi
       .estimate({ city, ward }, cartItems)
-      .then(({ deliveryPrice, quote, isPending, by, grams }) => {
+      .then(({ slow, ...fast }) => {
         if (!isCurrent) return;
-        setDelivery({ price: deliveryPrice, quote, isPending, by, grams, key });
+        setDelivery({ ...toDelivery(wantsSlow && slow?.open ? slow : fast), fast, slow, key });
         setStatus("");
       })
       .catch((error) => {
@@ -48,8 +51,12 @@ const EstimatedTransferFee = () => {
     return () => {
       isCurrent = false;
     };
-  }, [key, attempt]);
+  }, [key, deliveryAsk]);
 
+  const choose = (option) => {
+    setWantsSlow(option === delivery.slow);
+    setDelivery({ ...delivery, ...toDelivery(option) });
+  };
   const change = (fields) => setUserInfor({ ...userInfor, ...fields });
   const isGhn = delivery.quote ? delivery.by === "GHN" : !isInCity;
 
@@ -61,16 +68,35 @@ const EstimatedTransferFee = () => {
           <FloattingInput key={name} labelName={t(label)} inputOption={{ type: name === "phoneNumber" ? "tel" : "text", name, autoComplete, onChange: ({ target }) => change({ [name]: target.value }), value: userInfor[name] || "" }} />
         ))}
         <AreaFields city={userInfor.city} ward={userInfor.ward || ""} onChange={change} />
+        {!status && delivery.slow && (
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 font-semibold">{t("deliverySpeed")}</legend>
+            {[delivery.fast, delivery.slow].map((option) => {
+              const isSlow = option === delivery.slow;
+              const hours = isSlow && t(option.open ? "deliverySlowBody" : "deliverySlowClosed").replace("{from}", option.from).replace("{until}", option.until);
+              return (
+                <label key={option.by} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-edge px-4 py-2 has-[:checked]:border-mainOrange has-[:checked]:bg-white/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:text-soft">
+                  <input type="radio" name="deliverySpeed" className="size-5 flex-none accent-mainOrange" disabled={isSlow && !option.open} checked={delivery.by === option.by} onChange={() => choose(option)} />
+                  <span className="flex-1">
+                    <b>{t(isSlow ? "deliverySlow" : "deliveryFast")}</b>
+                    <span className="block text-sm text-soft">{hours || t("deliveryFastBody")}</span>
+                  </span>
+                  <b className="whitespace-nowrap tabular-nums">{formatPrice(option.deliveryPrice)}</b>
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
         <div role="status">
           {status && t(status)}
           {!status && delivery.isPending && t("deliveryPendingBody")}
-          {!status && delivery.quote && !delivery.isPending && (
+          {!status && delivery.quote && !delivery.isPending && !delivery.slow && (
             <>
               {t("deliveryFee")}: <b className="tabular-nums">{formatPrice(delivery.price)}</b>
               {isGhn && <span className="mt-1 block text-sm text-soft">{t("deliveryByGhn")}</span>}
             </>
           )}
-          {status === "deliveryFeeError" && <button type="button" className="ml-2 min-h-11 font-semibold underline underline-offset-4" onClick={() => setAttempt(attempt + 1)}>{t("retry")}</button>}
+          {status === "deliveryFeeError" && <button type="button" className="ml-2 min-h-11 font-semibold underline underline-offset-4" onClick={askDeliveryAgain}>{t("retry")}</button>}
         </div>
         <p className="text-sm text-soft">
           {isGhn ? t("deliveryGhnNote") : (

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLocale } from "../../context/locale.context";
+import { paymentText } from "../../utils/order.utils";
 
 const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
   const { createdAt, total, paymentMethod, status, _id, items, address, ward, district, city } = orderItem;
@@ -22,7 +23,7 @@ const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
         <Info label={t("total")} value={`${total.toLocaleString()} VNĐ`} />
         <Info label={t("deliveryAddress")} value={deliveryAddress} />
         <Info label={t("productCount")} value={items.length} />
-        <Info label={t("paymentMethod")} value={paymentMethod.toUpperCase()} />
+        <Info label={t("paymentMethod")} value={paymentText(paymentMethod, t)} />
         <Info label={t("status")} value={status?.[0]?.statusName || "-"} />
       </div>
     </article>

@@ -1,12 +1,13 @@
 import CartCheckout from "../components/cartCheckout/cartCheckout.component";
-import PlaceOrder from "../components/placeOrder/placeOrder.component";
-import { Routes, Route } from "react-router-dom";
+import OrderSent from "../components/cartCheckout/orderSent.component";
+import { Navigate, Routes, Route } from "react-router-dom";
 
 const CartCheckoutPage = () => {
   return (
     <Routes>
       <Route index element={<CartCheckout />} />
-      <Route path="placeOrder" element={<PlaceOrder />} />
+      <Route path="orderSent" element={<OrderSent />} />
+      <Route path="*" element={<Navigate to=".." replace />} />
     </Routes>
   );
 };

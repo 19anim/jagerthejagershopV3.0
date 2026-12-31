@@ -12,6 +12,7 @@ const GRAB = [
   { name: "GrabExpress Ưu Tiên", rates: { firstKm: 2, firstFee: 19636, perKm: 6873 } },
 ];
 const GRAB_FIELDS = [["firstKm", 0, 50, 0.1], ["firstFee", 0, 500000, 1], ["perKm", 0, 100000, 1], ["maxKm", 1, 300, 0.1]];
+const SLOW_FIELDS = [["to5", 500000], ["to10", 500000], ["to15", 500000], ["to20", 500000], ["perKm", 500000], ["from", 24], ["until", 24]];
 // GHN without a contract, read 31 December 2026.
 const GHN_PAGE = "https://ghn.vn/pages/dich-vu-giao-hang";
 const ZONES = ["city", "south", "far"];
@@ -43,6 +44,7 @@ const AdminDeliveryPage = () => {
     setStatus("");
     setRates({ ...rates, ...change });
   };
+  const setSlow = (change) => set({ slow: { ...rates.slow, ...change } });
   const setGhn = (change) => set({ ghn: { ...rates.ghn, ...change } });
   const save = async (event) => {
     event.preventDefault();
@@ -89,6 +91,15 @@ const AdminDeliveryPage = () => {
                 ))}
                 <a className="text-sm underline underline-offset-4" href={GRAB_PAGE} target="_blank" rel="noreferrer">{t("adminDeliverySource")}</a>
               </div>
+              <fieldset>
+                <legend className="font-semibold">{t("deliverySlow")}</legend>
+                <p className="mt-1 max-w-[72ch] text-sm text-soft">{t("adminSlowBody")}</p>
+                <div className="mt-3 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {SLOW_FIELDS.map(([name, max]) => (
+                    <Money key={name} label={t(`adminSlow_${name}`)} max={max} value={rates.slow[name]} onChange={(value) => setSlow({ [name]: value })} />
+                  ))}
+                </div>
+              </fieldset>
             </div>
             <div className="brand-panel grid gap-6 p-5 md:p-7">
               <div>

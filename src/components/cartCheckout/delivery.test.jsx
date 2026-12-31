@@ -36,7 +36,7 @@ const act0 = () => waitFor(() => {});
 const field = () => screen.getByRole("combobox", { name: "Phường / xã" });
 const type = (value) => fireEvent.change(field(), { target: { value } });
 const names = () => within(screen.getByRole("listbox")).getAllByRole("option").map((one) => one.querySelector("b").textContent);
-const orderLink = () => screen.queryByRole("link", { name: "Đặt hàng" });
+const orderButton = () => screen.getByRole("button", { name: "Tiến hành đặt hàng" });
 
 describe("searchWards", () => {
   const find = (query) => searchWards(wards, query).map(({ name }) => name);
@@ -75,16 +75,44 @@ describe("delivery at checkout", () => {
     });
   });
 
+  describe("within 4 hours", () => {
+    const answer = (open) => ({ deliveryPrice: 33000, isPending: false, by: "GRAB", grams: null, quote: "fast", slow: { deliveryPrice: 22000, isPending: false, by: "GRAB_4H", grams: null, quote: "slow", open, from: 8, until: 14 } });
+    const fast = () => screen.findByRole("radio", { name: /Giao nhanh/ });
+    const slow = () => screen.findByRole("radio", { name: /Giao trong 4 tiếng/ });
+
+    it("is cheaper, and stays chosen when the ward changes", async () => {
+      deliveryApi.estimate.mockResolvedValue(answer(true));
+      await open({ ward: "Phường Bến Thành" });
+      expect(await fast()).toBeChecked();
+      expect(screen.getByText("153.000 VNĐ")).toBeInTheDocument();
+      fireEvent.click(await slow());
+      expect(screen.getByText("142.000 VNĐ")).toBeInTheDocument();
+      type("ben nghe");
+      fireEvent.click(await screen.findByRole("option", { name: /Phường Sài Gòn/ }));
+      expect(await slow()).toBeChecked();
+      fireEvent.click(await fast());
+      expect(screen.getByText("153.000 VNĐ")).toBeInTheDocument();
+    });
+
+    it("cannot be chosen outside its hours, and says which they are", async () => {
+      deliveryApi.estimate.mockResolvedValue(answer(false));
+      await open({ ward: "Phường Bến Thành" });
+      expect(await slow()).toBeDisabled();
+      expect(screen.getByText("Chỉ nhận đơn từ 8h đến 14h")).toBeInTheDocument();
+      expect(await fast()).toBeChecked();
+    });
+  });
+
   it("asks for the fee as soon as a ward is picked", async () => {
     await open();
-    expect(orderLink()).toBeNull();
+    expect(orderButton()).toBeDisabled();
     expect(screen.getByText("Chọn phường / xã nhận hàng để biết phí giao.")).toBeInTheDocument();
     type("ben thanh");
     fireEvent.click(await screen.findByRole("option", { name: /Phường Bến Thành/ }));
     expect(latest).toMatchObject({ ward: "Phường Bến Thành", district: "", city: "TP. Hồ Chí Minh", address: "12 Lê Lợi" });
     expect(field()).toHaveValue("Phường Bến Thành");
     expect(await screen.findByText("153.000 VNĐ")).toBeInTheDocument();
-    expect(orderLink()).toBeInTheDocument();
+    expect(orderButton()).toBeEnabled();
   });
 
   it("works with the keyboard alone", async () => {
@@ -119,10 +147,10 @@ describe("delivery at checkout", () => {
     expect(await screen.findByText("165.000 VNĐ")).toBeInTheDocument(); // 120.000 + 45.000
     expect(screen.getByText(/Gửi qua GHN/)).toBeInTheDocument();
     expect(deliveryApi.estimate).toHaveBeenLastCalledWith({ city: "Hà Nội", ward: "" }, [expect.objectContaining({ _id: "p1", quantity: 2 })]);
-    expect(orderLink()).toBeNull();
+    expect(orderButton()).toBeDisabled();
     expect(screen.getByText("Điền phường / xã nhận hàng để đặt hàng.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Phường / xã"), { target: { value: "Cầu Giấy" } });
-    expect(orderLink()).toBeInTheDocument();
+    expect(orderButton()).toBeEnabled();
     expect(deliveryApi.estimate).toHaveBeenCalledTimes(1);
   });
 
@@ -143,7 +171,7 @@ describe("delivery at checkout", () => {
     expect(await screen.findByText(/shop sẽ gọi báo phí giao/)).toBeInTheDocument();
     expect(screen.getByText("Chưa gồm phí giao hàng")).toBeInTheDocument();
     expect(screen.getAllByText("120.000 VNĐ").length).toBeGreaterThan(0);
-    expect(orderLink()).toBeInTheDocument();
+    expect(orderButton()).toBeEnabled();
   });
 
   it("offers the new ward for an old saved name", async () => {
@@ -178,16 +206,16 @@ describe("delivery at checkout", () => {
   it("needs a name, a real phone number and an address", async () => {
     await open({ ward: "Phường Sài Gòn", phoneNumber: "123" });
     await screen.findByText("147.000 VNĐ");
-    expect(orderLink()).toBeNull();
+    expect(orderButton()).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Số điện thoại"), { target: { value: "090 000 0001" } });
-    expect(orderLink()).toBeInTheDocument();
+    expect(orderButton()).toBeEnabled();
   });
 
   it("can try again when the shop does not answer", async () => {
     deliveryApi.estimate.mockImplementationOnce(() => Promise.reject(new Error("offline")));
     await open({ ward: "Phường Sài Gòn" });
     expect(await screen.findByText(/Không thể tính phí/)).toBeInTheDocument();
-    expect(orderLink()).toBeNull();
+    expect(orderButton()).toBeDisabled();
     fireEvent.click(within(screen.getByText(/Không thể tính phí/)).getByRole("button", { name: "Thử lại" }));
     expect(await screen.findByText("147.000 VNĐ")).toBeInTheDocument();
   });

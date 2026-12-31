@@ -53,7 +53,7 @@ const normalizeCartItemsWithStock = (cartItems) =>
     .map((cartItem) => ({ ...cartItem, quantity: clampQuantityToStock(cartItem.quantity, cartItem.stock) }))
     .filter((cartItem) => cartItem.quantity > 0);
 
-const NO_DELIVERY = { price: 0, quote: "", isPending: false, by: null, grams: null, key: "" };
+const NO_DELIVERY = { price: 0, quote: "", isPending: false, by: null, grams: null, slow: null, key: "" };
 
 export const CartContext = createContext({
   isCartOpen: false,
@@ -67,6 +67,8 @@ export const CartContext = createContext({
   deliveryQuote: "",
   isDeliveryPending: false,
   setDelivery: () => {},
+  deliveryAsk: 0,
+  askDeliveryAgain: () => {},
   voucher: null,
   setVoucher: () => {},
   total: 0,
@@ -79,9 +81,15 @@ export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState(() => normalizeCartItemsWithStock(JSON.parse(localStorage.getItem("cart_items")) || []));
   // `quote` is the server's signed fee; the order sends it back. Without one the fee is not known. `isPending`: the
-  // shop tells the buyer the fee afterwards. `key` says which place and goods it is for.
+  // shop tells the buyer the fee afterwards. `key` says which place and goods it is for. `fast` and `slow` are the
+  // two answers it was chosen from; `slow` is only there where the shop offers delivery within 4 hours.
   const [delivery, setDeliveryState] = useState(NO_DELIVERY);
   const setDelivery = (next = NO_DELIVERY) => setDeliveryState(next);
+  const [deliveryAsk, setDeliveryAsk] = useState(0);
+  const askDeliveryAgain = () => {
+    setDelivery();
+    setDeliveryAsk((count) => count + 1);
+  };
   const deliveryPrice = delivery.price;
   const [voucher, setVoucher] = useState(null); // a discount code with what it takes off this cart
   const [subtotal, setSubtotal] = useState(0);
@@ -146,6 +154,8 @@ export const CartProvider = ({ children }) => {
     deliveryQuote: delivery.quote,
     isDeliveryPending: delivery.isPending,
     setDelivery,
+    deliveryAsk,
+    askDeliveryAgain,
     cartKey,
     voucher,
     setVoucher,
