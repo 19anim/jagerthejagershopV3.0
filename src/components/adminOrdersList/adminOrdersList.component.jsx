@@ -3,6 +3,7 @@ import { apiUrl } from "../../utils/api.utils";
 import { useEffect, useMemo, useState } from "react";
 import OrderItem from "../orderHistory/orderItem.component";
 import { useLocale } from "../../context/locale.context";
+import { statusText } from "../../utils/order.utils";
 import AdminOrderStatus from "../admin-order-status/admin-order-status.component";
 
 const PAGE_SIZE = 5;
@@ -73,20 +74,19 @@ const AdminOrdersList = () => {
             value={statusFilter}
           >
             <option value="ALL">{t("allStatuses")}</option>
-            {statusOptions.map((status) => <option key={status} value={status}>{status}</option>)}
+            {statusOptions.map((status) => <option key={status} value={status}>{statusText(status, t)}</option>)}
           </select>
         </div>
         <p className="mt-4 text-sm text-soft">{t("orderResults")}: {filteredOrders.length}</p>
         <div className="mt-5 flex flex-col gap-5">
           {visibleOrders.length === 0
             ? <p className="border border-edge bg-night p-5 text-soft rounded-[20px]">{t("emptyFilteredOrders")}</p>
-            : visibleOrders.map((orderItem, index) => (
+            : visibleOrders.map((orderItem) => (
               <OrderItem
                 action={<AdminOrderStatus order={orderItem} onStatusUpdated={updateOrderInList} />}
                 detailPath={`/admin/orders/${orderItem._id}`}
                 key={orderItem._id}
                 orderItem={orderItem}
-                orderIndex={(currentPage - 1) * PAGE_SIZE + index + 1}
               />
             ))}
         </div>

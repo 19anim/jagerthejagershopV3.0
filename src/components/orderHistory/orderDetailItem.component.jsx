@@ -2,14 +2,15 @@ import OrderDetailItemHeader from "./orderDetailItemHeader.component";
 import ItemDetail from "./itemDetail.component";
 import { formatPrice } from "../../utils/product.utils";
 import { useLocale } from "../../context/locale.context";
-import { paymentText } from "../../utils/order.utils";
+import { paymentText, phoneText } from "../../utils/order.utils";
 
 const OrderDetailItem = ({ orderItem }) => {
   const {
     createdAt,
     total,
     paymentMethod,
-    status,
+    receipentName,
+    phoneNumber,
     items,
     address,
     ward,
@@ -44,16 +45,11 @@ const OrderDetailItem = ({ orderItem }) => {
         {shippingMethod === "GHN" && <OrderDetailItemHeader label={t("deliveryCarrier")} value={t("deliveryGhnWeight").replace("{kg}", (shippingGrams / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 }))} />}
         {voucherCode && <OrderDetailItemHeader label={t("voucherPick")} value={`${voucherCode}: -${formatPrice(voucherDiscount)}`} />}
         <OrderDetailItemHeader label={t("paymentMethod")} value={paymentText(paymentMethod, t)} />
+        <OrderDetailItemHeader label={t("recipientName")} value={[receipentName, phoneText(phoneNumber)].filter(Boolean).join(", ")} />
         <OrderDetailItemHeader
           label={t("deliveryAddress")}
           value={[address, ward, district, city].filter(Boolean).join(", ")}
         />
-        {status?.[0] && (
-          <OrderDetailItemHeader
-            label={t("status")}
-            value={status[0].statusName}
-          />
-        )}
       </div>
     </div>
   );

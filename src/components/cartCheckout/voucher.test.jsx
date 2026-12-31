@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import CartCheckoutPage from "../../pages/cartCheckout.page";
 import { CartProvider } from "../../context/cart.context";
@@ -16,6 +16,7 @@ vi.mock("../../hooks/useShopMode.hook", () => ({ SHOP_MODE: { THREE_D: "3d" }, u
 const item = { _id: "p1", name: "Chai nhỏ", priceInInteger: 60000, stock: 9, quantity: 2 };
 const ship = { _id: "v1", code: "HUOU-SHIP22", type: "SHIPPING", amount: 20000, minOrder: 0, categories: [] };
 const userInfor = { receipentName: "Khách", phoneNumber: "0900000001", address: "12 Lê Lợi", ward: "", district: "" };
+const OrderPage = () => <p>order {useParams().key} {String(useLocation().state?.isNew)}</p>;
 let setWard;
 const updateUserInfor = vi.fn();
 const Shop = ({ isLoggedIn }) => {
@@ -23,7 +24,7 @@ const Shop = ({ isLoggedIn }) => {
   setWard = (ward) => act(() => setUserInfor({ ...infor, ward }));
   return (
     <UserContext.Provider value={{ userInfor: infor, isLoggedIn, setUserInfor, updateUserInfor }}>
-      <CartProvider><Routes><Route path="/vi/cartCheckout/*" element={<CartCheckoutPage />} /></Routes></CartProvider>
+      <CartProvider><Routes><Route path="/vi/cartCheckout/*" element={<CartCheckoutPage />} /><Route path="/vi/order/:key" element={<OrderPage />} /></Routes></CartProvider>
     </UserContext.Provider>
   );
 };
@@ -52,7 +53,7 @@ describe("discount codes at checkout", () => {
     updateUserInfor.mockReset();
     localStorage.setItem("cart_items", JSON.stringify([item]));
     axios.get.mockReset().mockImplementation(async (url) => ({ data: url.includes("delivery") ? { wards: [] } : { ...item, quantity: undefined } }));
-    axios.post.mockReset().mockImplementation(async (url) => (url.includes("estimate") ? { data: { deliveryPrice: isFar ? 0 : 32000, isPending: isFar, quote: "signed" } } : { status: 200, data: { _id: "64b000000000000000abc123" } }));
+    axios.post.mockReset().mockImplementation(async (url) => (url.includes("estimate") ? { data: { deliveryPrice: isFar ? 0 : 32000, isPending: isFar, quote: "signed" } } : { status: 200, data: { _id: "o1", trackingKey: "key1" } }));
     // Like the server: nothing to take off before the fee is known.
     gameApi.vouchersForCart.mockReset().mockImplementation(async (_items, fee) => [{ ...ship, discount: Math.min(20000, fee) }]);
   });
@@ -103,15 +104,13 @@ describe("discount codes at checkout", () => {
     expect(sent().voucherId).toBeUndefined();
   });
 
-  it("sends the order without a payment and tells what happens next", async () => {
+  it("sends the order without a payment and opens its private link", async () => {
     open(false);
     estimate();
     await waitFor(() => expect(total()).toContain("152.000"));
     placeOrder();
-    expect(await screen.findByRole("heading", { name: "Shop đã nhận đơn của bạn" })).toBeInTheDocument();
+    expect(await screen.findByText("order key1 true")).toBeInTheDocument();
     expect(sent()).not.toHaveProperty("paymentMethod");
-    expect(screen.getByText("ABC123")).toBeInTheDocument();
-    expect(screen.getByText("Shop gọi số 0900000001 để xác nhận đơn.")).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("cart_items"))).toEqual([]);
   });
 

@@ -8,14 +8,15 @@ import { UserContext } from "../../context/user.context";
 import { useLocale } from "../../context/locale.context";
 import { apiUrl } from "../../utils/api.utils";
 import { isPhone } from "../../utils/text.utils";
+import { trackingPath } from "../../utils/order.utils";
 import { formatPrice, getProductStock } from "../../utils/product.utils";
 
 // What the order costs, and the one button that sends it. The website takes no payment: the order goes to the shop,
 // which calls the buyer.
 const OrderSummary = () => {
-  const { cartItems, setCartItems, refreshCartItemsWithProducts, delivery, setDelivery, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
+  const { cartItems, setCartItems, refreshCartItemsWithProducts, setDelivery, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
   const { userInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
-  const { localize, t } = useLocale();
+  const { locale, t } = useLocale();
   const navigate = useNavigate();
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -38,7 +39,7 @@ const OrderSummary = () => {
       setCartItems([]);
       setDelivery();
       if (isLoggedIn) updateUserInfor(userInfor, false); // the next order starts with this address
-      return navigate(localize("/cartCheckout/orderSent"), { replace: true, state: { orderId: data._id, phoneNumber: userInfor.phoneNumber, by: delivery.by, isPending: isDeliveryPending } });
+      return navigate(trackingPath(locale, data.trackingKey), { replace: true, state: { isNew: true } });
     } catch (error) {
       setErrorMessage(error.response?.data?.errorMessage || t("orderFailed"));
       if (error.response?.status === 409) askDeliveryAgain(); // the fee, the 4-hour offer or the code is out of date
