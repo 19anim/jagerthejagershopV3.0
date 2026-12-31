@@ -17,7 +17,8 @@ const Navigator = () => {
   const { cartItems, toggleIsCartOpen } = useContext(CartContext);
   const { locale, localize, setLocale, t } = useLocale();
   const enterShop3d = useEnterShop3d();
-  const { enabled: hasGame, rewardsEnabled, tiers } = useGameConfig();
+  const { enabled: hasGame, theme: isGameKnown, rewardsEnabled, tiers } = useGameConfig();
+  const givesCodes = rewardsEnabled && tiers.length > 0;
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const otherLocale = locale === "vi" ? "en" : "vi";
 
@@ -32,7 +33,13 @@ const Navigator = () => {
             <NavLink end to={localize("/")}>{t("home")}</NavLink>
             <NavLink to={localize("/products")}>{t("products")}</NavLink>
             <button type="button" onClick={enterShop3d}>{t("threeDMode")}</button>
-            {hasGame && <NavLink className="site-nav-game" to={localize("/game")}>{t("gameNav")}{rewardsEnabled && tiers.length > 0 && <b>{rewardValue(tiers.at(-1))}</b>}</NavLink>}
+            {hasGame && (
+              <NavLink className="site-nav-game" to={localize("/game")}>
+                {t("gameNav")}
+                {givesCodes && <b>{t("gameTag").replace("{value}", rewardValue(tiers.at(-1)))}</b>}
+                {!givesCodes && isAdmin && isGameKnown && <b data-off="true">{t("gameTagOff")}</b>}
+              </NavLink>
+            )}
             {isAdmin && (
               <Menu label={t("adminShort")}>
                 <Link to="/admin/products">{t("adminCatalog")}</Link>

@@ -1,0 +1,16 @@
+/* A bottle whose photo the shop has not taken yet. */
+.no-photo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-content: center;
+  background: radial-gradient(80% 60% at 50% 100%, var(--glow, #2c4036), transparent), var(--raise);
+  padding: 20px;
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(26px, 3.4vw, 52px);
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 1.02;
+  text-align: center;
+}
+.no-photo small { margin-top: 10px; color: var(--soft); font-family: "Be Vietnam Pro", sans-serif; font-size: 15px; font-weight: 500; }

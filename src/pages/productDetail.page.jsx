@@ -11,7 +11,6 @@ import { useLocale } from "../context/locale.context";
 import { apiUrl } from "../utils/api.utils";
 import { categoryTitle } from "../utils/category.utils";
 import { clampQuantityToStock, getProductCategorySlug, getProductStock, productFlavour, productTitle, shopText } from "../utils/product.utils";
-import "../components/counter/counter.css";
 
 const ProductDetailPage = () => {
   const { productSlug } = useParams();
@@ -70,16 +69,14 @@ const ProductDetailPage = () => {
         {product.category ? categoryTitle(product.category) : t("products")}
       </Link>
       <div className="mt-4 grid items-center gap-7 md:grid-cols-2 lg:gap-14">
-        <div className="product-stand">
-          <div className="on-shelf-shot">
-            <ProductPhoto image={product.image} alt={productTitle(product)} variant="large" fallback={<span className="no-photo">{productFlavour(product)}<small>{t("imagePending")}</small></span>} />
-          </div>
-          <div className="plank"><strong className="brass-label">{product.price}</strong></div>
+        <div className="aspect-[4/5] max-h-[680px] w-full overflow-hidden rounded-[20px] bg-raise">
+          <ProductPhoto image={product.image} alt={productTitle(product)} variant="large" fallback={<span className="no-photo">{productFlavour(product)}<small>{t("imagePending")}</small></span>} />
         </div>
         <div>
           <h1 className="section-title">{productTitle(product)}</h1>
           {product.vol && <p className="mt-3 text-lg text-soft">{product.vol}</p>}
-          <p className="mt-5 text-soft">{isSoldOut ? t("soldOut") : `${t("stock")}: ${stock}`}</p>
+          <p className="mt-6 font-heading text-4xl font-bold">{product.price}</p>
+          <p className="mt-2 text-soft">{isSoldOut ? t("soldOut") : `${t("stock")}: ${stock}`}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             {!isSoldOut && (
               <QuantityStepper

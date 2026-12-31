@@ -1,0 +1,56 @@
+/* Below the header (40) and the cart, above the page. */
+.game-popup {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 30;
+  width: 372px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgb(3 8 5 / 0.7);
+  animation: game-popup-in 520ms var(--ease);
+}
+@keyframes game-popup-in { from { opacity: 0; transform: translateY(40px); } }
+
+.game-popup > img { width: 100%; height: 128px; object-fit: cover; object-position: 50% 30%; }
+.game-popup > div { display: grid; gap: 14px; padding: 20px; }
+.game-popup h2 {
+  padding-right: 36px;
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: 27px;
+  font-stretch: 82%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+.game-popup > img ~ div h2 { padding-right: 0; }
+.game-popup p { color: var(--soft); font-size: 15px; line-height: 1.5; }
+.game-popup .brand-button { width: 100%; }
+
+.game-popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(7 13 10 / 0.78);
+  color: var(--ink);
+  font-size: 24px;
+}
+.game-popup-close:hover { background: var(--deep); }
+
+@media (max-width: 767px) {
+  /* Over the menu at the bottom of the screen, with room for the tag that sticks out of it. */
+  .game-popup { right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); left: 12px; width: auto; }
+  .game-popup > img { display: none; }
+  .game-popup > div { gap: 11px; padding: 16px; }
+  .game-popup > img ~ div h2 { padding-right: 38px; font-size: 22px; }
+  .game-popup p { font-size: 14px; }
+  .game-popup-close { top: 5px; right: 6px; background: none; }
+}

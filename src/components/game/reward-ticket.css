@@ -1,4 +1,4 @@
-/* A discount as a paper ticket. The stub on the left says how much, the rest says on what and how to get it. */
+/* A discount as a ticket. The stub on the left says how much, the rest says on what and how to get it. */
 .ticket {
   --cut: 112px;
   --stub: #1f5239;
@@ -8,7 +8,7 @@
   grid-template-columns: var(--cut) minmax(0, 1fr);
   overflow: hidden;
   border-radius: 8px;
-  background: url("../../assets/counter/paper.webp");
+  background: #ece9df;
   color: #231a0e;
   text-align: left;
   mask:
@@ -20,7 +20,7 @@
 .ticket-value {
   display: grid;
   place-content: center;
-  background: linear-gradient(rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.16)), var(--stub);
+  background: var(--stub);
   color: #fff6e2;
   font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
   font-size: 34px;
@@ -98,7 +98,7 @@
   transform-origin: left;
 }
 .ticket-rail { isolation: isolate; }
-.ticket-rail i[data-reached="true"] { background: url("../../assets/counter/paper.webp"); color: #231a0e; text-shadow: none; animation: ticket-pop 520ms var(--ease); }
+.ticket-rail i[data-reached="true"] { background: #ece9df; color: #231a0e; text-shadow: none; animation: ticket-pop 520ms var(--ease); }
 .ticket-rail i[data-reached="true"]::before { display: none; }
 @keyframes ticket-pop { 40% { transform: scale(1.35) rotate(-5deg); } }
 
