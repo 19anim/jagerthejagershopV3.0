@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOTTLE_FILES, BOTTLE_HEIGHTS, bottleModel } from "./bottle-art";
+import { BOTTLE_FILES, bottleHeight, bottleModel } from "./bottle-art";
 
 const model = (shop3dModel, name = "Jagermeister") => bottleModel({ shop3dModel, name });
 
@@ -34,7 +34,7 @@ describe("bottleModel", () => {
   it("offers the admin only names that work", () => {
     expect(BOTTLE_FILES).toContain("winter-700ml.glb");
     BOTTLE_FILES.forEach((file) => {
-      expect(BOTTLE_HEIGHTS[model(file).split("-")[1]]).toBeGreaterThan(0);
+      expect(bottleHeight(model(file))).toBeGreaterThan(0);
     });
   });
 });

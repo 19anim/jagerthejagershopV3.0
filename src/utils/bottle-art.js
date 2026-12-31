@@ -1,3 +1,4 @@
+import { formOf } from "./bottle-forms";
 import { normalizeText } from "./text.utils";
 
 // Which 3D bottle stands for a product. A model is "<style>-<volume>"; its label is
@@ -16,10 +17,8 @@ const STYLE_OF_PREFIX = new Map([
   ["bottle", "goc"], ["orange", "cam"], ["winter", "winter"], ["coldbrew", "coldbrew"], ["scharf", "scharf"], ["manifest", "manifest"],
 ]);
 
-// Real heights in metres.
-export const BOTTLE_HEIGHTS = {
-  "20ml": 0.085, "40ml": 0.1, "100ml": 0.138, "200ml": 0.164, "350ml": 0.204, "700ml": 0.244, "1000ml": 0.269,
-};
+// Real height in metres.
+export const bottleHeight = (model) => formOf(model).size[0] / 1000;
 
 export const BOTTLE_FILES = [...STYLE_OF_PREFIX].flatMap(([prefix, style]) => SIZES[style].map((size) => `${prefix}-${size}.glb`));
 

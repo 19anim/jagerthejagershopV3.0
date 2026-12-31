@@ -1,12 +1,14 @@
 // The close-up looks ice cold: frost creeps up the glass and mist rolls off the plinth.
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { CanvasTexture, MathUtils, MeshStandardMaterial } from "three";
-import { bottleScale, useGlassMeshes } from "./bottle";
+import { CanvasTexture, MathUtils, MeshStandardMaterial, Vector3 } from "three";
+import { bottleHeight } from "../../utils/bottle-art";
+import { formOf } from "../../utils/bottle-forms";
+import { bottleParts } from "./bottle-geometry";
 import { rng } from "./rng";
 
 const NOISE = `
-uniform float grow; varying vec3 vP;
+uniform float grow; uniform vec3 paper; varying vec3 vP;
 float h3(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
@@ -14,12 +16,13 @@ float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 float fbm(vec3 p){ return vn(p)*.5 + vn(p*2.1+7.)*.28 + vn(p*4.3+3.)*.15 + vn(p*9.+1.)*.07; }`;
 
 export const Frost = ({ model, scale, active }) => {
-  const shell = useGlassMeshes();
   const grow = useMemo(() => ({ value: 0 }), []);
   const material = useMemo(() => {
+    const { size: [height], label } = formOf(model);
     const m = new MeshStandardMaterial({ color: "#c9dedd", roughness: 0.85, transparent: true, depthWrite: false, envMapIntensity: 0.7 });
     m.onBeforeCompile = (s) => {
       s.uniforms.grow = grow;
+      s.uniforms.paper = { value: new Vector3(...label).divideScalar(height) }; // half width, bottom, top
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vP;")
         .replace("#include <begin_vertex>", "vP = position; vec3 transformed = position + normal * 0.0035;");
       s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${NOISE}`)
@@ -32,18 +35,18 @@ export const Frost = ({ model, scale, active }) => {
           float vein = 1.0 - abs(2.0 * vn(vP * vec3(95.0, 34.0, 95.0) + n * 9.0) - 1.0);
           float ice = 0.05 + 0.1 * smoothstep(0.35, 0.65, n) + 0.2 * vein * vein * vein * smoothstep(0.35, 0.6, n) + 0.36 * rim * rim + 0.5 * pow(smoothstep(0.5, 0.0, vP.y), 1.6) * (0.6 + 0.7 * n);
           // The label stays readable: only a thin bloom of frost over it.
-          float label = smoothstep(0.175, 0.135, abs(vP.x)) * smoothstep(0.07, 0.11, vP.y) * smoothstep(0.7, 0.64, vP.y) * step(0.0, vP.z);
+          float label = smoothstep(paper.x + 0.03, paper.x - 0.01, abs(vP.x)) * smoothstep(paper.y - 0.02, paper.y + 0.02, vP.y) * smoothstep(paper.z + 0.01, paper.z - 0.05, vP.y) * step(0.0, vP.z);
           diffuseColor.a *= reach * ice * mix(1.0, 0.2, label);`)
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness - fine * 0.45;");
     };
     return m;
-  }, [grow]);
+  }, [grow, model]);
   useFrame((_, dt) => {
     // Grows in about three seconds, melts quickly.
     grow.value = active ? Math.min(1, grow.value + dt * 0.34) : MathUtils.damp(grow.value, 0, 5, dt);
     material.visible = grow.value > 0.01;
   });
-  return <group scale={scale * bottleScale(model)}>{shell.map((n) => <mesh key={n.name} geometry={n.geometry} material={material} renderOrder={3} />)}</group>;
+  return <mesh scale={scale * bottleHeight(model)} geometry={bottleParts(model).glass} material={material} renderOrder={3} />;
 };
 
 const drawPuff = () => {

@@ -1,26 +1,15 @@
-// One bottle modelled in Blender, dressed as any product by its colours and label.
+// The real bottle of each volume (bottle-geometry.js), dressed as any product by its colours and label.
 // See utils/bottle-art.js for which product gets which model ("goc-700ml").
 import { useMemo } from "react";
-import { useGLTF, useTexture } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import { Color, MeshPhysicalMaterial, MeshStandardMaterial, SRGBColorSpace } from "three";
-import bottleUrl from "../../assets/bottles/bottle.glb?url";
 import scriptUrl from "../../assets/bottles/cap-script.webp";
-import { BOTTLE_HEIGHTS } from "../../utils/bottle-art";
+import { bottleHeight } from "../../utils/bottle-art";
+import { bottleParts } from "./bottle-geometry";
 import { useShowroom } from "./showroom-context";
 
 const LABELS = import.meta.glob("../../assets/bottles/label-*.webp", { query: "?url", import: "default", eager: true });
 const labelUrl = (model) => LABELS[`../../assets/bottles/label-${model}.webp`];
-
-useGLTF.preload(bottleUrl);
-const useBottleMeshes = () => {
-  const { nodes } = useGLTF(bottleUrl);
-  return useMemo(() => Object.values(nodes).filter((node) => node.isMesh), [nodes]);
-};
-export const useGlassMeshes = () => {
-  const meshes = useBottleMeshes();
-  return useMemo(() => meshes.filter((mesh) => mesh.material.name === "glass"), [meshes]);
-};
-export const bottleScale = (model) => BOTTLE_HEIGHTS[model.split("-")[1]];
 
 // `real` bends light but makes the whole scene render twice; `simple` is a plain see-through coat.
 const glass = (real, simple) => ({
@@ -62,14 +51,14 @@ const LOOKS = {
   winter: { glass: CLEAR, liquid: liquid("#5c0d0c", "#b3241c", 1.4), ...cap("#4a0d26", "#d8a878", "#e9c3a0", "#d8a878") },
   coldbrew: { glass: GREEN, liquid: liquid("#120907", "#4a2414", 2.1), ...cap("#2b2d31", "#ee6a24", "#d4d6d6", "#8d9092") },
   scharf: { glass: GREEN, liquid: HERB, ...cap("#0b2e2b", "#c22a20", "#eef3f0", "#b9bdbb") },
-  manifest: { glass: CLEAR, liquid: liquid("#4d0f05", "#d2441a", 1.1), ...cap("#241012", "#b9bdbb", "#f7f1e8", "#c9ccca") },
+  manifest: { glass: CLEAR, liquid: liquid("#4d0f05", "#d2441a", 1.1), ...cap("#141012", "#d8471f", "#f7f1e8", "#1a1517") },
 };
 const ORDER = { glass: 1, label: 2, script: 2 }; // print sits on top of the glass
 
 const asPrint = (maps) => maps.forEach((map) => {
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
-  map.flipY = false; // glTF UVs start at the top
+  map.flipY = false; // the sheets' UVs start at the top
   map.needsUpdate = true;
 });
 
@@ -77,18 +66,17 @@ const asPrint = (maps) => maps.forEach((map) => {
 export const Bottle = ({ model, scale = 1, ...props }) => {
   const { quality } = useShowroom();
   const look = LOOKS[model.split("-")[0]];
-  const meshes = useBottleMeshes();
   const [paper, script] = useTexture([labelUrl(model), scriptUrl], asPrint);
-  const parts = useMemo(() => ({
+  const materials = useMemo(() => ({
     ...look,
     glass: look.glass[quality.realGlass ? "real" : "simple"],
     label: new MeshStandardMaterial({ map: paper, transparent: true, roughness: 0.55, envMapIntensity: 0.7 }),
     script: new MeshStandardMaterial({ map: script, color: look.script, transparent: true, metalness: 0.5, roughness: 0.35 }),
   }), [paper, script, look, quality.realGlass]);
   return (
-    <group scale={scale * bottleScale(model)} {...props}>
-      {meshes.map(({ name, geometry, material }) => (
-        <mesh key={name} geometry={geometry} material={parts[material.name]} renderOrder={ORDER[material.name] || 0} castShadow={/glass|cap/.test(material.name)} />
+    <group scale={scale * bottleHeight(model)} {...props}>
+      {Object.entries(bottleParts(model)).map(([part, geometry]) => (
+        <mesh key={part} geometry={geometry} material={materials[part]} renderOrder={ORDER[part] || 0} castShadow={/glass|cap/.test(part)} />
       ))}
     </group>
   );
