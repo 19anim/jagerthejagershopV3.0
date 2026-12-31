@@ -6,3 +6,6 @@ export const normalizeText = (text) =>
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
     .toLowerCase();
+
+// The same rule as the server: 9 to 12 digits, spaces and dots allowed.
+export const isPhone = (value) => /^\+?\d{9,12}$/.test(String(value ?? "").replace(/[\s.-]/g, ""));

@@ -26,7 +26,7 @@ const SignInForm = () => {
   const navigate = useNavigate();
   const { setIsLoggedIn, setUserInfor, userInfor, setEmail } =
     useContext(UserContext);
-  const { setDeliveryPrice } = useContext(CartContext);
+  const { setDelivery } = useContext(CartContext);
   const { localize, t } = useLocale();
 
   const handleChange = (event) => {
@@ -47,7 +47,7 @@ const SignInForm = () => {
         setIsLoggedIn(true);
         setUserInfor({ ...userInfor, userName: result.data.userName });
         setEmail(result.data.email);
-        setDeliveryPrice(0);
+        setDelivery();
         navigate(localize(afterSignIn()));
       }
     } catch (error) {

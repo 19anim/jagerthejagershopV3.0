@@ -15,6 +15,7 @@ const OrderDetailItem = ({ orderItem }) => {
     district,
     city,
     shippingFee,
+    shippingPending,
     voucherCode,
     voucherDiscount,
   } = orderItem;
@@ -35,11 +36,12 @@ const OrderDetailItem = ({ orderItem }) => {
         <OrderDetailItemHeader label={t("orderDate")} value={orderDate} />
         <OrderDetailItemHeader label={t("total")} value={`${total?.toLocaleString?.() || total || 0} VNĐ`} />
         {shippingFee > 0 && <OrderDetailItemHeader label={t("deliveryFee")} value={formatPrice(shippingFee)} />}
+        {shippingPending && <OrderDetailItemHeader label={t("deliveryFee")} value={`${t("deliveryFeeLater")}. ${t("deliveryNotIncluded")}.`} />}
         {voucherCode && <OrderDetailItemHeader label={t("voucherPick")} value={`${voucherCode}: -${formatPrice(voucherDiscount)}`} />}
         <OrderDetailItemHeader label={t("paymentMethod")} value={paymentMethod} />
         <OrderDetailItemHeader
           label={t("deliveryAddress")}
-          value={`${address}, ${ward}, ${district}, ${city}`}
+          value={[address, ward, district, city].filter(Boolean).join(", ")}
         />
         {status?.[0] && (
           <OrderDetailItemHeader

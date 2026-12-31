@@ -3,14 +3,19 @@ import { useContext } from "react";
 import VoucherPicker from "./voucherPicker.component";
 import Button from "../button/button.component";
 import { Link } from "react-router-dom";
+import { UserContext } from "../../context/user.context";
 import { useLocale } from "../../context/locale.context";
+import { isPhone } from "../../utils/text.utils";
 import { formatPrice, getProductStock } from "../../utils/product.utils";
 
 const OrderSummary = () => {
-  const { cartItems, deliveryPrice, subtotal, voucher, total } = useContext(CartContext);
+  const { cartItems, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
+  const { userInfor } = useContext(UserContext);
   const { localize, t } = useLocale();
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
-  const canPlaceOrder = cartItems.length > 0 && deliveryPrice > 0 && !hasInvalidStock;
+  const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
+  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired");
+  const canPlaceOrder = cartItems.length > 0 && !missing;
 
   return (
     <div className="brand-panel p-5">
@@ -24,9 +29,7 @@ const OrderSummary = () => {
         <div className="flex justify-between">
           <p>{t("deliveryFee")}</p>
           <p>
-            {deliveryPrice !== 0 && deliveryPrice !== -1
-              ? formatPrice(deliveryPrice)
-              : "-"}
+            {isDeliveryPending ? t("deliveryFeeLater") : deliveryQuote ? formatPrice(deliveryPrice) : "-"}
           </p>
         </div>
         {voucher?.discount > 0 && (
@@ -39,6 +42,7 @@ const OrderSummary = () => {
         <div className="flex justify-between">
           <p>
             <strong>{t("total")}</strong>
+            {isDeliveryPending && <span className="block text-sm text-soft">{t("deliveryNotIncluded")}</span>}
           </p>
           <p>
             <strong>
@@ -50,7 +54,7 @@ const OrderSummary = () => {
       <div className="mt-5">
         {!canPlaceOrder && cartItems.length > 0 && (
           <p className="mb-3 text-sm text-red-300">
-            {hasInvalidStock ? t("cartStockInvalid") : t("deliveryRequired")}
+            {t(missing)}
           </p>
         )}
         {canPlaceOrder ? (
