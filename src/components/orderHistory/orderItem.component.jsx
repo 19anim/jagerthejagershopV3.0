@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { useLocale } from "../../context/locale.context";
-import { paymentText } from "../../utils/order.utils";
+import { currentStatus, orderCode, paymentText, statusText } from "../../utils/order.utils";
 
-const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
-  const { createdAt, total, paymentMethod, status, _id, items, address, ward, district, city } = orderItem;
+const OrderItem = ({ orderItem, detailPath, action }) => {
+  const { createdAt, total, paymentMethod, _id, items, address, ward, district, city } = orderItem;
   const { localize, t } = useLocale();
   const buyAt = new Date(createdAt);
   const orderDate = `${buyAt.getDate()}/${buyAt.getMonth() + 1}/${buyAt.getFullYear()}`;
@@ -12,7 +12,7 @@ const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
   return (
     <article className="border border-edge bg-night p-5 rounded-[20px]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-xl font-bold">{t("orderNumber")} {orderIndex}</h2>
+        <h2 className="font-heading text-xl font-bold">{t("orderCode")} {orderCode(orderItem)}</h2>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {action}
           <Link className="brand-button-outline" to={detailPath || localize(`/user/orders/orderDetail/${_id}`)}>{t("viewDetail")}</Link>
@@ -24,7 +24,7 @@ const OrderItem = ({ orderItem, orderIndex, detailPath, action }) => {
         <Info label={t("deliveryAddress")} value={deliveryAddress} />
         <Info label={t("productCount")} value={items.length} />
         <Info label={t("paymentMethod")} value={paymentText(paymentMethod, t)} />
-        <Info label={t("status")} value={status?.[0]?.statusName || "-"} />
+        <Info label={t("status")} value={statusText(currentStatus(orderItem), t)} />
       </div>
     </article>
   );

@@ -26,7 +26,7 @@ const Orders = () => {
       <div className="mt-6 flex flex-col gap-5">
         {orderItems.length === 0
           ? <p className="border border-edge bg-night p-5 leading-7 text-soft rounded-[20px]">{t("emptyOrders")}</p>
-          : orderItems.map((orderItem, index) => <OrderItem key={orderItem._id} orderItem={orderItem} orderIndex={index + 1} />)}
+          : orderItems.map((orderItem) => <OrderItem key={orderItem._id} orderItem={orderItem} />)}
       </div>
     </div>
   );
