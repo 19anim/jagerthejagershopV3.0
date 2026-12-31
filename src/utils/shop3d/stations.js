@@ -1,11 +1,11 @@
 // Sorts the catalogue into the arches of the 3D shop. Pure: no three.js.
-import { BOTTLE_HEIGHTS, bottleModel } from "../bottle-art";
+import { bottleHeight, bottleModel } from "../bottle-art";
 import { categoryKind, groupByCategory } from "../category.utils";
 import { getProductStock } from "../product.utils";
 
 export const MAX_BOTTLES = 6;
 export const BOTTLE_SCALE = 3; // bottles are shown three times life size
-const TALLEST = BOTTLE_HEIGHTS["1000ml"];
+const TALLEST = bottleHeight("goc-1000ml");
 const DEFAULT_SEASON_MODELS = ["goc-1000ml", "goc-700ml", "goc-20ml"];
 
 const chunk = (list) =>
@@ -54,16 +54,14 @@ const SLOTS = {
   6: [[0, -0.62, 0.92, 0.31], [-0.6, -0.5, 0.7, 0.28], [0.6, -0.5, 0.7, 0.28], [-0.34, 0.02, 0.44, 0.24], [0.3, 0.05, 0.36, 0.22], [0.8, 0.12, 0.24, 0.19]],
 };
 
-const heightOf = (model) => BOTTLE_HEIGHTS[model.split("-")[1]];
-
 // `at` is the point the camera looks at in close-up; `zoom` below 1 brings it nearer, for small bottles.
 export const placeBottles = (products) =>
   products
     .map((product) => ({ id: product._id, product, model: bottleModel(product) }))
-    .sort((a, b) => heightOf(b.model) - heightOf(a.model))
+    .sort((a, b) => bottleHeight(b.model) - bottleHeight(a.model))
     .map((item, i) => {
       const [x, z, h, r] = SLOTS[products.length][i];
-      const height = heightOf(item.model);
+      const height = bottleHeight(item.model);
       return { ...item, x, z, h, r, at: [x, h + (height * BOTTLE_SCALE) / 2, z], zoom: 0.45 + (0.55 * height) / TALLEST };
     });
 
