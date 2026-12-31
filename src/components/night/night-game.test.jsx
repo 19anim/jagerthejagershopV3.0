@@ -72,6 +72,7 @@ describe("NightGame", () => {
   it("asks the server for a shift by the night rules and puts the score on the board", async () => {
     await open();
     expect(gameApi.start).toHaveBeenCalledWith("night");
+    expect(gameApi.board).toHaveBeenCalledWith("night");
     expect(screen.getByText("an***h")).toBeInTheDocument();
     await begin();
     expect(mocks.canvas.run.seed).toBe(7);

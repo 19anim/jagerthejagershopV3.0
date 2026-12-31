@@ -67,12 +67,14 @@ describe("AdminGamePage", () => {
     await waitFor(() => expect(screen.queryByRole("link", { name: "Chơi thử" })).toBeNull());
   });
 
-  it("offers the night shift next to every season of the running game", async () => {
+  it("offers the lion dance and the night shift next to every season of the running game", async () => {
     await open();
-    expect(within(screen.getByRole("group", { name: "Game đang chạy" })).getAllByRole("radio")).toHaveLength(6);
+    expect(within(screen.getByRole("group", { name: "Game đang chạy" })).getAllByRole("radio")).toHaveLength(7);
     fireEvent.click(screen.getByRole("radio", { name: "Ca đêm ở tiệm" }));
     expect(gameApi.saveConfig.mock.calls[0][0].theme).toBe("night");
     expect(await screen.findByRole("link", { name: "Chơi thử" })).toHaveAttribute("href", "/vi/game?theme=night");
+    fireEvent.click(screen.getByRole("radio", { name: "Lân lên Mai Hoa Thung" }));
+    expect(gameApi.saveConfig.mock.calls[1][0].theme).toBe("lion");
   });
 
   it("goes back to the old season when saving fails", async () => {

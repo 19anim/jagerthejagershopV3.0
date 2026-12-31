@@ -65,6 +65,28 @@
   .game-band-envelope:nth-of-type(3) { display: none; }
 }
 
+/* The lion at the top of the posts, New Year's Eve over the river behind it. */
+.game-band-lion { background: #14123a; }
+.game-band-lion .game-band-copy { z-index: 1; display: flex; min-height: 680px; flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 60px; }
+.game-band-lion .game-band-copy > * { max-width: 420px; }
+.game-band-lion .game-band-copy .section-title { font-size: clamp(44px, 5.4vw, 80px); line-height: 1; }
+.game-band-lion .game-band-copy > p { margin: 18px 0 24px; color: #e6e0f2; font-size: 17px; }
+.game-band-lion .game-band-copy .tickets { width: 100%; grid-template-columns: 1fr; margin-bottom: 26px; }
+.game-band-lion .brand-button { min-height: 58px; padding: 0 34px; font-size: 18px; }
+.game-band-lion-art { position: absolute; inset: 0; }
+.game-band-lion-art img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; }
+.game-band-lion-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(16 14 44 / 0.94) 18%, rgb(16 14 44 / 0.62) 36%, transparent 56%); }
+
+@media (max-width: 899px) {
+  .game-band-lion { display: flex; flex-direction: column; }
+  .game-band-lion .game-band-copy { min-height: 0; padding-block: 34px 28px; }
+  .game-band-lion .game-band-copy > * { max-width: 560px; }
+  .game-band-lion .game-band-copy > p { margin: 12px 0 18px; font-size: 16px; }
+  .game-band-lion-art { position: relative; inset: auto; height: 380px; }
+  .game-band-lion-art img { object-position: 50% 30%; }
+  .game-band-lion-art::after { background: linear-gradient(#14123a, transparent 22%); }
+}
+
 /* The night shift: what there is to win on the left, three visitors to try at the door on the right. */
 .game-band-night { background: #0a0705; }
 .game-band-night::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 5px; background: linear-gradient(90deg, #7a3410, #ec6a1f, #7a3410); }

@@ -20,6 +20,7 @@ vi.mock("../components/game/runner-canvas.component", () => ({
   },
 }));
 vi.mock("../components/night/night-game.component", () => ({ default: () => <p>the night shift</p> }));
+vi.mock("../components/lion/lion-game.component", () => ({ default: () => <p>the lion dance</p> }));
 vi.mock("../utils/game/music", () => ({ startMusic: vi.fn(), stopMusic: vi.fn(), setMusicParty: vi.fn() }));
 vi.mock("../utils/game/sound", () => ({ play: vi.fn(), isMuted: () => true, setMuted: vi.fn() }));
 
@@ -192,6 +193,16 @@ describe("GamePage", () => {
     await open({ theme: "tet" });
     expect(screen.queryByText("the night shift")).toBeNull();
     expect(screen.getByRole("heading", { name: "Hươu chạy hội" })).toBeInTheDocument();
+  });
+
+  it("shows the lion dance when the admin chose it or the address asks for it", async () => {
+    await open({ theme: "lion" });
+    expect(await screen.findByText("the lion dance")).toBeInTheDocument();
+    cleanup();
+    forgetGameConfig();
+    await open({ theme: "night", search: "?theme=lion" });
+    expect(await screen.findByText("the lion dance")).toBeInTheDocument();
+    expect(localStorage.getItem("game_theme")).toBe("lion"); // what the shop showed last, not what was tried
   });
 
   it("closes when the admin turns it off", async () => {

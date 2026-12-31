@@ -13,7 +13,7 @@ export const gameApi = {
   start: (game) => post("start", { game }),
   finish: (run, presses) => post("finish", { run, presses }),
   claim: (result, score) => post("claim", { result, score }),
-  board: () => get("board"),
+  board: (game) => get(`board?game=${game}`),
   saveScore: (result) => post("board", { result }),
   vouchers: () => get("vouchers"),
   vouchersForCart: (items, shippingFee) => post("vouchers/cart", { items: toLines(items), shippingFee }),
