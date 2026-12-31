@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import Navigator from "../navigator/navigator.component";
 import Footer from "../footer/footer.component";
+import GamePopup from "../game/game-popup.component";
 import App from "../../App.jsx";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
 
@@ -25,6 +26,7 @@ const AppShell = () => {
         <App />
       </main>
       <Footer />
+      <GamePopup />
     </div>
   );
 };

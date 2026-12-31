@@ -1,73 +1,66 @@
-.cabinet-section { padding-top: 88px; }
+.category-section { padding-top: 88px; }
 
-.cabinet {
-  min-height: 420px;
-  margin-top: 32px;
-  border-radius: 6px;
-  background: #1a0d07;
-  box-shadow: 0 34px 60px -20px rgb(0 0 0 / 0.85);
-}
+.category-panels { display: grid; gap: 20px; grid-template-columns: 1.55fr 1fr; margin-top: 32px; }
+.category-panels[data-count="1"] { grid-template-columns: 1fr; }
+.category-panels[data-count="3"] { grid-template-columns: 1.5fr 1fr 1fr; }
+.category-panels[data-count="4"] { grid-template-columns: 1fr 1fr; }
+.category-panels[data-count="5"] { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 
-/* The cornice on top and the foot below. */
-.cabinet::before,
-.cabinet::after {
-  content: "";
-  display: block;
-  height: 26px;
-  margin-inline: -12px;
-  border-radius: 5px;
-  background: url("../../assets/counter/shelf.webp") 0 0 / auto 62px;
-  box-shadow: 0 9px 12px -4px rgb(0 0 0 / 0.75);
-}
-.cabinet::before { position: relative; z-index: 1; }
-
-.cabinet-open { display: grid; grid-template-columns: repeat(var(--open, 2), minmax(0, 1fr)); }
-.cabinet-open[data-count="1"] { --open: 1; }
-.cabinet-open[data-count="3"] { --open: 3; }
-.cabinet-open[data-count="4"] { --open: 4; }
-.cabinet-open a { display: block; }
-.cabinet-open .niche { display: grid; height: 530px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: #120b07; color: var(--accent); font-size: 72px; }
-.cabinet-open .niche img { object-position: 50% 66%; transition: transform 1100ms var(--ease); }
-.cabinet-open a:hover .niche img { transform: scale(1.05); }
-.cabinet-open .plank { height: 86px; justify-content: center; }
-.cabinet-open .brass-label { min-width: min(300px, 78%); padding: 5px 18px 7px; }
-.cabinet-open strong { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 26px; font-stretch: 85%; font-weight: 800; }
-.cabinet-open small { margin-left: 6px; font-size: 15px; font-weight: 500; }
-
-.cabinet-drawers { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
-
-.drawer {
+.category-panels > span { height: 500px; border-radius: 20px; background: var(--surface); }
+.category-panels a {
   position: relative;
-  display: block;
-  aspect-ratio: 1.6 / 1.12;
-  background: url("../../assets/counter/drawer.webp") 0 0 / 100% 100%;
-  color: #241a0d;
-  container-type: inline-size;
-  transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+  display: grid;
+  height: 500px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--raise);
+  color: var(--accent);
+  font-size: 88px;
 }
-.drawer:hover,
-.drawer:focus-visible { z-index: 1; box-shadow: 0 22px 30px -6px rgb(0 0 0 / 0.8); transform: translateY(5px) scale(1.055); }
-.drawer > span { position: absolute; inset: 19.5% 19% 46%; display: grid; place-content: center; line-height: 1.15; text-align: center; }
-.drawer strong { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 11cqw; font-stretch: 85%; font-weight: 800; }
-.drawer small { color: #5d4a2c; font-size: max(12px, 6cqw); font-weight: 600; }
+.category-panels[data-count="4"] a,
+.category-panels[data-count="5"] a { height: 360px; }
+.category-panels img { position: absolute; inset: 0; object-position: 50% 62%; transition: transform 1100ms var(--ease); }
+.category-panels a:hover img { transform: scale(1.04); }
 
-@media (max-width: 1023px) {
-  .cabinet-open[data-count] { --open: 2; }
-  .cabinet-open[data-count="1"] { --open: 1; }
+/* The dark foot keeps the name readable on any photo. */
+.category-panels a::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(7 13 10 / 0.88)); }
+.category-name {
+  position: absolute;
+  inset: auto 28px 22px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  color: var(--ink);
 }
+.category-name strong {
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(44px, 6.4vw, 92px);
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.category-name small { font-size: 17px; font-weight: 500; }
+
+.category-soon { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 26px; margin-top: 18px; }
+.category-soon p { color: var(--soft); }
+.category-soon ul { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.category-soon a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; }
+.category-soon a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px; }
 
 @media (max-width: 767px) {
-  .cabinet-section { padding-top: 56px; }
-  .cabinet { min-height: 0; margin: 22px -6px 0; }
-  .cabinet::before,
-  .cabinet::after { height: 18px; margin-inline: -5px; }
-  .cabinet-open .niche { height: 270px; font-size: 44px; }
-  .cabinet-open .plank { height: 70px; }
-  .cabinet-open .brass-label { min-width: 84%; padding: 2px 6px 4px; }
-  .cabinet-open strong { display: block; font-size: 19px; }
-  .cabinet-open small { margin: 0; font-size: 12.5px; }
-  /* More drawers than fit: the row slides, the next one always peeks out. */
-  .cabinet-drawers { grid-template-columns: none; grid-auto-columns: 42%; grid-auto-flow: column; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
-  .cabinet-drawers > li { scroll-snap-align: start; }
-  .drawer:hover { transform: none; }
+  .category-section { padding-top: 56px; }
+  .category-panels[data-count] { gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+  .category-panels > span,
+  .category-panels[data-count] a { height: 250px; }
+  .category-name { inset: auto 20px 14px; }
+  .category-name strong { font-size: 48px; }
+  .category-name small { font-size: 15px; }
+  .category-soon { margin-top: 12px; }
+  .category-soon p { width: 100%; }
+  .category-soon ul { gap: 0 22px; }
 }

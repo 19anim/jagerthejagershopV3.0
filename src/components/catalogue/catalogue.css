@@ -7,16 +7,7 @@
   align-items: flex-end;
   overflow: hidden;
   background: linear-gradient(100deg, var(--hero), var(--glow));
-  padding-block: 28px 44px;
-}
-/* The board the page name stands on. */
-.catalogue-head::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  height: 26px;
-  background: url("../../assets/counter/shelf.webp") 0 0 / auto 62px;
+  padding-block: 28px 32px;
 }
 
 .catalogue-head h1 {
@@ -113,8 +104,7 @@
 }
 
 .catalogue-tabs a:hover { background: var(--surface); }
-/* The shelf you stand at has its label up. */
-.catalogue-tabs a[aria-current] { border: 9px solid transparent; border-image: url("../../assets/counter/label.webp") 15 fill / 9px; border-radius: 0; background: none; padding-inline: 16px; color: #241a0d; font-weight: 700; }
+.catalogue-tabs a[aria-current] { background: var(--ink); color: #14231d; }
 
 .catalogue-volumes button {
   min-height: 44px;
@@ -145,30 +135,54 @@
   letter-spacing: -0.02em;
 }
 
-/* Every row of the grid is a shelf: no gap between columns, so the planks join up. */
 .product-grid {
   display: grid;
-  overflow-x: clip;
-  gap: 40px 0;
+  gap: 40px 20px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* The last shelf goes on to the wall, also where nothing stands on it yet. */
-.product-grid .on-shelf:last-child .plank::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 100%;
-  width: 100vw;
-  background: inherit;
-  box-shadow: inherit;
+.product-card { display: flex; flex-direction: column; }
+
+.product-shot {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface);
 }
 
-.product-card .on-shelf-shot { aspect-ratio: 1 / 1.08; }
+.product-shot img { transition: transform 900ms var(--ease); }
+.product-card:hover .product-shot > img { transform: scale(1.04); }
+
+.product-copy { display: flex; flex: 1; flex-direction: column; padding: 14px 4px 0; }
+.product-copy h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.product-copy h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.product-copy p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.product-copy em { color: var(--warn); font-style: normal; font-weight: 600; }
+
+.product-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.product-foot strong { min-width: 0; font-size: 21px; }
 
 .product-skeleton {
-  margin-inline: 10px;
   aspect-ratio: 4 / 5;
-  border-radius: 10px;
+  border-radius: 20px;
   background: var(--surface);
   animation: product-pulse 1.4s ease-in-out infinite alternate;
 }
@@ -194,8 +208,7 @@
 
 @media (max-width: 767px) {
   .catalogue { padding-block: 22px 56px; }
-  .catalogue-head { min-height: 168px; padding-block: 20px 34px; }
-  .catalogue-head::after { height: 18px; }
+  .catalogue-head { min-height: 168px; padding-block: 20px 22px; }
   .catalogue-search { max-width: none; }
   .catalogue-options { width: 100%; justify-content: space-between; }
 
@@ -209,5 +222,12 @@
   .catalogue-tabs a { padding: 0 16px; }
   .catalogue-group + .catalogue-group { margin-top: 48px; }
   .catalogue-group h2 { font-size: 26px; }
-  .product-grid { gap: 30px 0; margin-inline: -8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-grid { gap: 28px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-shot { border-radius: 14px; }
+  .product-copy { padding: 10px 2px 0; }
+  .product-copy h3 { font-size: 15px; }
+  .product-copy p { font-size: 14px; }
+  .product-foot { gap: 4px; }
+  .product-foot strong { font-size: 15px; }
+  .product-foot button { width: 42px; height: 42px; }
 }

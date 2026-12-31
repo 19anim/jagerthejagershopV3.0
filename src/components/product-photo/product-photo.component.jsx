@@ -2,6 +2,7 @@ import { useState } from "react";
 import Logo from "../../assets/logo.png";
 import { useLocale } from "../../context/locale.context";
 import { getOptimizedImageUrl } from "../../utils/image.utils";
+import "./product-photo.css";
 
 // A real photo that fills its frame. When it is missing or fails to load it shows
 // `fallback`, or the shop logo with a short note (logo only when `compact`).
