@@ -2,9 +2,11 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import { apiUrl } from "../../utils/api.utils";
 import { useContext, useEffect, useState } from "react";
+import OrderProgress from "./orderProgress.component";
 import OrderDetailItem from "./orderDetailItem.component";
 import { useLocale } from "../../context/locale.context";
 import { UserContext } from "../../context/user.context";
+import { orderCode } from "../../utils/order.utils";
 import AdminOrderStatus from "../admin-order-status/admin-order-status.component";
 
 const OrderDetail = ({ embedded = false }) => {
@@ -22,12 +24,13 @@ const OrderDetail = ({ embedded = false }) => {
   }, [orderId]);
   return (
     <div className={embedded ? "" : "brand-panel mx-auto my-10 max-w-5xl p-5 md:p-8"}>
-      <h1 className="mb-5 font-heading text-3xl font-bold">{t("orderDetail")}</h1>
+      <h1 className="mb-5 font-heading text-3xl font-bold">{t("orderDetail")} {orderItem._id && orderCode(orderItem)}</h1>
       {isAdmin && orderItem?._id && (
         <div className="mb-6">
-          <AdminOrderStatus order={orderItem} onStatusUpdated={setOrderItem} />
+          <AdminOrderStatus order={orderItem} onStatusUpdated={(updated) => setOrderItem({ ...orderItem, ...updated, items: orderItem.items })} />
         </div>
       )}
+      {orderItem._id && <div className="mb-8 border-b border-edge pb-8"><OrderProgress order={orderItem} /></div>}
       <OrderDetailItem orderItem={orderItem} />
     </div>
   );

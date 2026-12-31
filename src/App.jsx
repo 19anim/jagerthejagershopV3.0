@@ -5,6 +5,7 @@ import ProductsPage from "./pages/productsPage.page";
 import AuthPage from "./pages/auth.page";
 import UserPage from "./pages/user.page";
 import CartCheckoutPage from "./pages/cartCheckout.page";
+import TrackOrderPage from "./pages/trackOrder.page";
 import AdminProtectedRoutes from "./components/adminProtectedRoutes/adminProtectedRoutes.component";
 import { UserContext } from "./context/user.context";
 import { afterSignIn } from "./utils/after-sign-in";
@@ -15,9 +16,9 @@ const Shop3DPage = lazy(() => import("./pages/shop3d.page"));
 const GamePage = lazy(() => import("./pages/game.page"));
 
 // Routes that stay reachable while 3D mode is active (the shop itself, the
-// checkout/payment flow reached from the cashier, and auth/user for login-gated
+// checkout reached from the cashier and the order it leads to, auth/user for login-gated
 // checkout, and the mini game). Any other classic route redirects into the 3D shop.
-const THREE_D_ALLOWED = ["shop3d", "cartCheckout", "authentication", "user", "game"];
+const THREE_D_ALLOWED = ["shop3d", "cartCheckout", "authentication", "user", "game", "order"];
 
 const LocalizedRoutes = () => {
   const { locale } = useParams();
@@ -41,6 +42,7 @@ const LocalizedRoutes = () => {
       <Route path="authentication/*" element={!isLoggedIn ? <AuthPage /> : <Navigate to={`/${locale}${afterSignIn()}`} replace />} />
       <Route path="user/*" element={<UserPage />} />
       <Route path="cartCheckout/*" element={<CartCheckoutPage />} />
+      <Route path="order/:key" element={<TrackOrderPage />} />
       <Route
         path="shop3d"
         element={
