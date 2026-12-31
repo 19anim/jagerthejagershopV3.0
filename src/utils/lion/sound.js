@@ -64,7 +64,7 @@ const EVERY = 90;
 let timer, level = 0, hits = [];
 const now = () => performance.now() / 1000;
 
-// 0 while walking, 1 with a run of perfect landings, 2 at the party.
+// -1 is silence, 0 while walking, 1 with a run of perfect landings, 2 at the party.
 export const setBand = (next) => {
   level = next;
 };
@@ -81,6 +81,7 @@ export const startBand = () => {
   let i = 0, next = now() + 0.1;
   timer = setInterval(() => {
     if (next < now()) next = now() + 0.05; // the page was asleep
+    if (level < 0) return;
     while (next < now() + AHEAD) {
       const bar = Math.floor(i / 8), place = i % 8, bars = BARS[level], hit = bars[bar % bars.length].split(" ")[place];
       const audio = !isMuted() && getAudio();
@@ -101,6 +102,9 @@ export const startBand = () => {
     hits = hits.filter((at) => at > now() - 1);
   }, EVERY);
 };
+
+/** A beat that the game gives itself. */
+export const strikeDrum = () => hits.push(now());
 
 // How hard the drum sounds at this moment, 0 to 1.
 export const drumNow = () => {
@@ -141,6 +145,36 @@ const SOUNDS = {
     cymbal(audio, at + 0.62, 0.9, 0.5);
     boom(audio, at + 0.62, 0.8);
   },
+  // something hard, and hollow
+  hit: (audio, at) => {
+    note(audio, at, 240, 70, 0.26, "triangle", 0.3);
+    burst(audio, at, { from: 1400, to: 200, length: 0.16, volume: 0.26, kind: "bandpass", q: 0.9 });
+    cymbal(audio, at + 0.02, 0.5, 0.3);
+  },
+  dodge: (audio, at) => [88, 93].forEach((pitch, i) => flute(audio, at + i * 0.05, pitch, 0.14, 0.07)),
+  splash: (audio, at, hard = 1) => {
+    burst(audio, at, { from: 1800, to: 420, length: 0.34, volume: 0.13 * hard, kind: "bandpass", q: 0.7, rise: 0.02 });
+    note(audio, at + 0.05, 340, 620, 0.09, "sine", 0.05 * hard);
+  },
+  rocket: (audio, at, n = 0) => {
+    note(audio, at, 700 + n * 60, 2100 + n * 90, 0.42, "sine", 0.035);
+    burst(audio, at, { from: 900, to: 3800, length: 0.42, volume: 0.06, kind: "bandpass", q: 2, rise: 0.05 });
+  },
+  guest: (audio, at) => {
+    [76, 79, 84, 81, 88].forEach((pitch, i) => flute(audio, at + i * 0.09, pitch, 0.24, 0.13));
+    [0, 0.18, 0.36].forEach((d) => rim(audio, at + d, 1.1));
+  },
+  saved: (audio, at) => {
+    [0, 0.2, 0.4].forEach((d) => burst(audio, at + d, { from: 380, to: 1500, length: 0.24, volume: 0.17, kind: "bandpass", q: 1.1, rise: 0.09 }));
+    [72, 76, 81, 86].forEach((pitch, i) => flute(audio, at + 0.3 + i * 0.1, pitch, 0.26, 0.12));
+  },
+  // `n` below 0 only gives the time
+  beat: (audio, at, n) => {
+    boom(audio, at, n < 0 ? 0.6 : 1.15);
+    if (n < 0) rim(audio, at, 0.7);
+    else cymbal(audio, at, 0.35, 0.16);
+  },
+  miss: (audio, at) => note(audio, at, 300, 170, 0.18, "triangle", 0.1),
   party: (audio, at) => {
     [72, 76, 79, 84, 88].forEach((pitch, i) => flute(audio, at + i * 0.08, pitch, 0.4, 0.14));
     [0, 0.1, 0.2, 0.3].forEach((d) => boom(audio, at + d, 0.7));

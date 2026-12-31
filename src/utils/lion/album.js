@@ -7,7 +7,8 @@ const KEY = "lion_album";
 export const GOLD_JUMP = STAGES[3]; // reaching New Year's Eve opens the golden lion
 export const TEAL_ENVELOPES = 40;
 
-const EMPTY = { best: 0, far: 0, envelopes: 0, day: 0, today: 0, skin: SKIN_NAMES[0], calm: null };
+// `dodges` and `guests` say how much of the newer things still has to be explained.
+const EMPTY = { best: 0, far: 0, envelopes: 0, dodges: 0, guests: 0, day: 0, today: 0, skin: SKIN_NAMES[0], calm: null };
 
 export const readAlbum = () => {
   let saved;
@@ -18,7 +19,7 @@ export const readAlbum = () => {
   }
   const album = { ...EMPTY };
   if (saved && typeof saved === "object") {
-    ["best", "far", "envelopes", "day", "today"].forEach((key) => {
+    ["best", "far", "envelopes", "dodges", "guests", "day", "today"].forEach((key) => {
       if (Number.isInteger(saved[key]) && saved[key] >= 0) album[key] = saved[key];
     });
     if (typeof saved.calm === "boolean") album.calm = saved.calm;
@@ -36,12 +37,14 @@ export const saveAlbum = (change) => {
 export const isOpen = (skin, { far, envelopes }) => (skin === "gold" ? far >= GOLD_JUMP : skin === "teal" ? envelopes >= TEAL_ENVELOPES : true);
 
 // Writes a finished climb down. Returns the album with `isBest` and the lions it `opened`.
-export const addClimb = ({ score, jump, envelopes, day }) => {
+export const addClimb = ({ score, jump, envelopes, dodged = 0, guests = 0, day }) => {
   const before = readAlbum();
   const album = saveAlbum({
     best: Math.max(before.best, score),
     far: Math.max(before.far, jump),
     envelopes: before.envelopes + envelopes,
+    dodges: before.dodges + dodged,
+    guests: before.guests + guests,
     day,
     today: Math.max(before.day === day ? before.today : 0, jump),
   });

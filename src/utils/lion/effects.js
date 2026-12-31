@@ -176,7 +176,7 @@ const createPool = (scene, dot, size, { glow, paper }) => {
 };
 
 const any = (n) => (Math.random() - 0.5) * 2 * n;
-const GOLD = new Color("#ffc04a"), ORANGE = new Color("#ff7a24"), WHITE = new Color("#fff3d6"), SMOKE = new Color("#8d8a92"), MAI = new Color("#ffcf26"), PAPER = ["#ff3b30", "#ffc83d", "#ff8fb6", "#2fd0b0", "#fff0d0"].map((c) => new Color(c));
+const GOLD = new Color("#ffc04a"), ORANGE = new Color("#ff7a24"), WHITE = new Color("#fff3d6"), SMOKE = new Color("#8d8a92"), MAI = new Color("#ffcf26"), DROP = new Color("#cfe6ea"), BREEZE = new Color("#ffe9c4"), PAPER = ["#ff3b30", "#ffc83d", "#ff8fb6", "#2fd0b0", "#fff0d0"].map((c) => new Color(c));
 
 export const createEffects = (scene, low) => {
   const dot = roundDot(), many = low ? 0.5 : 1;
@@ -196,6 +196,19 @@ export const createEffects = (scene, low) => {
       for (let i = 0; i < n * many; i += 1) sparks.add(x + any(0.2), y + any(0.1), z + any(0.2), any(speed), Math.random() * speed * 1.2, any(speed), { life: 0.5 + Math.random() * 0.5, colour: i % 3 ? GOLD : WHITE, size: 0.1 + Math.random() * 0.09, fall: 7, drag: 1.4 });
     },
     trail: ({ x, y, z }) => sparks.add(x + any(0.3), y + any(0.3), z + any(0.3), any(0.4), any(0.4), any(0.4), { life: 0.8, colour: Math.random() > 0.4 ? GOLD : ORANGE, size: 0.16, fall: 1.2, drag: 1 }),
+    // what a rocket leaves behind
+    tail: ({ x, y, z }, way) => {
+      for (let i = 0; i < 2; i += 1) sparks.add(x + any(0.05), y + any(0.05), z + any(0.05), any(0.7) - way.x * 3, any(0.7) - way.y * 3, any(0.7) - way.z * 3, { life: 0.42, colour: i ? ORANGE : WHITE, size: 0.2, fall: 3, drag: 2 });
+      if (Math.random() < 0.35) smoke.add(x, y, z, any(0.2), any(0.2), any(0.2), { life: 0.9, colour: SMOKE, size: 0.24, fall: -0.2, drag: 1, grow: 2, light: 0.22 });
+    },
+    splash: ({ x, y, z }, n = 24) => {
+      for (let i = 0; i < n * many; i += 1) {
+        const a = Math.random() * 6.28, out = Math.random();
+        smoke.add(x + Math.cos(a) * 0.2, y + 0.05, z + Math.sin(a) * 0.2, Math.cos(a) * out * 2.2, 1 + Math.random() * (n > 10 ? 4.6 : 1.2), Math.sin(a) * out * 2.2, { life: 0.55 + Math.random() * 0.4, colour: DROP, size: 0.09 + Math.random() * 0.1, fall: 9, drag: 0.6, light: 0.7 });
+      }
+    },
+    // the wind of a fan
+    gust: ({ x, y, z }) => sparks.add(x + any(0.6), y + 0.6, z + any(0.6), any(0.5), 3 + Math.random() * 2.4, any(0.5), { life: 0.6, colour: BREEZE, size: 0.16, fall: 1, drag: 1.4, light: 0.8 }),
     crackers: ({ x, y, z }, n = 6) => {
       for (let i = 0; i < n * many; i += 1) {
         sparks.add(x + any(0.4), y + any(0.5), z + any(0.4), any(4), any(4), any(4), { life: 0.28, colour: i % 2 ? WHITE : ORANGE, size: 0.24, fall: 3, drag: 3 });

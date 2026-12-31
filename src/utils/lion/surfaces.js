@@ -119,7 +119,7 @@ export const createMaterials = (sheets, { low = false, time = { value: 0 }, flas
     const { name } = material;
     if (made[name]) return made[name];
     const sheet = sheets[name];
-    if (name === "crowd") made[name] = crowdMaterial(sheet, time, low);
+    if (name === "crowd" || name === "extras") made[name] = crowdMaterial(sheet, time, low);
     else if (name === "tet") made[name] = withUniform(fairMaterial(sheet, time), "glow", glow);
     else if (name === "flora") made[name] = withUniform(floraMaterial(sheet, time), "through", through);
     else if (sheet?.lit) made[name] = litMaterial(sheet, flash);

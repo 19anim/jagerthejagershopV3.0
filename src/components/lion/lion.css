@@ -26,6 +26,9 @@
 .lion-status .game-hearts { margin: 0; font-size: 21px; }
 .lion-status .game-party { width: 108px; margin: 0; }
 
+.lion-guard { width: 34px; height: 34px; border-radius: 50%; background: #c3161a; box-shadow: 0 0 0 2px #ffcf62; transition: scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.lion-guard[data-on="false"] { width: 0; margin-left: -12px; opacity: 0; scale: 0.2; }
+
 /* Words that jump out of the lion's head. */
 .lion-pops { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .lion-pops span {
@@ -41,6 +44,10 @@
 }
 .lion-pops span[data-tone="perfect"] { color: var(--gold); font-size: 34px; }
 .lion-pops span[data-tone="envelope"] { color: #ff9a86; font-size: 32px; animation-delay: 60ms; }
+.lion-pops span[data-tone="bad"] { color: #ffb4a4; font-size: 28px; }
+.lion-pops span[data-tone="guest"],
+.lion-pops span[data-tone="pluck"],
+.lion-pops span[data-tone="bunch"] { color: var(--gold); font-size: 34px; }
 .lion-pops span[data-tone="combo"] { color: #fff; font-size: 23px; animation-name: lion-pop-low; }
 @keyframes lion-pop {
   0% { opacity: 0; transform: translateY(20px) scale(0.5); }
@@ -67,6 +74,16 @@
 .lion-taps i { width: 34px; height: 34px; border: 4px solid #fff; border-radius: 50%; background: rgb(0 0 0 / 0.35); animation: lion-tap 300ms ease-in-out infinite alternate; }
 .lion-taps[data-left="2"] i:nth-child(1),
 .lion-taps[data-left="1"] i:nth-child(-n + 2) { border-color: var(--gold); background: var(--gold); animation: none; }
+/* The three beats of the bunch of luck. */
+.lion-beats { position: absolute; bottom: calc(150px + env(safe-area-inset-bottom)); left: 50%; z-index: 1; display: flex; gap: 16px; pointer-events: none; translate: -50% 0; }
+.lion-beats[data-on="false"] { display: none; }
+/* Nothing stands in front of the bunch while it is plucked. */
+.lion-status { transition: opacity 300ms; }
+.lion:has(.lion-beats[data-on="true"]) .lion-status { opacity: 0; }
+.lion-beats i { width: 40px; height: 40px; border: 4px solid #fff3dd; border-radius: 50%; background: rgb(0 0 0 / 0.4); transition: background 120ms, scale 160ms; }
+.lion-beats i[data-hit="ok"] { border-color: var(--gold); background: #e2711c; }
+.lion-beats i[data-hit="good"] { border-color: #fff3dd; background: var(--gold); scale: 1.18; }
+.lion-beats i[data-hit="miss"] { border-color: rgb(255 243 221 / 0.35); background: rgb(0 0 0 / 0.5); scale: 0.8; }
 @keyframes lion-tap { to { transform: scale(1.22); } }
 
 .lion-coach {
@@ -83,12 +100,13 @@
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
   pointer-events: none;
   translate: -50% 0;
 }
 .lion-coach:empty { display: none; }
 
-.lion-notice { bottom: auto; top: calc(148px + env(safe-area-inset-top)); }
+.lion-notice { text-wrap: balance; bottom: auto; top: calc(148px + env(safe-area-inset-top)); }
 .lion-notice[data-tone="stage"] { background: linear-gradient(#c3161a, #97100f); box-shadow: 0 0 0 2px #ffcf62, 0 14px 34px rgb(0 0 0 / 0.5); padding: 11px 26px 12px; color: #ffe9bd; font-size: 20px; }
 .lion-notice[data-tone="party"] { background: none; color: var(--gold); font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: clamp(38px, 6vw, 62px); font-weight: 800; line-height: 1.05; text-shadow: 0 3px 0 #8f130c, 0 10px 30px rgb(0 0 0 / 0.7); }
 
@@ -127,6 +145,7 @@
 /* Result */
 .lion .night-ending[data-ending="won"] h2 { font-size: 30px; }
 .lion-wish {
+  margin-top: 18px;
   border-radius: 14px;
   background: linear-gradient(150deg, #cf1a1c, #920f10);
   box-shadow: inset 0 0 0 2px #ffcf62, inset 0 0 0 7px #a81314;
@@ -156,16 +175,22 @@
   .lion .game-next { max-width: 20ch; font-size: 13px; line-height: 1.3; }
   .lion-status { width: 150px; }
   .lion-stage { font-size: 16px; }
-  .lion-status > div { flex-direction: column; gap: 7px; }
+  .lion-status > div { position: relative; flex-direction: column; gap: 7px; }
+  .lion-guard { position: absolute; top: -5px; left: calc(50% + 42px); width: 30px; height: 30px; }
+  .lion-guard[data-on="false"] { margin-left: 0; }
   .lion-status .game-party { height: 10px; }
   .lion-skins { gap: 8px; }
   .lion-skins label { flex: 1; flex-direction: column; justify-content: flex-start; gap: 2px; border-radius: 16px; padding: 6px 4px 9px; font-size: 14px; text-align: center; }
   .lion-skins img { width: 54px; height: 54px; }
   .lion-skins small { font-size: 12px; }
   .lion-coach { font-size: 17px; padding-inline: 18px; border-radius: 20px; }
+  .lion-beats { bottom: calc(166px + env(safe-area-inset-bottom)); }
   .lion-notice { top: calc(196px + env(safe-area-inset-top)); }
   .lion .ticket-rail { margin-top: 24px; } /* under the drum */
   .lion-wish p { font-size: 22px; }
+  .lion-facts { column-gap: 18px; }
+  .lion-facts dt { font-size: 14px; }
+  .lion-facts div { gap: 6px; }
 }
 /* Phones held upright: the name, then the lion itself, then what can be won and the drum. The rest is a scroll away. */
 @media (max-width: 767px) and (min-height: 560px) {
@@ -185,10 +210,11 @@
 @media (max-height: 500px) and (min-width: 560px) {
   .lion .lion-menu { display: flex; height: 100dvh; padding-top: 64px; }
   .lion[data-screen="menu"] .lion-shade { background: linear-gradient(90deg, rgb(12 6 12 / 0.92), rgb(12 6 12 / 0.74) 46%, transparent 76%); }
-  .lion-notice { top: 96px; }
-  .lion-coach { bottom: 20px; }
+  .lion-notice { top: 96px; max-width: 600px; }
+  .lion-coach { bottom: 20px; max-width: 640px; }
   .lion-fork { bottom: 26px; }
-  .lion-taps { bottom: 78px; }
+  .lion-taps,
+  .lion-beats { bottom: 78px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lion-taps i { animation: none; }

@@ -15,9 +15,10 @@ import { gameApi } from "../../services/game.api";
 import { fillTickets, rewardText, rewardValue } from "../../utils/game/rewards";
 import { isMuted, setMuted } from "../../utils/game/sound";
 import { addClimb, daysToTet, isCalm, readAlbum, saveAlbum } from "../../utils/lion/album";
-import { CLIMB_TAPS, JUMPS, LEFT, LIVES, PARTY_AT, PARTY_JUMPS, RIGHT, STAGES, dayOf, seedOfDay, sinkLeft, stageOf, targetOf } from "../../utils/lion/engine";
+import { CLIMB_TAPS, JUMPS, LEFT, LIVES, PARTY_AT, PARTY_JUMPS, PLUCKS, RIGHT, STAGES, dayOf, seedOfDay, sinkLeft, stageOf, targetOf, wouldHit } from "../../utils/lion/engine";
 import { playLion } from "../../utils/lion/sound";
 import { isWebGLAvailable } from "../../utils/webgl.utils";
+import earthGod from "../../assets/lion/ong-dia.webp";
 import "../game/game.css";
 import "../night/night.css";
 import "./lion.css";
@@ -25,6 +26,7 @@ import "./lion.css";
 const NOTICE_TIME = 1700;
 const WISHES = 8;
 const LESSONS = 4; // jumps that are explained to whoever has not got this far yet
+const DODGES = 3; // things to have dodged before the word about them stays away
 const KEYS = { ArrowLeft: LEFT, KeyA: LEFT, ArrowRight: RIGHT, KeyD: RIGHT, Space: LEFT, Enter: LEFT, ArrowUp: LEFT, ArrowDown: LEFT };
 
 const LionGame = ({ onBusy }) => {
@@ -74,7 +76,7 @@ const LionGame = ({ onBusy }) => {
 
   // These change too often for React, so they are written straight to the page.
   const scoreRef = useRef(null), comboRef = useRef(null), nextRef = useRef(null), railRef = useRef(null), reached = useRef(0);
-  const wayRef = useRef(null), stageRef = useRef(null), livesRef = useRef(null), drumRef = useRef(null), coachRef = useRef(null), forkRef = useRef(null), tapsRef = useRef(null), countRef = useRef(null), popsRef = useRef(null), head = useRef(null);
+  const wayRef = useRef(null), stageRef = useRef(null), livesRef = useRef(null), drumRef = useRef(null), coachRef = useRef(null), forkRef = useRef(null), tapsRef = useRef(null), countRef = useRef(null), popsRef = useRef(null), guardRef = useRef(null), beatsRef = useRef(null), head = useRef(null);
   const write = (ref, text) => {
     if (ref.current && ref.current.textContent !== text) ref.current.textContent = text;
   };
@@ -95,12 +97,19 @@ const LionGame = ({ onBusy }) => {
     popsRef.current.append(one);
   };
 
-  const onEvent = ({ type, points, about, combo, isPerfect, stage, lives }) => {
+  const onEvent = ({ type, points, about, combo, isPerfect, stage, lives, isNew, isHit, isGood, beat }) => {
     if (type === "points" && about !== "top") pop(`+${points}`, about);
     else if (type === "land" && isPerfect && combo > 1) pop(t("lionCombo").replace("{n}", combo), "combo");
     else if (type === "party") say(t("lionParty"), "party");
     else if (type === "stage") say(`${t(`lionStage_${stage}`)}: ${t(`lionRule_${stage}`)}`, "stage");
     else if (type === "fall" && lives > 0) say(t("lionFell").replace("{n}", lives), "bad");
+    else if (type === "hit") pop(t("lionHit"), "bad");
+    else if (type === "guest" && isNew) say(t("lionGuest"), "stage");
+    else if (type === "saved") say(t("lionSaved"), "stage");
+    else if (type === "pluck") {
+      beatsRef.current?.children[beat]?.setAttribute("data-hit", isGood ? "good" : isHit ? "ok" : "miss");
+      if (isGood || !isHit) pop(t(isGood ? "lionOnBeat" : "lionOffBeat"), isGood ? "combo" : "bad");
+    } else if (type === "bunch") say(t("lionBunch"), "party");
     else if (type === "tap") pop(t("lionTap"), "land");
   };
 
@@ -109,6 +118,13 @@ const LionGame = ({ onBusy }) => {
     const { mode: does, jump, flight } = game;
     if (game.over) return "";
     if (does === "hang") return t("lionCoachHang");
+    if (does === "pluck") return game.beat < PLUCKS - 1 ? t("lionCoachPluck") : "";
+    const { hazard, stage, posts } = game.course[Math.min(jump, JUMPS - 1)];
+    if (hazard && album.dodges + game.dodged < DODGES) {
+      if (does === "charge") return t(wouldHit(game, game.tick) ? "lionCoachWait" : "lionCoachLetGo");
+      if (does === "stand") return t(`lionCross_${stage}`);
+    }
+    if (posts[0].guest && !game.guard && album.guests + game.guests === 0 && (does === "stand" || does === "charge")) return t("lionCoachGuest");
     if (game.on?.sink && sinkLeft(game) < game.on.sink * 0.5 && does === "stand") return t("lionCoachSink");
     const hasBag = jump < JUMPS && targetOf(game).envelope > 0;
     if (hasBag && album.envelopes === 0 && game.envelopes === 0 && jump >= 2) {
@@ -136,6 +152,8 @@ const LionGame = ({ onBusy }) => {
     drumRef.current.firstChild.style.transform = `scaleX(${game.party ? game.party / (PARTY_JUMPS + 1) : game.drum / PARTY_AT})`;
     const posts = game.course[game.jump]?.posts;
     set(forkRef, "hard", !game.over && game.mode === "stand" && posts?.length > 1 ? (posts[1].envelope === 2 ? "right" : "left") : "");
+    set(guardRef, "on", game.guard);
+    set(beatsRef, "on", game.mode === "pluck" && !game.over);
     set(tapsRef, "left", game.mode === "hang" ? CLIMB_TAPS - game.taps : 0);
     if (config.rewardsEnabled) {
       const got = fillTickets(railRef.current, config.tiers, game.score);
@@ -192,7 +210,7 @@ const LionGame = ({ onBusy }) => {
   );
   if (!hasWebGL) return <div className="game lion" data-theme="lion">{failure}</div>;
 
-  const { ending, jump = 0, perfects, bestCombo, envelopes, opened } = outcome || {};
+  const { ending, jump = 0, perfects, bestCombo, envelopes, dodged, plucks, opened } = outcome || {};
 
   return (
     <div className="game lion" data-theme="lion" data-screen={screen}>
@@ -221,6 +239,7 @@ const LionGame = ({ onBusy }) => {
                 <p ref={livesRef} className="game-hearts" role="img" data-left={LIVES} aria-label={t("lionLives").replace("{n}", LIVES)}>
                   {Array.from({ length: LIVES }, (_, i) => <ion-icon key={i} name="heart" aria-hidden="true"></ion-icon>)}
                 </p>
+                <img ref={guardRef} className="lion-guard" data-on="false" src={earthGod} alt="" width="34" height="34" title={t("lionGuard")} />
                 <p ref={drumRef} className="game-party" data-on="false" title={t("lionDrum")}><i></i></p>
               </div>
             </div>
@@ -241,6 +260,7 @@ const LionGame = ({ onBusy }) => {
               <p>{t("lionHard")}</p>
             </div>
             <p ref={tapsRef} className="lion-taps" data-left="0" aria-hidden="true">{Array.from({ length: CLIMB_TAPS }, (_, i) => <i key={i}></i>)}</p>
+            <p ref={beatsRef} className="lion-beats" data-on="false" aria-hidden="true">{Array.from({ length: PLUCKS }, (_, i) => <i key={i}></i>)}</p>
             <p ref={coachRef} role="status" className="lion-coach"></p>
             <p ref={countRef} className="night-count" aria-hidden="true"></p>
             <p role="status" className="night-notice lion-notice" data-tone={notice?.tone} key={notice?.id}>{notice?.text}</p>
@@ -314,7 +334,7 @@ const LionGame = ({ onBusy }) => {
                     <p>{t(`lionWish_${outcome.wish}`)}</p>
                   </section>
                   <dl className="lion-facts">
-                    {[["lionPosts", `${jump}/${JUMPS}`], ["lionPerfects", perfects], ["lionBestCombo", bestCombo], ["lionEnvelopes", envelopes]].map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}
+                    {[["lionPosts", `${jump}/${JUMPS}`], ["lionPerfects", perfects], ["lionBestCombo", bestCombo], ["lionEnvelopes", envelopes], ["lionDodged", dodged], ["lionPlucks", `${plucks}/${PLUCKS}`]].map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}
                   </dl>
                   {opened?.map((skin) => <p key={skin} role="status" className="lion-opened">{t(`lionOpened_${skin}`)}</p>)}
                 </>

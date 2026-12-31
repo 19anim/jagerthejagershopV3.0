@@ -10,6 +10,12 @@ describe("what the browser remembers about the climbs", () => {
     expect(addClimb({ score: 300, jump: 6, envelopes: 0, day: 10 }).album.today).toBe(6); // another day, another course
   });
 
+  it("counts what was dodged and who came along, also in an album from before those were there", () => {
+    localStorage.setItem("lion_album", JSON.stringify({ best: 700, far: 12 }));
+    addClimb({ score: 1, jump: 14, envelopes: 0, dodged: 2, guests: 1, day: 9 });
+    expect(addClimb({ score: 1, jump: 14, envelopes: 0, dodged: 1, day: 9 }).album).toMatchObject({ best: 700, dodges: 3, guests: 1 });
+  });
+
   it("opens the gold lion at New Year's Eve and the jade one with enough envelopes, once", () => {
     expect(addClimb({ score: 1, jump: GOLD_JUMP, envelopes: 0, day: 1 }).opened).toEqual(["gold"]);
     expect(addClimb({ score: 1, jump: GOLD_JUMP, envelopes: TEAL_ENVELOPES, day: 1 }).opened).toEqual(["teal"]);
