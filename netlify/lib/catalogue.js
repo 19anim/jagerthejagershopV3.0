@@ -11,8 +11,8 @@ const CACHE_KEY = "https://jagerthejagershop.netlify.app/internal/catalogue";
 let memory = null; // { at, products, categories, game }, for as long as this worker lives
 let running = null;
 
-const pick = ({ _id, name, slug, vol, price, priceInInteger, stock, soldAmount, image, category, description, shop3dModel, updatedAt }) => ({
-  _id, name, slug, vol, price, priceInInteger, stock, soldAmount, image, shop3dModel, updatedAt,
+const pick = ({ _id, name, slug, vol, price, priceInInteger, stock, soldAmount, image, category, description, shop3dModel, rating, updatedAt }) => ({
+  _id, name, slug, vol, price, priceInInteger, stock, soldAmount, image, shop3dModel, rating, updatedAt,
   category: category && { name: category.name, slug: category.slug },
   description: description && { description: description.description },
 });

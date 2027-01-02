@@ -6,6 +6,7 @@ import GameInvite from "../components/game/game-invite.component";
 import LoadingSpinner from "../components/loading-spinner/loading-spinner.component";
 import ProductCard from "../components/productCard/productCard.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
+import ProductReviews, { ProductRating } from "../components/reviews/product-reviews.component";
 import QuantityStepper from "../components/quantity-stepper/quantity-stepper.component";
 import ScheduleNotice from "../components/schedule/schedule-notice.component";
 import ShareButton from "../components/share-button/share-button.component";
@@ -79,6 +80,7 @@ const ProductDetailPage = () => {
         <div>
           <h1 className="section-title">{productTitle(product)}</h1>
           {product.vol && <p className="mt-3 text-lg text-soft">{product.vol}</p>}
+          <ProductRating rating={product.rating} />
           <p className="mt-6 font-heading text-4xl font-bold">{product.price}</p>
           <p className="mt-2 text-soft">{isSoldOut ? t("soldOut") : `${t("stock")}: ${stock}`}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -102,6 +104,7 @@ const ProductDetailPage = () => {
           )}
         </div>
       </div>
+      {product.rating && <ProductReviews key={product._id} product={product} />}
       {relatedProducts.length > 0 && (
         <div className="mt-20">
           <h2 className="mb-6 font-heading text-3xl font-bold">{t("relatedProducts")}</h2>
