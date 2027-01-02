@@ -1,0 +1,179 @@
+/* The Tết card. --w is the width of the paper; everything on it is measured in hundredths of it (--u).
+   What is written outside the animations is how things end up, so the card is complete without motion. */
+.card-face {
+  --u: calc(var(--w) / 100);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 3 / 5;
+  font-family: Charm, "Be Vietnam Pro", serif;
+  font-weight: 700;
+}
+.card-paper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card-text {
+  position: absolute;
+  inset: calc(var(--u) * 70) calc(var(--u) * 11) calc(var(--u) * 9); /* below the picture */
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.card-text p { font-size: calc(var(--u) * var(--size)); line-height: 1.36; }
+.card-to small { font-size: 0.72em; }
+.card-wish { margin-block: auto; text-wrap: balance; }
+.card-line { display: block; }
+.card-from { text-align: right; }
+.card-text .card-year {
+  margin-top: calc(var(--u) * 2);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  font-size: calc(var(--u) * 3);
+  font-weight: 500;
+}
+
+/* A brush goes over each word. */
+.card-word { display: inline; }
+.card-face[data-writing="true"] .card-word {
+  display: inline-block;
+  margin: -0.35em -0.3em;
+  padding: 0.35em 0.3em;
+  max-width: calc(100% + 0.6em);
+  animation: card-write 620ms ease-out calc(var(--start, 2.5s) + var(--wait)) both;
+  -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat;
+  mask: linear-gradient(100deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat;
+}
+.card-face[data-writing="true"] :is(.card-to small, .card-year) { animation: card-show 900ms calc(var(--start, 2.5s) - 0.2s) both; }
+@keyframes card-write {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+@keyframes card-show { from { opacity: 0; } }
+
+/* ---- the place where it is opened */
+.card-scene {
+  --w: clamp(236px, min(88vw, (100vh - 204px) * 0.6), 500px);
+  --e: calc(var(--w) * 0.74); /* the width of the envelope */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: #0b0710;
+  color: #fff3dc;
+}
+@supports (height: 100dvh) {
+  .card-scene { --w: clamp(236px, min(88vw, (100dvh - 204px) * 0.6), 500px); height: 100dvh; }
+}
+@media (max-height: 580px) { .card-scene { overflow: hidden auto; } } /* a phone on its side */
+.card-view { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; animation: card-show 900ms both; }
+.card-air { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.card-scene > .card-air ~ .card-air { z-index: 5; }
+
+.card-stage { display: grid; flex: 1 0 auto; place-items: center; padding-top: 52px; }
+.card-place { position: relative; display: grid; width: var(--w); height: calc(var(--w) * 5 / 3); place-items: center; }
+.card-place > * { grid-area: 1 / 1; }
+
+.card-envelope,
+.card-inside { width: var(--e); aspect-ratio: 5 / 8; border-radius: calc(var(--e) * 0.018); }
+.card-envelope {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.55));
+  transform-origin: 50% 0;
+  animation: card-sway 5.5s ease-in-out infinite alternate;
+}
+.card-envelope:focus-visible { outline-color: #ffd76a; outline-offset: 10px; }
+.card-front,
+.card-flap { position: absolute; top: 0; left: 0; width: 100%; height: auto; border-radius: inherit; }
+.card-flap { transform-origin: 50% 0; filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.35)); }
+.card-seal { position: absolute; top: 27.2%; left: 50%; width: 21%; height: auto; margin-left: -10.5%; filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.4)); animation: card-seal 2.4s ease-in-out infinite; }
+.card-name {
+  --u: calc(var(--e) / 100);
+  position: absolute;
+  inset: 74% 13% 8%;
+  display: grid;
+  place-content: center;
+  color: #ffe2a0;
+  font-family: Charm, "Be Vietnam Pro", serif;
+  font-size: calc(var(--u) * var(--size));
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.card-name small { font-size: calc(var(--u) * 6); }
+[data-design="lan"] .card-name { color: #8a0f0c; }
+.card-inside { z-index: 0; visibility: hidden; background-size: cover; filter: brightness(0.4); }
+
+.card-sheet { z-index: 3; border-radius: calc(var(--w) * 0.018); filter: drop-shadow(0 24px 34px rgb(0 0 0 / 0.6)); }
+.card-sheet:focus { outline: 0; }
+
+/* ---- opening: the flower falls off, the flap turns up, the paper comes out and the envelope goes down */
+[data-open="true"] .card-envelope { visibility: hidden; animation: card-leave 1s cubic-bezier(0.5, 0, 0.8, 0.4) 1.5s both; }
+[data-open="true"] .card-inside { animation: card-leave 1s cubic-bezier(0.5, 0, 0.8, 0.4) 1.5s both; }
+[data-open="true"] .card-seal { opacity: 0; animation: card-drop 420ms ease-in both; }
+[data-open="true"] .card-flap { animation: card-lift 620ms cubic-bezier(0.4, 0, 0.3, 1) 260ms both; transform: perspective(1100px) rotateX(180deg); }
+[data-open="true"] .card-sheet { animation: card-rise 1.9s both 720ms; }
+@keyframes card-leave {
+  from { visibility: visible; transform: none; opacity: 1; }
+  80% { opacity: 1; }
+  99.9% { visibility: hidden; transform: translateY(85vh) rotate(-7deg); opacity: 0; }
+  to { visibility: hidden; transform: none; opacity: 0; } /* back, or the page could be scrolled down to it */
+}
+@keyframes card-drop {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(40px) rotate(120deg) scale(1.3); }
+}
+@keyframes card-lift {
+  from { transform: perspective(1100px) rotateX(0); filter: brightness(1); }
+  to { transform: perspective(1100px) rotateX(180deg); filter: brightness(0.55); }
+}
+/* Behind the front of the envelope first, before it from the moment it is out. */
+@keyframes card-rise {
+  0% { z-index: 1; transform: translateY(0) scale(0.66); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  46% { z-index: 1; transform: translateY(-46%) scale(0.66); }
+  47% { z-index: 3; transform: translateY(-46%) scale(0.66); animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1); }
+  100% { z-index: 3; transform: none; }
+}
+@keyframes card-sway {
+  from { transform: rotate(-1.3deg) translateY(-3px); }
+  to { transform: rotate(1.3deg) translateY(4px); }
+}
+@keyframes card-seal { 50% { transform: scale(1.09) rotate(6deg); } }
+
+.card-hint,
+.card-end { min-height: 130px; flex: none; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); text-align: center; text-shadow: 0 1px 8px rgb(0 0 0 / 0.9); }
+.card-hint,
+.card-end { width: 100%; background: linear-gradient(transparent, rgb(11 7 16 / 0.78) 55%); }
+.card-hint { padding-top: 34px; font-size: 18px; font-weight: 600; animation: card-show 1s 900ms both; }
+.card-end { display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; animation: card-show 1.2s 4.5s both; }
+.card-end p { display: grid; justify-items: center; }
+.card-end a { display: inline-flex; min-height: 32px; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.card-end span { max-width: 52ch; color: #f6e9d6; font-size: 12.5px; }
+.card-again { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; border: 1.5px solid rgb(255 243 220 / 0.5); border-radius: 999px; background: rgb(14 7 12 / 0.55); padding: 0 20px; font-size: 15px; font-weight: 600; }
+.card-again:hover { border-color: #ffd76a; }
+
+.card-tools { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 6; display: flex; gap: 8px; }
+.card-tools button { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: rgb(14 7 12 / 0.55); font-size: 22px; }
+.card-tools button:hover { background: rgb(14 7 12 / 0.85); }
+
+/* The page while the card is fetched, or when there is none. */
+.card-wait { display: grid; min-height: 100vh; place-content: center; justify-items: center; gap: 20px; background: radial-gradient(circle at 50% 40%, #4a0c10, #14060a 70%); padding: 24px; color: #fff3dc; text-align: center; }
+
+/* ---- where it is written */
+.card-maker { display: grid; gap: 28px; }
+.card-maker .card-face { --w: 276px; border-radius: 6px; box-shadow: 0 18px 34px rgb(0 0 0 / 0.5); overflow: hidden; }
+.card-designs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card-designs label { display: grid; justify-items: center; gap: 8px; border: 2px solid var(--edge); border-radius: 14px; padding: 10px 6px; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer; transition: border-color 200ms; }
+.card-designs label:hover { border-color: var(--field-edge); }
+.card-designs label:has(:checked) { border-color: var(--accent); background: rgb(255 255 255 / 0.05); }
+.card-designs label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.card-designs img { width: 62px; height: auto; border-radius: 3px; }
+.card-wishes { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-wishes button { min-height: 44px; border: 1.5px solid var(--field-edge); border-radius: 999px; padding: 0 16px; font-size: 14px; font-weight: 600; }
+.card-wishes button:hover,
+.card-wishes button[aria-pressed="true"] { border-color: var(--accent); }
+@media (min-width: 768px) {
+  .card-maker { grid-template-columns: minmax(0, 1fr) 276px; }
+}

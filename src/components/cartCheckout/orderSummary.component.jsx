@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../context/user.context";
 import { useLocale } from "../../context/locale.context";
 import { apiUrl } from "../../utils/api.utils";
+import { clearGiftDraft, useGiftDraft } from "../../hooks/useGiftDraft.hook";
+import { cardProblem, isCardSeason, toGift } from "../../utils/card/card";
 import { isPhone } from "../../utils/text.utils";
 import { trackingPath } from "../../utils/order.utils";
 import { formatPrice, getProductStock } from "../../utils/product.utils";
@@ -18,11 +20,13 @@ const OrderSummary = () => {
   const { userInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
   const { locale, t } = useLocale();
   const navigate = useNavigate();
+  const [draft] = useGiftDraft();
+  const gift = isCardSeason() ? toGift(draft) : undefined;
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
-  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired");
+  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired") || (gift && cardProblem(gift));
   const canPlaceOrder = cartItems.length > 0 && !missing;
 
   const sendOrder = async () => {
@@ -33,10 +37,11 @@ const OrderSummary = () => {
       if (refreshCartItemsWithProducts(products.map(({ data }) => data)) > 0) return setErrorMessage(t("cartRevalidated"));
       const { data } = await axios.post(
         apiUrl("/api/orders/placeOrder"),
-        { order: { userInfor, items: cartItems, total: total.toLocaleString(), deliveryQuote, voucherId: voucher?._id } },
+        { order: { userInfor, items: cartItems, total: total.toLocaleString(), deliveryQuote, voucherId: voucher?._id, gift } },
         { withCredentials: true }
       );
       setCartItems([]);
+      clearGiftDraft();
       setDelivery();
       if (isLoggedIn) updateUserInfor(userInfor, false); // the next order starts with this address
       return navigate(trackingPath(locale, data.trackingKey), { replace: true, state: { isNew: true } });

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { Suspense, lazy, useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import OrderProgress from "../components/orderHistory/orderProgress.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
@@ -9,6 +9,7 @@ import { orderCode, paymentText } from "../utils/order.utils";
 import { formatPrice, productTitle } from "../utils/product.utils";
 import { SHOP_LINKS } from "../utils/shop-links";
 
+const CardShare = lazy(() => import("../components/card/card-share.component"));
 const REFRESH_MS = 60000;
 
 const Line = ({ label, children }) => <div className="flex justify-between gap-4"><dt className="flex-none text-soft">{label}</dt><dd className="text-right tabular-nums">{children}</dd></div>;
@@ -63,19 +64,23 @@ const TrackOrderPage = () => {
     );
   }
 
-  const { items, total, shippingFee, shippingPending, voucherCode, voucherDiscount, paymentMethod, receipentName, phone, ward, city } = order;
+  const { items, total, shippingFee, shippingPending, voucherCode, voucherDiscount, paymentMethod, receipentName, phone, ward, city, gift } = order;
   return (
     <section className="wrap grid max-w-5xl items-start gap-5 py-10 lg:grid-cols-[1fr_380px]">
+      <div className="grid min-w-0 gap-5">
       <div className="brand-panel min-w-0 p-6 md:p-10">
         <h1 className="font-heading text-3xl font-bold md:text-4xl">{t(state?.isNew ? "orderSentTitle" : "orderTrackTitle")}</h1>
         <p className="mb-6 mt-2 text-lg text-soft">{t("orderCode")}: <b className="tabular-nums text-cream">{orderCode(order)}</b></p>
         <OrderProgress order={order} />
         {error && <p className="mt-5 text-sm text-soft">{t("orderStale")}</p>}
         <div className="mt-8 flex flex-wrap gap-3">
-          {isLoggedIn && !isAdmin && <Link className="brand-button" to={localize("/user/orders")}>{t("myOrders")}</Link>}
-          {!isLoggedIn && <Link className="brand-button" to={localize("/products")}>{t("continueShopping")}</Link>}
+          {gift && <a className="brand-button" href="#thiep">{t("cardSend")}</a>}
+          {isLoggedIn && !isAdmin && <Link className={gift ? "brand-button-outline" : "brand-button"} to={localize("/user/orders")}>{t("myOrders")}</Link>}
+          {!isLoggedIn && <Link className={gift ? "brand-button-outline" : "brand-button"} to={localize("/products")}>{t("continueShopping")}</Link>}
           {call}
         </div>
+      </div>
+      {gift && <Suspense fallback={null}><CardShare gift={gift} /></Suspense>}
       </div>
       <div className="brand-panel min-w-0 p-6">
         <h2 className="mb-5 font-heading text-2xl font-bold">{t("orderSummary")}</h2>
@@ -92,7 +97,7 @@ const TrackOrderPage = () => {
           {voucherCode && <Line label={t("voucherOff")}>-{formatPrice(voucherDiscount)}</Line>}
           <Line label={t("total")}><b>{total} VNĐ</b></Line>
           <Line label={t("paymentMethod")}>{paymentText(paymentMethod, t)}</Line>
-          <Line label={t("recipientName")}>{receipentName}<span className="block text-sm text-soft">{phone}</span></Line>
+          <Line label={t("recipientName")}>{receipentName}{!gift && <span className="block text-sm text-soft">{phone}</span>}</Line>
           <Line label={t("deliveryAddress")}>{[ward, city].filter(Boolean).join(", ")}</Line>
         </dl>
       </div>
