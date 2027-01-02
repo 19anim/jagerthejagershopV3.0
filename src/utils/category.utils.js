@@ -1,4 +1,4 @@
-import { normalizeText } from "./text.utils";
+import { normalizeText } from "./text.utils.js";
 
 // Categories are created by the shop in the admin pages, so the code only guesses what one is
 // from its slug and name (English or Vietnamese). Anything unknown is "other": it still shows
