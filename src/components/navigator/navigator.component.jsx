@@ -42,6 +42,7 @@ const Navigator = () => {
             )}
             {isAdmin && (
               <Menu label={t("adminShort")}>
+                <Link to="/admin">{t("adminOverview")}</Link>
                 <Link to="/admin/products">{t("adminCatalog")}</Link>
                 <Link to="/admin/product-details">{t("adminProductDetails")}</Link>
                 <Link to="/admin/orders">{t("adminOrders")}</Link>

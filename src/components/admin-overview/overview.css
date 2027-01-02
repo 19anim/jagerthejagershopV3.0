@@ -1,0 +1,129 @@
+/* The owner's overview. Orange marks are always money or orders; red only says that something presses. */
+.ov-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ov-count { border-radius: 999px; background: var(--raise); padding: 2px 11px 3px; font-family: "Be Vietnam Pro", Arial, sans-serif; font-size: 0.9375rem; font-weight: 600; }
+.ov-subtitle { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 600; }
+.ov-subtitle small { color: var(--soft); font-size: 0.875rem; font-weight: 400; }
+.ov-link { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.ov-nothing { display: flex; align-items: center; gap: 10px; color: var(--soft); }
+.ov-nothing ion-icon { flex: none; color: #7fc69a; font-size: 22px; }
+
+/* Lines that open an order or a product */
+.ov-list > li + li { border-top: 1px solid var(--edge); }
+.ov-row { display: flex; min-height: 52px; align-items: center; gap: 12px; margin-inline: -10px; border-radius: 12px; padding: 10px; transition: background-color 180ms; }
+.ov-row:hover { background: var(--raise); }
+.ov-row > :first-child { flex: 1; }
+.ov-row b { display: block; font-weight: 600; line-height: 1.4; }
+.ov-row small { display: block; margin-top: 2px; color: var(--soft); font-size: 0.875rem; line-height: 1.45; }
+.ov-go { flex: none; color: var(--soft); font-size: 18px; }
+.ov-tag { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--soft); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.ov-tag[data-level="urgent"] { color: #fca5a5; }
+.ov-tag ion-icon { font-size: 18px; }
+
+.ov-more > summary { display: inline-flex; min-height: 44px; cursor: pointer; align-items: center; gap: 6px; color: var(--soft); font-size: 0.9375rem; list-style: none; }
+.ov-more > summary::-webkit-details-marker { display: none; }
+.ov-more > summary::after { width: 7px; height: 7px; border: solid currentcolor; border-width: 0 1.5px 1.5px 0; content: ""; transform: translateY(-2px) rotate(45deg); transition: transform 200ms; }
+.ov-more[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.ov-more > summary:hover { color: var(--ink); }
+
+/* The period */
+.ov-periods { display: flex; flex-wrap: wrap; gap: 8px; }
+.ov-periods button,
+.ov-periods select { min-height: 44px; border: 1.5px solid var(--edge); border-radius: 999px; background: var(--bg); padding: 0 18px; font-size: 0.9375rem; font-weight: 600; }
+.ov-periods button:hover,
+.ov-periods select:hover { border-color: var(--field-edge); }
+.ov-periods [aria-pressed="true"],
+.ov-periods [data-chosen="true"] { border-color: var(--accent); background: var(--raise); }
+@media (max-width: 479px) {
+  .ov-periods { display: grid; width: 100%; grid-template-columns: repeat(3, 1fr); }
+  .ov-periods button { padding: 0 6px; }
+  .ov-periods select { grid-column: 1 / -1; }
+}
+.ov-scope { transition: opacity 200ms; }
+.ov-scope[data-busy="true"] { opacity: 0.5; }
+
+/* Numbers */
+.ov-hero { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; white-space: nowrap; }
+@media (max-width: 479px) { .ov-hero { font-size: min(2.75rem, 11.5vw); } }
+.ov-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 24px; align-items: start; }
+@media (min-width: 1024px) { .ov-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+.ov-stats dt { color: var(--soft); font-size: 0.9375rem; }
+.ov-stats b { display: block; font-size: 1.375rem; font-weight: 600; line-height: 1.35; }
+.ov-stats small { display: block; color: var(--soft); font-size: 0.875rem; }
+.ov-change { margin-right: 4px; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.ov-change[data-mood="good"] { color: #7fc69a; }
+.ov-change[data-mood="bad"] { color: #fca5a5; }
+
+/* Columns for each day */
+.ov-chart { --plot: 190px; min-width: 0; }
+.ov-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding-top: 18px; }
+.ov-axis { display: flex; height: var(--plot); flex-direction: column; justify-content: space-between; color: var(--soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-align: right; }
+.ov-axis span { height: 0; line-height: 0; }
+.ov-columns {
+  position: relative;
+  display: flex;
+  height: var(--plot);
+  border-bottom: 1px solid var(--field-edge);
+  background: linear-gradient(var(--edge), var(--edge)) top / 100% 1px no-repeat, linear-gradient(var(--edge), var(--edge)) center / 100% 1px no-repeat;
+  touch-action: pan-y;
+}
+.ov-column { display: flex; flex: 1; align-items: flex-end; justify-content: center; padding-inline: 1px; }
+.ov-column i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.ov-column[data-active] { background: rgb(243 239 227 / 0.07); }
+.ov-column[data-active] i { background: #ff8238; }
+.ov-peak { position: absolute; padding-bottom: 4px; font-size: 0.8125rem; font-weight: 600; line-height: 1; transform: translateX(-50%); white-space: nowrap; }
+.ov-tip { position: absolute; bottom: calc(100% - 22px); z-index: 2; width: 148px; border: 1px solid var(--field-edge); border-radius: 12px; background: var(--deep); padding: 8px 12px; color: var(--soft); font-size: 0.875rem; line-height: 1.4; pointer-events: none; transform: translateX(-50%); }
+.ov-tip b { display: block; color: var(--ink); font-size: 1rem; font-weight: 600; }
+.ov-days { position: relative; grid-column: 2; height: 28px; color: var(--soft); font-size: 0.8125rem; }
+.ov-days span { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
+.ov-days span[data-end="always"] { right: 0; left: auto !important; transform: none; }
+@media (max-width: 479px) {
+  .ov-chart { --plot: 160px; }
+  .ov-days, .ov-axis { font-size: 0.75rem; }
+  .ov-days span[data-end] { right: 0; left: auto !important; transform: none; }
+  .ov-days span[data-spare] { display: none; }
+}
+
+/* Names with a bar */
+.ov-bars { display: grid; gap: 14px; }
+.ov-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; line-height: 1.4; }
+.ov-bar-value { text-align: right; white-space: nowrap; }
+.ov-bar-value b { font-weight: 600; }
+.ov-bar-value small { margin-left: 10px; color: var(--soft); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.ov-bars i { grid-column: 1 / -1; min-width: 4px; height: 6px; border-radius: 0 4px 4px 0; background: var(--accent); }
+/* Not one of the things compared: the rest, or orders that do not say */
+.ov-bars [data-plain] .ov-bar-name { color: var(--soft); }
+.ov-bars [data-plain] i { background: var(--field-edge); }
+
+/* Tables */
+.ov-table { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.ov-table th:first-child { text-align: left; }
+.ov-table thead th { padding: 0 0 8px 16px; color: var(--soft); font-size: 0.875rem; font-weight: 500; vertical-align: bottom; }
+.ov-table tbody tr { border-top: 1px solid var(--edge); }
+.ov-table tbody th { padding: 11px 0; font-weight: 600; }
+.ov-table td { padding: 11px 0 11px 16px; }
+.ov-table thead th:first-child { padding-left: 0; }
+.ov-chart .ov-table { max-width: 480px; }
+/* Both tables keep their columns under each other; the second has one less. */
+@media (min-width: 768px) {
+  .ov-facts { table-layout: fixed; }
+  .ov-facts th:first-child { width: 25%; }
+  .ov-facts + .ov-facts { width: 85%; }
+  .ov-facts + .ov-facts th:first-child { width: 29.4%; }
+}
+@media (max-width: 767px) {
+  .ov-facts, .ov-facts tbody, .ov-facts tr, .ov-facts tbody th { display: block; width: 100%; }
+  .ov-facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ov-facts tbody tr { padding: 12px 0; }
+  .ov-facts tbody th { padding: 0 0 4px; }
+  .ov-facts td { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+  .ov-facts td::before { color: var(--soft); content: attr(data-label); text-align: left; }
+}
