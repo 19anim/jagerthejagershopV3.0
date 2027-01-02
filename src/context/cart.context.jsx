@@ -67,6 +67,8 @@ export const CartContext = createContext({
   deliveryQuote: "",
   isDeliveryPending: false,
   setDelivery: () => {},
+  deliveryDay: null,
+  setDeliveryDay: () => {},
   deliveryAsk: 0,
   askDeliveryAgain: () => {},
   voucher: null,
@@ -85,6 +87,8 @@ export const CartProvider = ({ children }) => {
   // two answers it was chosen from; `slow` is only there where the shop offers delivery within 4 hours.
   const [delivery, setDeliveryState] = useState(NO_DELIVERY);
   const setDelivery = (next = NO_DELIVERY) => setDeliveryState(next);
+  // The day and the part of it the buyer wants, null for as soon as possible. It only counts where Grab goes.
+  const [deliveryDay, setDeliveryDay] = useState(null);
   const [deliveryAsk, setDeliveryAsk] = useState(0);
   const askDeliveryAgain = () => {
     setDelivery();
@@ -154,6 +158,8 @@ export const CartProvider = ({ children }) => {
     deliveryQuote: delivery.quote,
     isDeliveryPending: delivery.isPending,
     setDelivery,
+    deliveryDay,
+    setDeliveryDay,
     deliveryAsk,
     askDeliveryAgain,
     cartKey,

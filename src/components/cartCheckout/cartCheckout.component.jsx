@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import CartItem from "../cart-dropdown/cart-item.component";
 import EstimatedTransferFee from "./estimatedTransferFee.component";
 import GiftChoice from "../card/gift-choice.component";
+import ScheduleNotice from "../schedule/schedule-notice.component";
 import OrderSummary from "./orderSummary.component";
 import { useLocale } from "../../context/locale.context";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
@@ -36,6 +37,7 @@ const CartCheckout = () => {
           )}
         </div>
         {cartItems.length === 0 ? <p className="text-soft">{t("emptyCart")}</p> : <div>{cartItems.map((item) => <CartItem key={item._id} cartItem={item} size="large" />)}</div>}
+        <ScheduleNotice className="mt-6" />
       </div>
       {cartItems.length > 0 && <GiftChoice />}
       </div>

@@ -7,6 +7,7 @@ import LoadingSpinner from "../components/loading-spinner/loading-spinner.compon
 import ProductCard from "../components/productCard/productCard.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
 import QuantityStepper from "../components/quantity-stepper/quantity-stepper.component";
+import ScheduleNotice from "../components/schedule/schedule-notice.component";
 import ShareButton from "../components/share-button/share-button.component";
 import { useLocale } from "../context/locale.context";
 import { rememberForHead } from "../hooks/usePageHead.hook";
@@ -91,6 +92,7 @@ const ProductDetailPage = () => {
             <AddButton product={product} quantity={quantity} text />
             <ShareButton title={`${productTitle(product)} ${product.vol || ""}`.trim()} path={getProductDetailPath(product)} />
           </div>
+          <ScheduleNotice className="mt-6 max-w-[65ch]" />
           <GameInvite />
           {(detail.descriptionTitle || detail.description) && (
             <div className="mt-9 max-w-[65ch] border-t border-edge pt-7">
