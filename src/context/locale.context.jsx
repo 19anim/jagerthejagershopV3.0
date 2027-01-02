@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { usePageHead } from "../hooks/usePageHead.hook";
 
 const translations = {
   vi: {
@@ -360,6 +361,9 @@ const translations = {
     productDetailLoadFailed: "Không thể tải chi tiết sản phẩm.",
     relatedProducts: "Sản phẩm liên quan",
     soldOut: "Hết hàng",
+    share: "Chia sẻ",
+    linkCopied: "Đã chép link",
+    linkNotCopied: "Chưa chép được link",
     deliveryRequired: "Chọn phường / xã nhận hàng để biết phí giao.",
     cartStockInvalid: "Một vài sản phẩm trong giỏ đã vượt quá tồn kho.",
     cartRevalidated: "Tồn kho vừa thay đổi. Giỏ hàng đã được cập nhật, vui lòng kiểm tra lại.",
@@ -1126,6 +1130,9 @@ const translations = {
     productDetailLoadFailed: "Unable to load product detail.",
     relatedProducts: "Related products",
     soldOut: "Sold out",
+    share: "Share",
+    linkCopied: "Link copied",
+    linkNotCopied: "Could not copy the link",
     deliveryRequired: "Pick your ward to see the delivery fee.",
     cartStockInvalid: "Some cart quantities exceed current stock.",
     cartRevalidated: "Stock changed. Your cart was updated, please review it again.",
@@ -1555,29 +1562,7 @@ export const LocaleProvider = ({ children }) => {
     }
   }, [routeLocale]);
 
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    document.title =
-      locale === "vi"
-        ? "JagerTheJager Shop | Sản phẩm cho cuộc vui đúng điệu"
-        : "JagerTheJager Shop | Own the night responsibly";
-
-    const description =
-      locale === "vi"
-        ? "Khám phá sản phẩm JagerTheJager Shop, giao tận nơi TP. Hồ Chí Minh và gửi đi toàn quốc."
-        : "Discover JagerTheJager Shop products with delivery in Ho Chi Minh City and nationwide.";
-    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
-
-    const localizedSuffix = location.pathname.replace(/^\/(vi|en)/, "") || "";
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.href = `${window.location.origin}/${locale}${localizedSuffix}${location.search}`;
-    document
-      .querySelector('link[hreflang="vi"]')
-      ?.setAttribute("href", `${window.location.origin}/vi${localizedSuffix}`);
-    document
-      .querySelector('link[hreflang="en"]')
-      ?.setAttribute("href", `${window.location.origin}/en${localizedSuffix}`);
-  }, [locale, location.pathname, location.search]);
+  usePageHead();
 
   const setLocale = (nextLocale) => {
     const parts = location.pathname.split("/");

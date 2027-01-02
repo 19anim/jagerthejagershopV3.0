@@ -7,10 +7,12 @@ import LoadingSpinner from "../components/loading-spinner/loading-spinner.compon
 import ProductCard from "../components/productCard/productCard.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
 import QuantityStepper from "../components/quantity-stepper/quantity-stepper.component";
+import ShareButton from "../components/share-button/share-button.component";
 import { useLocale } from "../context/locale.context";
+import { rememberForHead } from "../hooks/usePageHead.hook";
 import { apiUrl } from "../utils/api.utils";
 import { categoryTitle } from "../utils/category.utils";
-import { clampQuantityToStock, getProductCategorySlug, getProductStock, productFlavour, productTitle, shopText } from "../utils/product.utils";
+import { clampQuantityToStock, getProductCategorySlug, getProductDetailPath, getProductStock, productFlavour, productTitle, shopText } from "../utils/product.utils";
 
 const ProductDetailPage = () => {
   const { productSlug } = useParams();
@@ -29,6 +31,7 @@ const ProductDetailPage = () => {
       try {
         const response = await axios.get(apiUrl(`/api/products/getProductBySlug/${productSlug}`));
         setProduct(response.data);
+        rememberForHead({ product: response.data });
         setQuantity(clampQuantityToStock(1, response.data.stock));
         if (response.data.category?._id) {
           const relatedResponse = await axios.get(apiUrl(`/api/products/getProductByCategoryId/${response.data.category._id}`));
@@ -86,6 +89,7 @@ const ProductDetailPage = () => {
               />
             )}
             <AddButton product={product} quantity={quantity} text />
+            <ShareButton title={`${productTitle(product)} ${product.vol || ""}`.trim()} path={getProductDetailPath(product)} />
           </div>
           <GameInvite />
           {(detail.descriptionTitle || detail.description) && (

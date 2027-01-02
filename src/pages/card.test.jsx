@@ -65,7 +65,8 @@ describe("CardPage", () => {
   it("is kept from search engines and asks nobody's age, until its reader goes to the shop", async () => {
     open("en");
     fireEvent.click(await screen.findByRole("button", { name: "Open the card for Dì Bảy" }));
-    expect(document.querySelector("meta[name=robots]").content).toContain("noindex");
+    await waitFor(() => expect(document.querySelector("meta[name=robots]")?.content).toContain("noindex"));
+    expect(document.title).toContain("You have a Tết card");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText(/aged 18/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "Visit JagerTheJager Shop" }));

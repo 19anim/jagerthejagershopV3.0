@@ -5,7 +5,7 @@ import { useLocale } from "../context/locale.context";
 import { orderApi } from "../services/order.api";
 import { DESIGNS } from "../utils/card/card";
 
-// The Tết card behind its private link. Whoever opens it has nothing to do with the order.
+// The Tết card behind its private link (kept out of search engines by page-head). Whoever opens it has nothing to do with the order.
 const CardPage = () => {
   const { key } = useParams();
   const { localize, t } = useLocale();
@@ -25,16 +25,6 @@ const CardPage = () => {
       isCurrent = false;
     };
   }, [key, ask]);
-
-  // Private: not for search engines.
-  useEffect(() => {
-    const robots = Object.assign(document.createElement("meta"), { name: "robots", content: "noindex, nofollow" });
-    document.head.append(robots);
-    return () => robots.remove();
-  }, []);
-  useEffect(() => {
-    document.title = t("cardTitle");
-  }, [t]);
 
   if (card) return <CardScene card={card} />;
   return (
