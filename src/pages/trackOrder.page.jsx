@@ -2,11 +2,14 @@ import { Suspense, lazy, useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import OrderProgress from "../components/orderHistory/orderProgress.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
+import ReorderButton from "../components/reorder/reorder-button.component";
+import OrderReviews from "../components/reviews/order-reviews.component";
 import { UserContext } from "../context/user.context";
 import { useLocale } from "../context/locale.context";
 import { orderApi } from "../services/order.api";
-import { orderCode, paymentText } from "../utils/order.utils";
+import { currentStatus, orderCode, paymentText } from "../utils/order.utils";
 import { formatPrice, productTitle } from "../utils/product.utils";
+import { canReorder } from "../utils/reorder";
 import { SHOP_LINKS } from "../utils/shop-links";
 
 const CardShare = lazy(() => import("../components/card/card-share.component"));
@@ -65,6 +68,10 @@ const TrackOrderPage = () => {
   }
 
   const { items, total, shippingFee, shippingPending, voucherCode, voucherDiscount, paymentMethod, receipentName, phone, ward, city, gift } = order;
+  const status = currentStatus(order);
+  const isOver = canReorder(status);
+  const canReview = status === "COMPLETED" && !isAdmin;
+  const nextClass = gift || isOver ? "brand-button-outline" : "brand-button";
   return (
     <section className="wrap grid max-w-5xl items-start gap-5 py-10 lg:grid-cols-[1fr_380px]">
       <div className="grid min-w-0 gap-5">
@@ -74,12 +81,15 @@ const TrackOrderPage = () => {
         <OrderProgress order={order} />
         {error && <p className="mt-5 text-sm text-soft">{t("orderStale")}</p>}
         <div className="mt-8 flex flex-wrap gap-3">
-          {gift && <a className="brand-button" href="#thiep">{t("cardSend")}</a>}
-          {isLoggedIn && !isAdmin && <Link className={gift ? "brand-button-outline" : "brand-button"} to={localize("/user/orders")}>{t("myOrders")}</Link>}
-          {!isLoggedIn && <Link className={gift ? "brand-button-outline" : "brand-button"} to={localize("/products")}>{t("continueShopping")}</Link>}
+          {isOver && <ReorderButton items={items} />}
+          {canReview && <a className="brand-button-outline" href="#danh-gia">{t("reviews")}</a>}
+          {gift && <a className={isOver ? "brand-button-outline" : "brand-button"} href="#thiep">{t("cardSend")}</a>}
+          {isLoggedIn && !isAdmin && <Link className={nextClass} to={localize("/user/orders")}>{t("myOrders")}</Link>}
+          {!isLoggedIn && <Link className={nextClass} to={localize("/products")}>{t("continueShopping")}</Link>}
           {call}
         </div>
       </div>
+      {canReview && <OrderReviews source={{ trackingKey: key }} />}
       {gift && <Suspense fallback={null}><CardShare gift={gift} /></Suspense>}
       </div>
       <div className="brand-panel min-w-0 p-6">

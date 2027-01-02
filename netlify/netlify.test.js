@@ -54,6 +54,11 @@ describe("the first HTML of a page", () => {
     expect(response.headers.get("etag")).toBeNull();
   });
 
+  it("has the stars of real reviews for search engines", async () => {
+    api["/api/products/getAllProducts"] = [{ ...product, rating: { average: 4.5, count: 2 } }];
+    expect((await open(address, robot)).html).toContain('"ratingValue":4.5,"ratingCount":2');
+  });
+
   it("never lets a visitor wait for the shop's server", async () => {
     asleep();
     const start = Date.now();

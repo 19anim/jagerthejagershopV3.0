@@ -6,8 +6,10 @@ import AdminOrderStatus from "../components/admin-order-status/admin-order-statu
 import { LocaleProvider } from "../context/locale.context";
 import { UserContext } from "../context/user.context";
 import { orderApi } from "../services/order.api";
+import { reviewApi } from "../services/review.api";
 import { orderCode, orderSteps, paymentText, phoneText } from "../utils/order.utils";
 
+vi.mock("../services/review.api", () => ({ reviewApi: { order: vi.fn() } }));
 vi.mock("../services/order.api", () => ({ orderApi: { track: vi.fn(), setStatus: vi.fn() } }));
 
 const KEY = "abcdefghij_-1234";
@@ -87,6 +89,27 @@ describe("TrackOrderPage", () => {
   it("offers the account's orders to a signed-in buyer", async () => {
     open(undefined, { isLoggedIn: true });
     expect(await screen.findByRole("link", { name: "Đơn hàng của tôi" })).toHaveAttribute("href", "/vi/user/orders");
+  });
+
+  it("offers reviews and buying again only when the order is over", async () => {
+    reviewApi.order.mockReset().mockResolvedValue({ isDelivered: true, items: [{ product: order.items[0].item, review: null }] });
+    open();
+    await screen.findByRole("heading", { name: "Theo dõi đơn hàng" });
+    expect(screen.queryByRole("button", { name: "Mua lại" })).toBeNull();
+    expect(reviewApi.order).not.toHaveBeenCalled();
+    orderApi.track.mockResolvedValue({ ...order, status: "COMPLETED" });
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(await screen.findByRole("button", { name: "Mua lại" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bạn thấy hàng thế nào?" })).toBeInTheDocument();
+    expect(reviewApi.order).toHaveBeenCalledWith({ trackingKey: KEY });
+  });
+
+  it("does not ask the shop itself for a review", async () => {
+    reviewApi.order.mockReset();
+    orderApi.track.mockResolvedValue({ ...order, status: "COMPLETED" });
+    open(undefined, { isLoggedIn: true, isAdmin: true });
+    expect(await screen.findByRole("button", { name: "Mua lại" })).toBeInTheDocument();
+    expect(reviewApi.order).not.toHaveBeenCalled();
   });
 
   it("says when there is no such order", async () => {
