@@ -1,14 +1,18 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import { useLocale } from "../../context/locale.context";
+import { isCardPage } from "../../utils/card/card";
 
 const AgeGate = () => {
   const [isConfirmed, setIsConfirmed] = useState(
     () => localStorage.getItem("age_confirmed") === "true"
   );
   const { t } = useLocale();
+  const { pathname } = useLocation();
 
-  if (isConfirmed) return null;
+  // A card shows a wish and no goods. The question comes as soon as its reader goes on to the shop.
+  if (isConfirmed || isCardPage(pathname)) return null;
 
   const confirmAge = () => {
     localStorage.setItem("age_confirmed", "true");

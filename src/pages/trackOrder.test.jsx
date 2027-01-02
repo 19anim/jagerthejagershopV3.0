@@ -49,6 +49,14 @@ describe("TrackOrderPage", () => {
     orderApi.setStatus.mockReset();
   });
 
+  it("gives the link of the card of a gift, and not the giver's number as the receiver's", async () => {
+    orderApi.track.mockResolvedValue({ ...order, gift: { key: "ABCDEFGHIJ_-1234", to: "Dì Bảy", from: "Tuấn", wish: "Mạnh giỏi", design: "mai" } });
+    open({ isNew: true });
+    expect(await screen.findByLabelText("Link thiệp", {}, { timeout: 10000 })).toHaveValue(`${window.location.origin}/vi/thiep/ABCDEFGHIJ_-1234`);
+    expect(screen.getByRole("link", { name: "Gửi thiệp" })).toHaveAttribute("href", "#thiep");
+    expect(screen.queryByText("090****001")).toBeNull();
+  }, 15000);
+
   it("thanks the buyer after ordering and gives the link", async () => {
     const writeText = vi.fn(async () => {});
     vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }));
