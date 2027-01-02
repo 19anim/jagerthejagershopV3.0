@@ -49,7 +49,8 @@
 
 /* ---- the place where it is opened */
 .card-scene {
-  --w: clamp(236px, min(88vw, (100vh - 204px) * 0.6), 500px);
+  --below: 204px; /* what is over and under the card */
+  --w: clamp(236px, min(88vw, (100vh - var(--below)) * 0.6), 500px);
   --e: calc(var(--w) * 0.74); /* the width of the envelope */
   position: relative;
   isolation: isolate;
@@ -63,9 +64,10 @@
   color: #fff3dc;
 }
 @supports (height: 100dvh) {
-  .card-scene { --w: clamp(236px, min(88vw, (100dvh - 204px) * 0.6), 500px); height: 100dvh; }
+  .card-scene { --w: clamp(236px, min(88vw, (100dvh - var(--below)) * 0.6), 500px); height: 100dvh; }
 }
 @media (max-height: 580px) { .card-scene { overflow: hidden auto; } } /* a phone on its side */
+.card-scene[data-report="true"] { --below: 250px; }
 .card-view { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; animation: card-show 900ms both; }
 .card-air { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .card-scene > .card-air ~ .card-air { z-index: 5; }
@@ -148,8 +150,10 @@
 .card-end { width: 100%; background: linear-gradient(transparent, rgb(11 7 16 / 0.78) 55%); }
 .card-hint { padding-top: 34px; font-size: 18px; font-weight: 600; animation: card-show 1s 900ms both; }
 .card-end { display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; animation: card-show 1.2s 4.5s both; }
+.card-end > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.card-end > .card-report { min-height: 32px; color: #f6e9d6; font-size: 12.5px; }
 .card-end p { display: grid; justify-items: center; }
-.card-end a { display: inline-flex; min-height: 32px; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.card-end p a { display: inline-flex; min-height: 32px; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .card-end span { max-width: 52ch; color: #f6e9d6; font-size: 12.5px; }
 .card-again { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; border: 1.5px solid rgb(255 243 220 / 0.5); border-radius: 999px; background: rgb(14 7 12 / 0.55); padding: 0 20px; font-size: 15px; font-weight: 600; }
 .card-again:hover { border-color: #ffd76a; }

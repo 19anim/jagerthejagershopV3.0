@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import AddButton from "../components/add-button/add-button.component";
+import GiftHint from "../components/card/gift-hint.component";
 import GameInvite from "../components/game/game-invite.component";
 import { ProductCombos } from "../components/offers/combo-list.component";
 import LoadingSpinner from "../components/loading-spinner/loading-spinner.component";
@@ -111,6 +112,7 @@ const ProductDetailPage = () => {
           )}
           <p className="mt-5 text-sm text-soft">{t("bulkAsk")} <Link className="inline-block py-2 font-semibold text-cream underline underline-offset-4" to={localize("/so-luong-lon")}>{t("bulkLink")}</Link></p>
           <ScheduleNotice className="mt-6 max-w-[65ch]" />
+          <GiftHint className="mt-4 max-w-[65ch]" />
           <GameInvite />
           {(detail.descriptionTitle || detail.description) && (
             <div className="mt-9 max-w-[65ch] border-t border-edge pt-7">

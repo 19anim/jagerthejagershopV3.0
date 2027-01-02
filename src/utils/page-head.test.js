@@ -24,7 +24,7 @@ describe("which page an address is", () => {
   it.each([
     ["/", "home"], ["/vi", "home"], ["/en/", "home"], ["/vi/products", "products"], ["/vi/products/all", "products"],
     ["/en/products/Jagermeister-Original", "category"], ["/vi/products/Jagermeister-Original/jagermeister-original-700ml", "product"],
-    ["/vi/game", "game"], ["/vi/shop3d", "shop3d"], ["/en/so-luong-lon", "bulk"], ["/vi/nothing-here", "home"],
+    ["/vi/game", "game"], ["/vi/shop3d", "shop3d"], ["/en/so-luong-lon", "bulk"], ["/vi/nothing-here", "home"], ["/vi/thiep", "cardMaker"], ["/en/thiep/", "cardMaker"],
   ])("%s is public: %s", (address, kind) => {
     expect(pageOf(address)).toMatchObject({ kind, isPrivate: false });
   });
@@ -163,7 +163,7 @@ it("lists every product and category in both languages in the sitemap, and nothi
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   expect(doc.querySelector("parsererror")).toBeNull();
   const addresses = [...doc.querySelectorAll("loc")].map((loc) => loc.textContent);
-  expect(addresses).toHaveLength(2 * (5 + 2 + 2));
+  expect(addresses).toHaveLength(2 * (6 + 2 + 2));
   expect(addresses).toContain(`${origin}/en/products/Jagermeister-Original/jagermeister-original-20ml`);
   expect(addresses).toContain(`${origin}/vi/products/Jagermeister-Glass`);
   for (const address of addresses) expect(at(address)).toMatchObject({ canonical: address, isIndexed: true });

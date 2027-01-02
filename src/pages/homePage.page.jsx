@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import ShopModeSelector from "../components/shop-mode-selector/shop-mode-selector.component";
 import CategoryTiles from "../components/category-tiles/category-tiles.component";
+import CardBand from "../components/home/card-band.component";
 import GameBand from "../components/home/game-band.component";
 import Hero from "../components/home/hero.component";
 import BestSellers from "../components/home/best-sellers.component";
@@ -31,6 +32,7 @@ const HomePage = () => {
       <Hero />
       <GameBand />
       <CategoryTiles products={isLoading || hasError ? null : products} />
+      <CardBand />
       {hasError && <p role="alert" className="wrap pt-14 text-soft">{t("productsLoadFailed")}</p>}
       <HomeCombos />
       <BestSellers products={best} isLoading={isLoading} />
