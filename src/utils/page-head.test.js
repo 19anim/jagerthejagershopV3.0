@@ -134,6 +134,11 @@ describe("the HTML", () => {
     expect(html).toContain("/src/main.jsx");
   });
 
+  it("asks for the big photo of the home page on the home page only", () => {
+    expect(writeHead(page, at("/en"))).toContain('rel="preload" as="image"');
+    expect(writeHead(page, at("/vi/game"))).not.toContain("preload");
+  });
+
   it("leaves a page without the marks alone", () => {
     expect(writeHead("<html></html>", at("/vi"))).toBe("<html></html>");
   });

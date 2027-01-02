@@ -10,6 +10,11 @@ const category = { _id: "c1", slug: "goc", name: "Jagermeister Original" };
 const product = (slug, vol) => ({ _id: slug, slug, vol, name: `Jagermeister Original ${vol}`, priceInInteger: 430000, stock: 3, category });
 const products = [product("b700", "700ml"), product("b20", "20ml")];
 
+// The head is written a moment after each step, by a file of its own.
+const step = async (what) => {
+  await act(async () => what());
+  await act(async () => void (await import("../utils/page-head.js")));
+};
 let go;
 let setLocale;
 const Inside = () => {
@@ -17,7 +22,7 @@ const Inside = () => {
   ({ setLocale } = useLocale());
   return null;
 };
-const open = (path) => render(<MemoryRouter initialEntries={[path]}><LocaleProvider><Inside /></LocaleProvider></MemoryRouter>);
+const open = (path) => step(() => render(<MemoryRouter initialEntries={[path]}><LocaleProvider><Inside /></LocaleProvider></MemoryRouter>));
 const tag = (selector, name = "content") => document.head.querySelector(selector)?.getAttribute(name);
 
 beforeEach(() => {
@@ -26,46 +31,46 @@ beforeEach(() => {
 });
 
 describe("the head while a visitor moves around", () => {
-  it("follows every step: title, address, language pair and robots, once each", () => {
-    open("/vi");
+  it("follows every step: title, address, language pair and robots, once each", async () => {
+    await open("/vi");
     expect(document.title).toBe("Thuốc ho con hươu, giao tận nơi | JagerTheJager Shop");
-    act(() => go("/vi/products/all?q=x"));
+    await step(() => go("/vi/products/all?q=x"));
     expect(document.title).toBe("Tất cả sản phẩm | JagerTheJager Shop");
     expect(tag('link[rel="canonical"]', "href")).toBe(`${window.location.origin}/vi/products`);
-    act(() => go("/vi/order/secret-key"));
+    await step(() => go("/vi/order/secret-key"));
     expect(tag('meta[name="robots"]')).toBe("noindex, nofollow");
     expect(document.head.innerHTML).not.toContain("secret-key");
-    act(() => go("/vi/shop3d"));
+    await step(() => go("/vi/shop3d"));
     expect(tag('meta[name="robots"]')).toMatch(/^index/);
     expect(document.head.querySelectorAll("title")).toHaveLength(1);
     expect(document.head.querySelectorAll('link[hreflang="en"]')).toHaveLength(1);
   });
 
-  it("changes language with the visitor", () => {
-    open("/vi/products");
-    act(() => setLocale("en"));
+  it("changes language with the visitor", async () => {
+    await open("/vi/products");
+    await step(() => setLocale("en"));
     expect(document.documentElement.lang).toBe("en");
     expect(document.title).toBe("All products | JagerTheJager Shop");
     expect(tag('link[rel="canonical"]', "href")).toBe(`${window.location.origin}/en/products`);
   });
 
-  it("names a product as soon as the page has it", () => {
-    open("/vi");
-    act(() => go("/vi/products/goc/b700"));
+  it("names a product as soon as the page has it", async () => {
+    await open("/vi");
+    await step(() => go("/vi/products/goc/b700"));
     expect(document.title).toBe("Sản phẩm | JagerTheJager Shop");
-    act(() => rememberForHead({ product: products[0] }));
+    await step(() => rememberForHead({ product: products[0] }));
     expect(document.title).toBe("Thuốc ho con hươu 700ml | JagerTheJager Shop");
     expect(document.head.querySelector('script[type="application/ld+json"]').textContent).toContain('"price":430000');
   });
 
-  it("keeps what the server wrote until it knows at least as much", () => {
+  it("keeps what the server wrote until it knows at least as much", async () => {
     const data = { products, categories: [category], isLive: true };
     document.head.innerHTML = headHtml(headFor({ pathname: "/vi/products/goc", origin: window.location.origin, data }));
-    open("/vi/products/goc");
+    await open("/vi/products/goc");
     expect(tag('meta[name="description"]')).toMatch(/^2 sản phẩm/);
-    act(() => rememberForHead({ categories: [category], hasAllCategories: true }));
+    await step(() => rememberForHead({ categories: [category], hasAllCategories: true }));
     expect(tag('meta[name="description"]')).toMatch(/^2 sản phẩm/);
-    act(() => rememberForHead({ products: [products[0]], hasAllProducts: true }));
+    await step(() => rememberForHead({ products: [products[0]], hasAllProducts: true }));
     expect(tag('meta[name="description"]')).toMatch(/^1 sản phẩm/);
   });
 });
