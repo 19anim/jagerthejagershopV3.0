@@ -34,8 +34,9 @@ const Claimed = ({ voucher }) => {
 // After a run: the score, and the rewards it reached when the shop is giving any.
 // `outcome.status`: "ready" has a result the server accepted, "checking" is waiting for it,
 // "failed" can be sent again, "local" is a run the server does not know. `heading` and `children` are
-// for what one game has to tell; `progress` is only there in the running game.
-const GameResult = ({ outcome, progress, theme, config, heading, children, onReplay, onRetry, onClaimed }) => {
+// for what one game has to tell, `actions` for buttons before the one to play again, which is then called
+// `again`; `progress` is only there in the running game.
+const GameResult = ({ outcome, progress, theme, config, heading, actions, again = "gameReplay", children, onReplay, onRetry, onClaimed }) => {
   const { localize, t } = useLocale();
   const { isLoggedIn, isAuthLoading } = useContext(UserContext);
   const navigate = useNavigate();
@@ -121,7 +122,8 @@ const GameResult = ({ outcome, progress, theme, config, heading, children, onRep
         )}
         {progress && <GameMissions {...progress} theme={theme} />}
 
-        <button type="button" className={`${reached.length > 0 ? "brand-button-outline" : "brand-button"} mt-3 w-full`} onClick={onReplay}>{t("gameReplay")}</button>
+        {actions && <div className="mt-5">{actions}</div>}
+        <button type="button" className={`${reached.length > 0 || again !== "gameReplay" ? "brand-button-outline" : "brand-button"} mt-3 w-full`} onClick={onReplay}>{t(again)}</button>
       </div>
       {children && <div className="game-side">{children}</div>}
     </section>

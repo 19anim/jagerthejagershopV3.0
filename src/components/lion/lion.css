@@ -163,6 +163,78 @@
 .lion-opened { margin-top: 16px; border-radius: 14px; background: rgb(255 202 92 / 0.14); padding: 10px 16px; color: var(--gold); font-weight: 600; }
 .lion .game-panel .night-board { margin-top: 22px; }
 
+/* ---- against a friend: everything of theirs has the colour of the ghost */
+.lion { --ghost: #9ff3e6; }
+.lion-goal { margin-top: 4px; color: var(--ghost); font-size: 16px; font-weight: 700; text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 12px rgb(0 0 0 / 0.8); }
+.lion-way u { position: absolute; top: 50%; width: 15px; height: 15px; border: 3px solid #06302f; border-radius: 50%; background: var(--ghost); box-shadow: 0 0 0 2px var(--ghost); translate: -50% -50%; transition: left 320ms var(--ease); }
+.lion-lead { width: max-content; max-width: 100%; margin: 9px auto 0; overflow: hidden; border-radius: 99px; background: rgb(var(--shade) / 0.8); padding: 2px 13px 3px; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.lion-lead[data-who="me"] { color: var(--gold); }
+.lion-lead[data-who="them"] { color: var(--ghost); }
+.lion-notice[data-tone="ghost"] { background: linear-gradient(#0d5a58, #083c3e); box-shadow: 0 0 0 2px var(--ghost), 0 14px 34px rgb(0 0 0 / 0.5); padding: 11px 26px 12px; color: #eafffa; font-size: 22px; }
+
+.lion-sorry { max-width: 54ch; margin-top: 14px; border-radius: 14px; background: rgb(var(--shade) / 0.86); padding: 12px 18px 13px; font-weight: 600; }
+
+.lion .lion-invite { height: 100dvh; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+.lion-invite .game-title { max-width: 9em; text-wrap: balance; }
+.lion-invite-end { display: grid; justify-items: start; gap: 18px; }
+.lion-invite .game-how { margin-top: 0; }
+.lion-rival { display: flex; align-items: center; gap: 14px; border-radius: 22px; background: rgb(var(--shade) / 0.84); box-shadow: inset 0 0 0 2px rgb(159 243 230 / 0.55); padding: 10px 28px 10px 12px; }
+.lion-rival img { width: 104px; height: 104px; }
+.lion-rival b { display: block; color: var(--ghost); font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 46px; font-weight: 800; line-height: 1.05; }
+.lion-rival small { font-size: 0.5em; }
+.lion-rival span { display: block; margin-top: 3px; color: var(--ink); font-weight: 600; }
+.lion-invite-note { max-width: 46ch; color: var(--mist); font-size: 15px; }
+
+.lion-versus { text-align: center; }
+.lion-versus h2 { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 34px; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.lion-versus[data-verdict="won"] h2 { color: var(--gold); }
+.lion-versus > p { margin-top: 6px; color: var(--mist); }
+.lion-versus ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.lion-versus li { position: relative; display: grid; justify-items: center; align-content: end; border-radius: 20px; background: rgb(255 255 255 / 0.05); padding: 12px 8px 14px; }
+.lion-versus li[data-best="true"] { box-shadow: inset 0 0 0 2px var(--gold); background: rgb(255 202 92 / 0.12); }
+.lion-versus li img { width: 104px; height: 104px; }
+.lion-versus li:not([data-best="true"]) img { scale: 0.86; }
+.lion-versus li[data-who="them"] img { transform: scaleX(-1); }
+.lion-versus li span { max-width: 100%; margin-top: 4px; overflow: hidden; color: var(--mist); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.lion-versus li[data-who="them"] span { color: var(--ghost); }
+.lion-versus li b { font-family: "Bricolage Grotesque Variable", "Be Vietnam Pro", sans-serif; font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.lion-versus svg { position: absolute; top: 4px; left: calc(50% - 62px); width: 46px; fill: #ffd426; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.5)); animation: lion-bloom 700ms 350ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.lion-versus li[data-who="them"] svg { left: calc(50% + 16px); }
+.lion-versus .heart { fill: #e2660f; }
+@keyframes lion-bloom { from { opacity: 0; transform: scale(0) rotate(-140deg); } }
+/* The points already stand under the two lions. */
+.lion .game-panel:has(.lion-versus) .game-points,
+.lion .game-panel:has(.lion-versus) .game-points + p:not([role]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.lion-compare { width: 100%; margin-top: 0; border-collapse: collapse; font-size: 16px; }
+.lion-compare th,
+.lion-compare td { border-bottom: 1px solid rgb(243 239 227 / 0.13); padding: 8px 0; text-align: right; }
+.lion-compare th { color: var(--mist); font-weight: 500; }
+.lion-compare thead th { max-width: 9ch; overflow: hidden; color: var(--ink); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.lion-compare thead th:last-child { color: var(--ghost); }
+.lion-compare tbody th { text-align: left; }
+.lion-compare td { width: 27%; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lion-compare td[data-best="true"] { color: var(--gold); font-weight: 800; }
+.lion-compare small { color: var(--mist); font-size: 0.72em; font-weight: 500; }
+.lion .game-side .lion-compare + .lion-wish { margin-top: 24px; }
+
+.lion-share { display: grid; gap: 12px; border-radius: 20px; background: rgb(255 255 255 / 0.06); padding: 18px 20px 20px; user-select: text; -webkit-user-select: text; }
+.lion-share h2 { font-size: 20px; font-weight: 700; line-height: 1.25; }
+.lion-share form { display: grid; gap: 8px; }
+.lion-share label { font-size: 15px; font-weight: 600; }
+.lion-share input { width: 100%; min-height: 50px; border: 1.5px solid rgb(243 239 227 / 0.4); border-radius: 14px; background: rgb(0 0 0 / 0.3); padding: 0 16px; color: var(--ink); font-size: 17px; }
+.lion-share input:focus { border-color: var(--accent); outline: none; }
+.lion-share .lion-link { color: var(--mist); font-size: 14px; }
+.lion-share-small { color: var(--mist); font-size: 14px; }
+.lion-share-small[data-bad="true"] { color: #ffb4a4; font-weight: 600; }
+.lion-share blockquote { border-radius: 4px 18px 18px; background: var(--ghost); padding: 11px 16px 12px; color: #08302f; font-weight: 600; }
+.lion-share-buttons,
+.lion-share figcaption { display: flex; flex-wrap: wrap; gap: 10px; }
+.lion-share-buttons > *,
+.lion-share figcaption > * { flex: 1 1 auto; }
+.lion-share figure { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 16px; }
+.lion-share figure img { width: 120px; height: auto; border-radius: 8px; }
+
 @media (min-width: 1000px) {
   .lion-side { position: absolute; top: 84px; right: max(30px, env(safe-area-inset-right)); width: 320px; }
 }
@@ -173,7 +245,7 @@
 @media (max-width: 767px) {
   .lion .game-score { font-size: 38px; }
   .lion .game-next { max-width: 20ch; font-size: 13px; line-height: 1.3; }
-  .lion-status { width: 150px; }
+  .lion-status { display: flex; flex-direction: column; width: 150px; }
   .lion-stage { font-size: 16px; }
   .lion-status > div { position: relative; flex-direction: column; gap: 7px; }
   .lion-guard { position: absolute; top: -5px; left: calc(50% + 42px); width: 30px; height: 30px; }
@@ -188,9 +260,24 @@
   .lion-notice { top: calc(196px + env(safe-area-inset-top)); }
   .lion .ticket-rail { margin-top: 24px; } /* under the drum */
   .lion-wish p { font-size: 22px; }
+  .lion-goal { font-size: 14px; }
+  .lion-lead { order: 1; margin-top: 8px; font-size: 13px; padding-inline: 10px; } /* under the drum, clear of the combo */
+  .lion-notice[data-tone="ghost"] { font-size: 19px; }
+  .lion-versus h2 { font-size: 30px; }
+  .lion-versus li img { width: 92px; height: 92px; }
+  .lion-versus li b { font-size: 32px; }
   .lion-facts { column-gap: 18px; }
   .lion-facts dt { font-size: 14px; }
   .lion-facts div { gap: 6px; }
+}
+/* Upright, a friend's challenge keeps the two lions free between the title and the words. */
+@media (max-width: 767px) and (min-height: 560px) {
+  .lion-invite .game-title { font-size: 42px; }
+  .lion-invite-end { margin-top: auto; gap: 14px; }
+  .lion-invite .game-go { width: 100%; }
+  .lion-rival { width: 100%; }
+  .lion-rival img { width: 84px; height: 84px; }
+  .lion-rival b { font-size: 38px; }
 }
 /* Phones held upright: the name, then the lion itself, then what can be won and the drum. The rest is a scroll away. */
 @media (max-width: 767px) and (min-height: 560px) {
