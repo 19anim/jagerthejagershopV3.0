@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePageHead } from "../hooks/usePageHead.hook";
+import { overviewTexts } from "../utils/overview/texts";
 
 const translations = {
   vi: {
+    ...overviewTexts.vi,
     home: "Trang chủ",
     mainMenu: "Menu chính",
     adminShort: "Quản trị",
@@ -773,6 +775,7 @@ const translations = {
     adminGameLoadFailed: "Không tải được cài đặt game.",
   },
   en: {
+    ...overviewTexts.en,
     home: "Home",
     mainMenu: "Main menu",
     adminShort: "Admin",
