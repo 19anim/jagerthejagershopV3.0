@@ -7,8 +7,9 @@ import { useLocale } from "../../context/locale.context";
 import { artOf } from "../../utils/card/art";
 import { DESIGNS, LIMITS, WISHES, cardYear } from "../../utils/card/card";
 
-// Where the buyer writes the card, next to the card as it will look. `gift` is the draft.
-const CardMaker = ({ gift, onChange }) => {
+// Where the card is written, next to the card as it will look. `gift` is the draft. `isFree`: without an order, so
+// there is nobody to call.
+const CardMaker = ({ gift, onChange, isFree = false }) => {
   const { t } = useLocale();
   const [isTrying, setIsTrying] = useState(false);
   const change = (fields) => onChange({ ...gift, ...fields });
@@ -27,7 +28,7 @@ const CardMaker = ({ gift, onChange }) => {
   }, [isTrying]);
 
   return (
-    <div className="card-maker mt-6">
+    <div className={`card-maker ${isFree ? "" : "mt-6"}`}>
       <div className="grid min-w-0 content-start gap-6">
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-soft">{t("cardDesign")}</legend>
@@ -58,10 +59,10 @@ const CardMaker = ({ gift, onChange }) => {
           </label>
           <textarea id="card-wish" className="field block w-full !py-3" rows="4" maxLength={LIMITS.wish} value={gift.wish} placeholder={t("cardWishPlaceholder")} onChange={({ target }) => change({ wish: target.value })} />
         </div>
-        <div>
+        {!isFree && <div>
           <FloattingInput labelName={t("cardPhoneLabel")} inputOption={{ type: "tel", name: "cardPhone", autoComplete: "tel", value: gift.phone, onChange: ({ target }) => change({ phone: target.value }) }} />
           <p className="mt-2 text-sm text-soft">{t("cardPhoneHelp")}</p>
-        </div>
+        </div>}
       </div>
       <div className="grid content-start justify-items-center gap-4">
         <CardFace card={card} />

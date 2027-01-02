@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CardFace from "./card-face.component";
+import CardReport from "./card-report.component";
 import { useLocale } from "../../context/locale.context";
 import { SEAL, artOf, viewOf } from "../../utils/card/art";
-import { isCalm, isNight, nameSize } from "../../utils/card/card";
+import { isCalm, isCardSeason, isNight, nameSize } from "../../utils/card/card";
 import { createSky } from "../../utils/card/sky";
 import { startMusic, stopMusic } from "../../utils/card/sound";
 import { isMuted, setMuted } from "../../utils/game/sound";
 import { playLion } from "../../utils/lion/sound";
 
 // The whole moment: a closed envelope in a place in the south at Tết, which opens at a touch. `onClose` is there when
-// the buyer tries the card before ordering, and takes the place of the line that leads to the shop.
-const CardScene = ({ card, onClose }) => {
+// the writer tries the card, and takes the place of the lines that lead to the shop. `reportKey`: a card made without an order.
+const CardScene = ({ card, onClose, reportKey }) => {
   const { t, localize } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [round, setRound] = useState(0);
@@ -66,7 +67,7 @@ const CardScene = ({ card, onClose }) => {
 
   const { design, to } = card, art = artOf(design), view = viewOf(design, night);
   return (
-    <div className="card-scene" data-design={design} data-open={isOpen} data-try={Boolean(onClose)}>
+    <div className="card-scene" data-design={design} data-open={isOpen} data-report={Boolean(reportKey)}>
       <picture>
         <source media="(max-aspect-ratio: 1/1)" srcSet={view.tall} />
         <img key={view.wide} className="card-view" src={view.wide} alt="" />
@@ -91,12 +92,18 @@ const CardScene = ({ card, onClose }) => {
       {!isOpen && <p className="card-hint" aria-hidden="true">{t("cardHint")}</p>}
       {isOpen && (
         <div className="card-end">
-          <button type="button" className="card-again" onClick={again}><ion-icon name="refresh-outline"></ion-icon>{t("cardAgain")}</button>
+          <div>
+            <button type="button" className="card-again" onClick={again}><ion-icon name="refresh-outline"></ion-icon>{t("cardAgain")}</button>
+            {!onClose && isCardSeason() && <Link className="card-again" to={localize("/thiep")}>{t("cardReturn")}</Link>}
+          </div>
           {!onClose && (
             <p>
               <Link to={localize()}>{t("cardShop")}</Link>
               <span>{t("responsible")}</span>
             </p>
+          )}
+          {reportKey && !onClose && (
+            <div className="card-report"><CardReport cardKey={reportKey} /></div>
           )}
         </div>
       )}

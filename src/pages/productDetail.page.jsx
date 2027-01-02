@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import AddButton from "../components/add-button/add-button.component";
+import GiftHint from "../components/card/gift-hint.component";
 import GameInvite from "../components/game/game-invite.component";
 import LoadingSpinner from "../components/loading-spinner/loading-spinner.component";
 import ProductCard from "../components/productCard/productCard.component";
@@ -95,6 +96,7 @@ const ProductDetailPage = () => {
             <ShareButton title={`${productTitle(product)} ${product.vol || ""}`.trim()} path={getProductDetailPath(product)} />
           </div>
           <ScheduleNotice className="mt-6 max-w-[65ch]" />
+          <GiftHint className="mt-4 max-w-[65ch]" />
           <GameInvite />
           {(detail.descriptionTitle || detail.description) && (
             <div className="mt-9 max-w-[65ch] border-t border-edge pt-7">

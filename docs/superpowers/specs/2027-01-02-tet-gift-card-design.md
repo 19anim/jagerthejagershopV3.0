@@ -43,3 +43,13 @@ Hoa mai vẽ cánh tròn, không khuyết đầu cánh như hoa anh đào. Chữ
 ## Chưa làm
 - Sửa thiệp sau khi đặt. Tin Telegram đã gửi thì không đổi theo, nên cần một cách báo lại cho shop.
 - Gói quà có phí.
+
+## Bổ sung: thiệp miễn phí cho mọi người
+
+Chủ shop muốn người không đặt hàng cũng gửi được thiệp. Trang `/vi/thiep` (có trên Google) là nơi viết, lối vào ở trang chủ, trang sản phẩm và cuối mỗi tấm thiệp.
+
+- Cùng ba mẫu, cùng kiểu link với thiệp của đơn quà. Viết xong, chọn "Chọn quà" thì tấm thiệp có sẵn ở trang đặt hàng.
+- Thiệp nằm ở bảng `cards`, tự xóa hai tháng sau Tết. Thiệp của đơn hàng nằm trong đơn như trước.
+- Vì ai cũng viết được dưới tên shop: không nhận link và số điện thoại, mỗi địa chỉ mạng 15 tấm một giờ, cả web 600 tấm một giờ.
+- Người nhận báo xấu được. Lần đầu shop nhận tin Telegram, đủ 3 người thì web tự gỡ. Shop xem ở `/admin/cards`; trang này chỉ hiện thiệp bị báo, hoặc thiệp mà shop có link, không cho đọc thư của mọi người.
+- Link thiệp đã viết được nhớ trên máy của người viết.

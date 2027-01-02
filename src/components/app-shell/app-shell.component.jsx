@@ -5,15 +5,19 @@ import GamePopup from "../game/game-popup.component";
 import App from "../../App.jsx";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
 
-// The 3D shop (in 3D mode or by a direct link) , the mini game and the cards fill the viewport with no
-// navbar/footer; otherwise the usual navbar + footer wrap the routed content.
+// The 3D shop (in 3D mode or by a direct link), the mini game and an opened card fill the viewport. In 3D mode the
+// other pages have no navbar/footer either, but they scroll: the checkout is longer than a screen. Otherwise, and
+// always where a card is made, the usual navbar + footer wrap the routed content.
 const AppShell = () => {
   const { mode } = useShopMode();
   const { pathname } = useLocation();
 
-  if (mode === SHOP_MODE.THREE_D || /^\/(vi|en)\/(shop3d|game|thiep)/.test(pathname)) {
+  const fillsScreen = /^\/(vi|en)\/(shop3d|game|thiep\/[^/]+)/.test(pathname);
+  const isCardMaker = /^\/(vi|en)\/thiep\/?$/.test(pathname);
+
+  if (fillsScreen || (mode === SHOP_MODE.THREE_D && !isCardMaker)) {
     return (
-      <main className="h-screen w-screen overflow-hidden">
+      <main className={`h-screen w-screen ${fillsScreen ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}>
         <App />
       </main>
     );

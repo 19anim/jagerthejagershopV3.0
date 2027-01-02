@@ -29,7 +29,7 @@ describe("the gift of an order", () => {
 describe("the card", () => {
   it("has an address of its own in both languages", () => {
     expect(cardPath("en", "abc")).toBe("/en/thiep/abc");
-    expect(["/vi/thiep/abc", "/en/thiep/abc", "/vi/thiep", "/vi", "/vi/thiepx", "/vi/order/thiep"].map(isCardPage)).toEqual([true, true, true, false, false, false]);
+    expect(["/vi/thiep/abc", "/en/thiep/abc", "/vi/thiep", "/vi", "/vi/thiepx", "/vi/order/thiep"].map(isCardPage)).toEqual([true, true, false, false, false, false]);
   });
   it("writes a long wish, long names and capitals smaller", () => {
     const size = (wish, name = "An") => wishSize({ to: name, from: name, wish });

@@ -6,8 +6,8 @@ import "@fontsource/charm/latin-700.css";
 import "@fontsource/charm/latin-ext-700.css";
 import "@fontsource/charm/vietnamese-700.css";
 
-// After ordering: the link of the card and a picture with its code, to send by Zalo or Messenger.
-const CardShare = ({ gift }) => {
+// After ordering, or after making a card without an order (`isFree`): the link of the card and a picture with its code, to send by Zalo or Messenger.
+const CardShare = ({ gift, isFree = false }) => {
   const { locale, t } = useLocale();
   const canvas = useRef(null);
   const [isCopied, setIsCopied] = useState(false);
@@ -33,7 +33,7 @@ const CardShare = ({ gift }) => {
     <section id="thiep" className="brand-panel grid min-w-0 scroll-mt-28 gap-7 p-6 md:grid-cols-[1fr_220px] md:p-10">
       <div className="min-w-0">
         <h2 className="font-heading text-2xl font-bold md:text-3xl">{t("cardShareTitle").replace("{name}", to)}</h2>
-        <p className="mt-2 max-w-[52ch] text-soft">{t("cardShareBody")}</p>
+        <p className="mt-2 max-w-[52ch] text-soft">{t(isFree ? "cardShareFree" : "cardShareBody")}</p>
         <label className="mt-6 block text-sm text-soft" htmlFor="card-link">{t("cardLink")}</label>
         <input id="card-link" className="field mt-2 w-full text-base" readOnly value={url} onFocus={({ target }) => target.select()} />
         <div className="mt-4 flex flex-wrap gap-3">

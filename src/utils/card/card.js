@@ -24,7 +24,7 @@ export const cardProblem = ({ to, from, wish, design, phone }) => {
 export const toGift = ({ isOn, to, from, wish, design, phone } = {}) => (isOn ? { to: clean(to), from: clean(from), wish: wishLines(wish).join("\n"), design, ...(clean(phone) && { phone: clean(phone) }) } : undefined);
 
 export const cardPath = (locale, key) => `/${locale}/thiep/${key}`;
-export const isCardPage = (pathname) => /^\/(vi|en)\/thiep(\/|$)/.test(pathname);
+export const isCardPage = (pathname) => /^\/(vi|en)\/thiep\/[^/]+/.test(pathname);
 
 // ---- how large the words may be, in hundredths of the width of the card
 const ROOM = { wide: 76, high: 77 }; // for the names and the wish together

@@ -15,6 +15,7 @@ import LoadingSpinner from "./components/loading-spinner/loading-spinner.compone
 const Shop3DPage = lazy(() => import("./pages/shop3d.page"));
 const GamePage = lazy(() => import("./pages/game.page"));
 const CardPage = lazy(() => import("./pages/card.page"));
+const MakeCardPage = lazy(() => import("./pages/makeCard.page"));
 
 // Routes that stay reachable while 3D mode is active (the shop itself, the
 // checkout reached from the cashier and the order it leads to, auth/user for login-gated
@@ -57,6 +58,14 @@ const LocalizedRoutes = () => {
         element={
           <Suspense fallback={<LoadingSpinner />}>
             <GamePage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="thiep"
+        element={
+          <Suspense fallback={<LoadingSpinner />}>
+            <MakeCardPage />
           </Suspense>
         }
       />

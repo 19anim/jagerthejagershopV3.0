@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CardPage from "./card.page";
 import AgeGate from "../components/age-gate/age-gate.component";
 import { LocaleProvider } from "../context/locale.context";
-import { orderApi } from "../services/order.api";
+import { cardApi } from "../services/card.api";
 import { startMusic, stopMusic } from "../utils/card/sound";
 
-vi.mock("../services/order.api", () => ({ orderApi: { card: vi.fn() } }));
+vi.mock("../services/card.api", () => ({ cardApi: { open: vi.fn(), report: vi.fn() } }));
 vi.mock("../utils/card/sound", () => ({ startMusic: vi.fn(), stopMusic: vi.fn() }));
 vi.mock("../utils/lion/sound", () => ({ playLion: vi.fn() }));
 
@@ -24,13 +24,13 @@ describe("CardPage", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
-    orderApi.card.mockReset().mockResolvedValue(card);
+    cardApi.open.mockReset().mockResolvedValue(card);
   });
 
   it("is a closed envelope first, and shows the wish after a touch", async () => {
     open();
     const envelope = await screen.findByRole("button", { name: "Mở thiệp gửi Dì Bảy" });
-    expect(orderApi.card).toHaveBeenCalledWith(KEY);
+    expect(cardApi.open).toHaveBeenCalledWith(KEY);
     expect(screen.queryByRole("article")).toBeNull();
     expect(startMusic).not.toHaveBeenCalled();
     fireEvent.click(envelope);
@@ -75,21 +75,39 @@ describe("CardPage", () => {
   });
 
   it("opens with a design that this site does not know", async () => {
-    orderApi.card.mockResolvedValue({ ...card, design: "later" });
+    cardApi.open.mockResolvedValue({ ...card, design: "later" });
     open();
     expect(await screen.findByRole("button", { name: /Mở thiệp/ })).toBeInTheDocument();
   });
 
   it("says so when there is no such card, and offers another try when the server does not answer", async () => {
-    orderApi.card.mockRejectedValueOnce({ response: { status: 404 } });
+    cardApi.open.mockRejectedValueOnce({ response: { status: 404 } });
     const { unmount } = open();
     expect(await screen.findByText("Không tìm thấy tấm thiệp này")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
     unmount();
-    orderApi.card.mockRejectedValueOnce(new Error("offline"));
+    cardApi.open.mockRejectedValueOnce(new Error("offline"));
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Mở thiệp/ })).toBeInTheDocument());
     await act(async () => {});
+  });
+
+  it("can be reported when it came without an order", async () => {
+    const { unmount } = open();
+    fireEvent.click(await screen.findByRole("button", { name: /Mở thiệp/ }));
+    expect(screen.queryByRole("button", { name: "Báo thiệp xấu" })).toBeNull();
+    unmount();
+    cardApi.open.mockResolvedValue({ ...card, isFree: true });
+    cardApi.report.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ ok: true });
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /Mở thiệp/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Báo thiệp xấu" }));
+    expect(cardApi.report).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Báo cho shop" }));
+    expect(await screen.findByText(/Chưa báo được/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Báo cho shop" }));
+    expect(await screen.findByText("Shop đã nhận, cảm ơn bạn.")).toBeInTheDocument();
+    expect(cardApi.report).toHaveBeenLastCalledWith(KEY);
   });
 });
