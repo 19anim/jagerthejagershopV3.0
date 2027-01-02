@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import GameFacts from "../components/admin-overview/game-facts.component";
 import Sales from "../components/admin-overview/sales.component";
-import Todo from "../components/admin-overview/todo.component";
+import Todo, { Due } from "../components/admin-overview/todo.component";
 import "../components/admin-overview/overview.css";
 import { useLocale } from "../context/locale.context";
 import { overviewApi } from "../services/overview.api";
@@ -77,6 +77,7 @@ const AdminOverviewPage = () => {
       )}
       {data && (
         <div className="grid gap-5">
+          {data.todo.due?.length > 0 && <Due due={data.todo.due} />}
           <Todo todo={data.todo} now={new Date(data.now)} />
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <h2 className="font-heading text-3xl font-bold">{t("ovSales")}</h2>

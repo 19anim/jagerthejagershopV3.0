@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useLocale } from "../../context/locale.context";
 import { clock, dayMonth, fill, fullDate, money, span } from "../../utils/overview/format";
+import { bookedText } from "../../utils/schedule/days";
 import { statusText } from "../../utils/order.utils";
 
 const areaText = ({ kind, name }, t) => ({ PLACE: name, TELEGRAM: t("ovFromTelegram"), UNKNOWN: t("ovUnknownArea") })[kind];
@@ -36,6 +37,30 @@ const OrderRow = ({ order, now, isOld }) => {
         <ion-icon class="ov-go" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
       </Link>
     </li>
+  );
+};
+
+// Orders for a day the buyer chose: today, tomorrow, and those whose day has passed. Only there when there are any.
+export const Due = ({ due }) => {
+  const { t, locale } = useLocale();
+  return (
+    <section aria-labelledby="ov-due" className="brand-panel min-w-0 p-5 md:p-7">
+      <h2 id="ov-due" className="ov-title">{t("ovDue")}<span className="ov-count">{due.length}</span></h2>
+      <ul className="ov-list">
+        {due.map(({ id, code, when, deliveryDay, status, area, pieces, isUrgent }) => (
+          <li key={id}>
+            <Link className="ov-row" to={`/admin/orders/${id}`} onClick={toTop}>
+              <span className="min-w-0">
+                <b>{t(`ovDue_${when}`)}: {bookedText(deliveryDay, t, locale)}</b>
+                <small>{[`#${code}`, statusText(status, t), areaText(area, t), fill(t("ovPieces"), { n: pieces })].map((fact) => fact.replaceAll(" ", "\u00a0")).join(" · ")}</small>
+              </span>
+              {isUrgent && <span className="ov-tag" data-level="urgent"><ion-icon name="alert-circle" aria-hidden="true"></ion-icon>{t("ovUrgent")}</span>}
+              <ion-icon class="ov-go" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 };
 

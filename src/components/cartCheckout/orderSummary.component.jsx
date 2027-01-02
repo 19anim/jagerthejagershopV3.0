@@ -9,6 +9,8 @@ import { useLocale } from "../../context/locale.context";
 import { apiUrl } from "../../utils/api.utils";
 import { clearGiftDraft, useGiftDraft } from "../../hooks/useGiftDraft.hook";
 import { cardProblem, isCardSeason, toGift } from "../../utils/card/card";
+import { useSchedule } from "../../hooks/useSchedule.hook";
+import { bookedSlot, bookedText } from "../../utils/schedule/days";
 import { isPhone } from "../../utils/text.utils";
 import { trackingPath } from "../../utils/order.utils";
 import { formatPrice, getProductStock } from "../../utils/product.utils";
@@ -16,17 +18,20 @@ import { formatPrice, getProductStock } from "../../utils/product.utils";
 // What the order costs, and the one button that sends it. The website takes no payment: the order goes to the shop,
 // which calls the buyer.
 const OrderSummary = () => {
-  const { cartItems, setCartItems, refreshCartItemsWithProducts, setDelivery, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
+  const { cartItems, setCartItems, refreshCartItemsWithProducts, delivery, setDelivery, deliveryDay, setDeliveryDay, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
   const { userInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
   const { locale, t } = useLocale();
   const navigate = useNavigate();
   const [draft] = useGiftDraft();
+  const schedule = useSchedule();
+  const wantsDay = Boolean(deliveryDay) && Boolean(schedule?.enabled) && delivery.by === "GRAB";
+  const slot = wantsDay ? bookedSlot(schedule, deliveryDay) : null;
   const gift = isCardSeason() ? toGift(draft) : undefined;
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
-  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired") || (gift && cardProblem(gift));
+  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired") || (wantsDay && !slot && "dayRequired") || (gift && cardProblem(gift));
   const canPlaceOrder = cartItems.length > 0 && !missing;
 
   const sendOrder = async () => {
@@ -37,12 +42,13 @@ const OrderSummary = () => {
       if (refreshCartItemsWithProducts(products.map(({ data }) => data)) > 0) return setErrorMessage(t("cartRevalidated"));
       const { data } = await axios.post(
         apiUrl("/api/orders/placeOrder"),
-        { order: { userInfor, items: cartItems, total: total.toLocaleString(), deliveryQuote, voucherId: voucher?._id, gift } },
+        { order: { userInfor, items: cartItems, total: total.toLocaleString(), deliveryQuote, voucherId: voucher?._id, gift, deliveryDay: slot || undefined } },
         { withCredentials: true }
       );
       setCartItems([]);
       clearGiftDraft();
       setDelivery();
+      setDeliveryDay(null);
       if (isLoggedIn) updateUserInfor(userInfor, false); // the next order starts with this address
       return navigate(trackingPath(locale, data.trackingKey), { replace: true, state: { isNew: true } });
     } catch (error) {
@@ -69,6 +75,12 @@ const OrderSummary = () => {
             {isDeliveryPending ? t("deliveryFeeLater") : deliveryQuote ? formatPrice(deliveryPrice) : "-"}
           </p>
         </div>
+        {slot && (
+          <div className="flex justify-between gap-4">
+            <p className="flex-none">{t("dayBooked")}</p>
+            <p className="text-right">{bookedText(slot, t, locale)}</p>
+          </div>
+        )}
         {voucher?.discount > 0 && (
           <div className="flex justify-between">
             <p>{t("voucherOff")}</p>

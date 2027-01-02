@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AdminProtectedRoutes from "../components/adminProtectedRoutes/adminProtectedRoutes.component";
@@ -79,6 +79,24 @@ describe("AdminOverviewPage", () => {
     await open("/admin", { isAdmin: false, isAuthLoading: false });
     expect(screen.getByText("outside")).toBeInTheDocument();
     expect(overviewApi.get).not.toHaveBeenCalled();
+  });
+
+  it("shows the orders for today and tomorrow first, and nothing of them without any", async () => {
+    const slot = { part: "morning", from: 8, until: 12 };
+    const due = [
+      order("fff666", { when: "LATE", isUrgent: true, status: "CONFIRMED", deliveryDay: { day: "2027-01-01", ...slot } }),
+      order("aaa777", { when: "TOMORROW", status: "PAID", deliveryDay: { day: "2027-01-03", ...slot } }),
+    ];
+    overviewApi.get.mockResolvedValue({ ...rich, todo: { ...rich.todo, due } });
+    await open();
+    const part = within(await screen.findByRole("region", { name: /^Hẹn giao/ }));
+    expect(part.getByRole("link", { name: /Trễ hẹn: Thứ Sáu 1\/1, buổi sáng \(8h đến 12h\).*Gấp/ })).toHaveAttribute("href", "/admin/orders/fff666");
+    expect(part.getByRole("link", { name: /Ngày mai: Chủ Nhật 3\/1/ })).toBeInTheDocument();
+    cleanup();
+    overviewApi.get.mockResolvedValue(rich);
+    await open();
+    await screen.findByText("Cần làm ngay");
+    expect(screen.queryByRole("region", { name: /^Hẹn giao/ })).toBeNull();
   });
 
   it("says why each order waits and leads to it", async () => {

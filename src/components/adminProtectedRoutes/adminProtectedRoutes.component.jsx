@@ -14,6 +14,7 @@ import AdminGamePage from "../../pages/adminGame.page";
 import AdminDeliveryPage from "../../pages/adminDelivery.page";
 import LoadingSpinner from "../loading-spinner/loading-spinner.component";
 
+const AdminSchedulePage = lazy(() => import("../../pages/adminSchedule.page"));
 const AdminOverviewPage = lazy(() => import("../../pages/adminOverview.page"));
 
 const AdminProtectedRoutes = () => {
@@ -35,6 +36,7 @@ const AdminProtectedRoutes = () => {
       <Route path="/assets" element={<AdminAssetsPage />} />
       <Route path="/game" element={<AdminGamePage />} />
       <Route path="/delivery" element={<AdminDeliveryPage />} />
+      <Route path="/schedule" element={<Suspense fallback={<LoadingSpinner />}><AdminSchedulePage /></Suspense>} />
       <Route path="/orders" element={<AdminOrdersList />}/>
       <Route path="/orders/:orderId" element={<OrderDetail />}/>
     </Routes>
