@@ -143,7 +143,7 @@ const AdminProductForm = ({ initialProduct, categories, endpoint, method, submit
       <label className="flex flex-col gap-2 md:col-span-2">
         <span className="text-sm font-medium text-soft">{t("productImage")}</span>
         <div className="flex flex-wrap items-center gap-3">
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} required={!initialProduct && !assetId} />
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} />
           <button type="button" className="brand-button-outline" onClick={() => setIsPickerOpen(true)}>{t("assetPicker")}</button>
         </div>
       </label>
