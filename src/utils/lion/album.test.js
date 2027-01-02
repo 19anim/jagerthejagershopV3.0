@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { GOLD_JUMP, TEAL_ENVELOPES, addClimb, daysToTet, readAlbum, saveAlbum } from "./album";
+import { GOLD_JUMP, TEAL_ENVELOPES, addClimb, daysToTet, keepClimb, readAlbum, readClimb, saveAlbum } from "./album";
 
 describe("what the browser remembers about the climbs", () => {
   beforeEach(() => localStorage.clear());
@@ -20,6 +20,21 @@ describe("what the browser remembers about the climbs", () => {
     expect(addClimb({ score: 1, jump: GOLD_JUMP, envelopes: 0, day: 1 }).opened).toEqual(["gold"]);
     expect(addClimb({ score: 1, jump: GOLD_JUMP, envelopes: TEAL_ENVELOPES, day: 1 }).opened).toEqual(["teal"]);
     expect(addClimb({ score: 1, jump: GOLD_JUMP, envelopes: 9, day: 1 }).opened).toEqual([]);
+  });
+
+  it("keeps the best climb of today whole, and forgets it tomorrow or when it is broken", () => {
+    const climb = { seed: 7, presses: [5, 131], score: 900, jump: 14, ending: "fell", skin: "red" };
+    expect(readClimb()).toBeNull();
+    keepClimb({ ...climb, score: 0 });
+    expect(readClimb()).toBeNull();
+    keepClimb(climb);
+    keepClimb({ ...climb, score: 500 });
+    expect(readClimb()).toEqual(climb);
+    const saved = JSON.parse(localStorage.getItem("lion_climb"));
+    [{ day: saved.day - 1 }, { presses: [9, 5] }, { seed: "7" }, { skin: "pink" }].forEach((change) => {
+      localStorage.setItem("lion_climb", JSON.stringify({ ...saved, ...change }));
+      expect(readClimb()).toBeNull();
+    });
   });
 
   it("does not trust what is stored", () => {

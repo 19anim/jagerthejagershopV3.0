@@ -9,6 +9,8 @@ Chủ shop cho tự chọn và tự đưa lên web (02/01/2027). Nối tiếp `2
 4. Vượt lên trước bóng và vượt điểm của bạn mình đều có pháo hoa và lời báo.
 5. Màn kết quả so hai lượt leo. "Thách lại" gửi link theo chiều ngược lại. Có ảnh kết quả để lưu hoặc gửi.
 
+Màn bắt đầu cũng có chỗ thách: chưa leo thì có một câu chỉ cách, leo rồi thì có nút "Thách bạn bè" gửi lượt hay nhất hôm nay (lưu trong trình duyệt, qua ngày là bỏ).
+
 Thắng thua tính theo điểm. Ai đang dẫn trên đường tính theo số cột.
 
 ## Bóng lân
@@ -39,4 +41,4 @@ Vẽ bằng canvas trên máy người chơi (1080 x 1350, khoảng 210 KB): lâ
 - Tốc độ vẽ tối đa khi không có bóng và có bóng: bản đủ 1280 x 800 là 182 và 134 hình mỗi giây, bản nhẹ 375 x 812 là 230 và 213. Đo trên máy tính, chưa đo trên điện thoại thật.
 
 ## Nhiệm vụ trong ngày
-Làm sau khi phần thách đấu đã chạy trên web, chỉ khi màn hình chờ còn chỗ.
+Không làm: trên điện thoại, màn bắt đầu đã dài hơn một màn hình.

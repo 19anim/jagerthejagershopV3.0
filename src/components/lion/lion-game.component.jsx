@@ -19,7 +19,7 @@ import { gameApi } from "../../services/game.api";
 import { fillTickets, rewardText, rewardValue } from "../../utils/game/rewards";
 import { isMuted, setMuted } from "../../utils/game/sound";
 import { PARAM, withName } from "../../utils/lion/challenge";
-import { addClimb, daysToTet, isCalm, readAlbum, saveAlbum } from "../../utils/lion/album";
+import { addClimb, daysToTet, isCalm, keepClimb, readAlbum, readClimb, saveAlbum } from "../../utils/lion/album";
 import { CLIMB_TAPS, JUMPS, LEFT, LIVES, PARTY_AT, PARTY_JUMPS, PLUCKS, RIGHT, STAGES, dayOf, seedOfDay, sinkLeft, stageOf, targetOf, wouldHit } from "../../utils/lion/engine";
 import { playLion } from "../../utils/lion/sound";
 import { isWebGLAvailable } from "../../utils/webgl.utils";
@@ -192,6 +192,7 @@ const LionGame = ({ onBusy }) => {
   const onOver = (climb) => {
     const { album: next, isBest, opened } = addClimb({ ...climb, day: isOld ? 0 : dayOf() });
     setAlbum(next);
+    if (!isOld) keepClimb({ ...climb, seed: run.seed, skin: album.skin });
     finish({ ...climb, seed: run.seed, skin: album.skin, rival, isBest, opened, wish: Math.floor(Math.random() * WISHES) });
     showResult();
   };
@@ -237,6 +238,7 @@ const LionGame = ({ onBusy }) => {
 
   const { ending, jump = 0, perfects, bestCombo, envelopes, dodged, plucks, opened } = outcome || {};
   const versus = outcome?.rival; // the friend this climb was against
+  const best = screen === "menu" ? readClimb() : null; // to dare a friend with
   const isAsked = ["loading", "ready", "failed"].includes(asked);
 
   return (
@@ -318,6 +320,10 @@ const LionGame = ({ onBusy }) => {
                   <button type="button" className="brand-button game-go" disabled={isStarting || !isReady} onClick={begin}>{t(isStarting || !isReady ? "gameStarting" : "lionStart")}</button>
                   {album.best > 0 && <p className="text-sm text-[var(--mist)]">{t("gameBest")} {album.best.toLocaleString("vi-VN")}</p>}
                 </div>
+                <section className="lion-menu-dare">
+                  {best ? <LionShare climb={best} /> : null}
+                  <p>{best ? t("lionDareToday").replace("{points}", best.score.toLocaleString("vi-VN")) : t("lionDareHow")}</p>
+                </section>
                 <LionSkins album={album} onChoose={(skin) => setAlbum(saveAlbum({ skin }))} />
                 <label className="night-calm lion-calm">
                   <input type="checkbox" role="switch" className="size-5 flex-none accent-mainOrange" checked={calm} onChange={(event) => setAlbum(saveAlbum({ calm: event.target.checked }))} />
