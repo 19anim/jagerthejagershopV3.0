@@ -15,6 +15,7 @@ import {
 } from "./engine";
 import { createExtras } from "./extras";
 import { createLion } from "./figure";
+import { createGhost } from "./ghost";
 import { createMaterials, loadSheets } from "./surfaces";
 import { createWorld } from "./world";
 
@@ -38,8 +39,8 @@ const loadModel = (url) => {
   });
   return kept[url];
 };
-/** Everything the stage is made of. A small device gets smaller pictures. */
-export const loadLion = async ({ low = false } = {}) => {
+/** Everything the stage is made of. A small device gets smaller pictures. `withGhost`: a friend's lion too. */
+export const loadLion = async ({ low = false, withGhost = false } = {}) => {
   const key = low ? "small" : "large";
   kept[key] ||= loadSheets(Object.fromEntries(Object.entries(SHEETS).map(([name, { relief, ...rest }]) => [
     name, { ...rest, colour: pictureOf(low ? `${name}-small` : name), relief: relief && !low ? pictureOf(`${name}-relief`) : null },
@@ -47,11 +48,11 @@ export const loadLion = async ({ low = false } = {}) => {
     delete kept[key];
     throw error;
   });
-  const [lion, sheets, ...kits] = await Promise.all([loadModel(modelOf(low ? "lion-small" : "lion")), kept[key], ...KITS.map((name) => loadModel(modelOf(name)))]);
+  const [lion, small, sheets, ...kits] = await Promise.all([loadModel(modelOf(low ? "lion-small" : "lion")), withGhost ? loadModel(modelOf("lion-small")) : null, kept[key], ...KITS.map((name) => loadModel(modelOf(name)))]);
   await document.fonts?.ready;
   const found = {};
   KITS.forEach((kit, i) => kits[i].children.forEach((one) => { found[`${kit}/${one.name}`] = one; }));
-  return { lion, sheets, parts: (name) => found[name] };
+  return { lion, ghost: small, sheets, parts: (name) => found[name] };
 };
 
 const canvasMap = (width, height, paint) => {
@@ -198,7 +199,7 @@ const createMark = (dot) => {
   return { root, main, far, bar, at, arc, geometry };
 };
 
-export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, calm, skin, words, play = () => {} }) => {
+export const createStage = (canvas, { lion: lionModel, ghost: ghostModel, parts, sheets }, { low, calm, skin, words, play = () => {} }) => {
   const renderer = new WebGLRenderer({ canvas, antialias: !low, powerPreference: "high-performance" });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = !low;
@@ -264,6 +265,9 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
   const closing = new Mesh(new RingGeometry(0.93, 1, 48), new MeshBasicMaterial({ color: "#ffe08a", transparent: true, toneMapped: false, depthTest: false, side: DoubleSide }));
   closing.renderOrder = 6;
   scene.add(closing);
+
+  // ---- a friend's lion
+  let ghost = null;
 
   // ---- one course at a time
   let seed = null, plan = null, world = null, posts = null, bags = [], banners = null, flag = null;
@@ -640,13 +644,21 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     lion.update(dt, time, { beat });
   };
 
+  // Which side the camera looks from changes slowly, so that no two stretches look the same.
+  const leanAt = (jump) => (frame.portrait ? 0.3 : 0.52) * Math.sin(0.9 + jump * 0.33);
+  const drawGhost = (rival, game, dt, time, beat) => {
+    if (!ghost) return;
+    // On the far side of the way; the earth god has the right one when he comes along.
+    const side = game && !game.guard && leanAt(game.jump) < 0 ? 1 : -1;
+    ghost.draw({ game: rival?.game, tick: rival?.tick, dt, time, beat, plan, player: game, side, narrow: frame.portrait, eye: camera.position });
+  };
+
   const drawCamera = (game, dt, time, shake) => {
     const isMenu = !game, isTop = isAtTop(game), { portrait, back, up } = frame;
     const ahead = game ? Math.min(JUMPS - 1, game.jump) : 0;
     const next = middleOf(ahead);
     const jump = game?.jump ?? 0;
-    // Which side it looks from changes slowly, so that no two stretches look the same.
-    const lean = isMenu ? 0 : (portrait ? 0.3 : 0.52) * Math.sin(0.9 + jump * 0.33);
+    const lean = isMenu ? 0 : leanAt(jump);
     seen.lean = damp(seen.lean, lean, 1.3, dt);
     seen.orbit = damp(seen.orbit, 0, 1.6, dt);
     const base = plan.steps[Math.max(0, Math.min(JUMPS, jump) - 1)].middle.turn;
@@ -700,6 +712,14 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     lay,
     plantFlag,
     recolour: lion.recolour,
+    /** The lion of a friend, { skin, name }, or null for nobody. */
+    invite: (friend) => {
+      ghost?.dispose();
+      ghost = friend && ghostModel ? createGhost(ghostModel, { ...friend, low, dot: softDot, high, font: `700 42px ${FONT}` }) : null;
+      if (!ghost) return;
+      scene.add(ghost.root);
+      renderer.compile(scene, camera);
+    },
     resize: () => {
       const { clientWidth: width, clientHeight: height } = canvas;
       if (!width || !height) return;
@@ -719,6 +739,7 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       [posts.start, ...posts.steps.flat()].forEach((post) => { post.drop = 0; post.swing = 1; });
       banners.open = 0;
       extras.restart();
+      ghost?.restart();
     },
     // Something happened in the rules; `time` is the clock of draw().
     hear: ({ type, isPerfect, combo, off, isGold, isHit }, game, time) => {
@@ -787,11 +808,17 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       } else if (type === "stage") {
         for (let i = 0; i < 2; i += 1) shell(time, true);
         seen.orbit = -0.55;
+      } else if (type === "pass" || type === "above" || type === "beaten") {
+        // ahead of the friend, in one way or another
+        const shells = { pass: 1, above: 2, beaten: 4 }[type];
+        for (let i = 0; i < shells; i += 1) shell(time, true);
+        effects.confetti(spot.copy(feet).setY(feet.y + 1.4), 40 * shells);
       } else if (type === "over") seen.endedAt = time;
       if (type === "hang") seen.off = game.flight.off;
     },
     // `game` null shows the lion dancing behind the menu. `beat` 0 to 1 is how hard the drum is hit now.
-    draw: ({ game, tick, time, dt, beat = 0, shake = 0 }) => {
+    // `rival` is { game, tick } of the friend's climb.
+    draw: ({ game, tick, time, dt, beat = 0, shake = 0, rival = null }) => {
       const jump = game?.jump ?? 0, stage = stageOf(Math.min(jump, JUMPS - 1));
       seen.jump = jump - 1;
       seen.stage = stage;
@@ -799,6 +826,7 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
       world.show(stage);
       drawPosts(game, tick, dt, time, jump);
       drawLion(game, tick, dt, time, beat);
+      drawGhost(rival, game, dt, time, beat);
       drawBags(game, tick, time, dt);
       drawMark(game, tick);
       extras.draw(game, tick, dt, time, { lion: lionAt, turn: Math.atan2(aim.x, aim.z), eye: camera.position, mouth: lion.mouth(mouth), narrow: frame.portrait });
@@ -869,6 +897,7 @@ export const createStage = (canvas, { lion: lionModel, parts, sheets }, { low, c
     },
     dispose: () => {
       clear();
+      ghost?.dispose();
       lion.dispose();
       extras.dispose();
       effects.dispose();

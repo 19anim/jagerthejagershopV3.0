@@ -36,7 +36,7 @@ export const saveAlbum = (change) => {
 
 export const isOpen = (skin, { far, envelopes }) => (skin === "gold" ? far >= GOLD_JUMP : skin === "teal" ? envelopes >= TEAL_ENVELOPES : true);
 
-// Writes a finished climb down. Returns the album with `isBest` and the lions it `opened`.
+// Writes a finished climb down; without a `day` it was not on today's posts. Returns the album with `isBest` and the lions it `opened`.
 export const addClimb = ({ score, jump, envelopes, dodged = 0, guests = 0, day }) => {
   const before = readAlbum();
   const album = saveAlbum({
@@ -45,8 +45,7 @@ export const addClimb = ({ score, jump, envelopes, dodged = 0, guests = 0, day }
     envelopes: before.envelopes + envelopes,
     dodges: before.dodges + dodged,
     guests: before.guests + guests,
-    day,
-    today: Math.max(before.day === day ? before.today : 0, jump),
+    ...(day && { day, today: Math.max(before.day === day ? before.today : 0, jump) }),
   });
   return { album, isBest: score > before.best, opened: SKIN_NAMES.filter((skin) => isOpen(skin, album) && !isOpen(skin, before)) };
 };
