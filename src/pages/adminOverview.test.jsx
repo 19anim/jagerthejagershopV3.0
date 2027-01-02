@@ -127,6 +127,18 @@ describe("AdminOverviewPage", () => {
     expect(screen.queryByText(/không đọc được tổng tiền/)).toBeNull();
   });
 
+  it("counts combos and quantity prices once an order used one", async () => {
+    await open();
+    await screen.findByText("1.290.000đ", { selector: ".ov-hero" });
+    expect(screen.queryByText("Combo và giá sỉ", { selector: "h3" })).toBeNull();
+    cleanup();
+    const offers = { orders: 2, money: 900000, discount: 120000, rows: [{ kind: "COMBO", name: "Quà biếu", times: 2, count: 3, discount: 90000 }, { kind: "QUANTITY", name: "Chai 1 lít", times: 1, count: 6, discount: 30000 }] };
+    overviewApi.get.mockResolvedValue({ ...rich, sales: { ...rich.sales, offers } });
+    await open();
+    expect(await screen.findByText("2 đơn có combo hoặc giá theo số lượng, tổng 900.000đ, shop giảm 120.000đ.")).toBeInTheDocument();
+    expect(screen.getByText("Combo Quà biếu").closest("li")).toHaveTextContent("3 bộ-90.000đ");
+  });
+
   it("reads the days with the arrow keys", async () => {
     await open();
     const chart = await screen.findByRole("group", { name: /Doanh số từng ngày/ });

@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import CartItem from "../cart-dropdown/cart-item.component";
 import EstimatedTransferFee from "./estimatedTransferFee.component";
+import { CartSuggestion } from "../offers/cart-offers.component";
 import GiftChoice from "../card/gift-choice.component";
 import ScheduleNotice from "../schedule/schedule-notice.component";
 import OrderSummary from "./orderSummary.component";
@@ -40,6 +41,7 @@ const CartCheckout = () => {
         </div>
         {state?.reorder && cartItems.length > 0 && <ReorderNote lines={state.reorder} />}
         {cartItems.length === 0 ? <p className="text-soft">{t("emptyCart")}</p> : <div>{cartItems.map((item) => <CartItem key={item._id} cartItem={item} size="large" />)}</div>}
+        <CartSuggestion className="mt-5" />
         <ScheduleNotice className="mt-6" />
       </div>
       {cartItems.length > 0 && <GiftChoice />}
