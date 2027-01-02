@@ -1,5 +1,5 @@
 import { CartContext } from "../../context/cart.context";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import VoucherPicker from "./voucherPicker.component";
 import Button from "../button/button.component";
@@ -29,6 +29,8 @@ const OrderSummary = () => {
   const gift = isCardSeason() ? toGift(draft) : undefined;
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  // Why an order was refused is over once the buyer has chosen another day or place.
+  useEffect(() => setErrorMessage(""), [deliveryDay, userInfor.city, userInfor.ward]);
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
   const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired") || (wantsDay && !slot && "dayRequired") || (gift && cardProblem(gift));

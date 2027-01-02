@@ -153,6 +153,7 @@ describe("the day at checkout", () => {
     expect(screen.getByText(/bạn chọn lại giúp shop/)).toBeInTheDocument();
     expect(orderButton()).toBeDisabled();
     fireEvent.click(radio("Thứ Tư 3/2"));
+    expect(screen.queryByText(/Vui lòng chọn ngày khác/)).toBeNull();
     expect(radio(/Buổi sáng/)).toBeChecked();
     expect(orderButton()).toBeEnabled();
   });
