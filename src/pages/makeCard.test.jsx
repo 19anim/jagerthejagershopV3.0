@@ -82,6 +82,7 @@ describe("a card without an order", () => {
   it("is offered on the home page and next to products only around Tết", () => {
     const { unmount } = open(<><CardBand /><GiftHint /></>, "/vi");
     expect(screen.getByRole("link", { name: "Viết thiệp" })).toHaveAttribute("href", "/vi/thiep");
+    expect(screen.getByText(/Lúc đặt hàng bạn cũng viết được thiệp gửi kèm/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Xem thiệp" })).toHaveAttribute("href", "/vi/thiep");
     unmount();
     vi.setSystemTime(Date.parse("2027-07-01T05:00:00Z"));
