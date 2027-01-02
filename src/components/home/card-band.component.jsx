@@ -21,6 +21,7 @@ const CardBand = () => {
           <h2 id="card-band-title" className="section-title">{t("cardMakeTitle")}</h2>
           <p>{t("cardBandBody")}</p>
           <Link className="brand-button" to={localize("/thiep")}>{t("cardBandGo")}</Link>
+          <p className="card-band-gift"><ion-icon name="gift-outline" aria-hidden="true"></ion-icon>{t("cardBandGift")}</p>
         </div>
         <div className="card-band-fan" aria-hidden="true">
           {["song", "lan", "mai"].map((design) => (

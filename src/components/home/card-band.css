@@ -4,6 +4,8 @@
 .card-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(11 7 16 / 0.94) 8%, rgb(11 7 16 / 0.72) 42%, rgb(11 7 16 / 0.12) 75%); }
 .card-band-inside { display: grid; align-items: center; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); min-height: 560px; padding-block: 56px; }
 .card-band-inside p { max-width: 40ch; margin: 16px 0 28px; color: #f0e2cc; font-size: 18px; }
+.card-band-inside .card-band-gift { display: flex; gap: 12px; margin: 28px 0 0; font-size: 16px; line-height: 1.6; }
+.card-band-gift ion-icon { flex: none; margin-top: 2px; font-size: 22px; }
 
 .card-band-fan { position: relative; height: 420px; }
 .card-band-fan span { position: absolute; top: 50%; left: 50%; width: 236px; filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.5)); transform: translate(-50%, -50%) translateX(var(--x, 0)) rotate(var(--turn, 0deg)) scale(var(--size, 1)); transition: transform 500ms var(--ease); }
@@ -16,7 +18,7 @@
 .card-band-fan img:nth-child(3) { position: absolute; top: 27.2%; left: 39.5%; width: 21%; }
 
 @media (max-width: 767px) {
-  .card-band::before { background: linear-gradient(rgb(11 7 16 / 0.92) 30%, rgb(11 7 16 / 0.5) 62%, rgb(11 7 16 / 0.1)); }
+  .card-band::before { background: linear-gradient(rgb(11 7 16 / 0.94) 38%, rgb(11 7 16 / 0.82) 52%, rgb(11 7 16 / 0.4) 68%, rgb(11 7 16 / 0.1)); }
   .card-band-inside { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 48px 40px; }
   .card-band-fan { height: 320px; }
   .card-band-fan span { width: 176px; }

@@ -30,9 +30,9 @@ const HomePage = () => {
     <>
       <ShopModeSelector />
       <Hero />
+      <CardBand />
       <GameBand />
       <CategoryTiles products={isLoading || hasError ? null : products} />
-      <CardBand />
       {hasError && <p role="alert" className="wrap pt-14 text-soft">{t("productsLoadFailed")}</p>}
       <HomeCombos />
       <BestSellers products={best} isLoading={isLoading} />
