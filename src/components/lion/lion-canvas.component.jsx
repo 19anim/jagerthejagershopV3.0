@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "../../context/locale.context";
-import { LEFT, NOTHING, RIGHT, TICKS_PER_SECOND, UP, createClimb, packInput, seedOfDay, step } from "../../utils/lion/engine";
+import { createRace } from "../../utils/lion/challenge";
+import { LEFT, NOTHING, RIGHT, TICKS_PER_SECOND, UP, createClimb, createReplay, packInput, seedOfDay, step } from "../../utils/lion/engine";
 import { drumNow, playLion, setBand, startBand, stopBand, strikeDrum } from "../../utils/lion/sound";
 import { createStage, loadLion } from "../../utils/lion/stage";
 import { detectTier } from "../showroom3d/quality";
@@ -16,13 +17,14 @@ const LAST_LOOK = { top: 5.2, fell: 0.5, time: 1.2 }; // seconds before the resu
 // object starts a new climb. `onFrame({ game, head, count })` is called for every picture, so it must
 // not set React state; `onEvent(event, game)` is called for what happens. `onOver` ends it.
 // `handRef.current.down(side)` and `.up()` are what a finger or a key does. `flag` is the furthest post
-// of today.
-const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, onEvent, onOver, onReady }) => {
+// of today. `rival` ({ seed, presses, score, skin, name }) is a friend's climb that is played along with this
+// one, tick by tick; `withRival` says early that there will be one.
+const LionCanvas = ({ run, rival = null, withRival = false, paused, muted, calm, skin, flag, handRef, onFrame, onEvent, onOver, onReady }) => {
   const { t } = useLocale();
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
   const latest = useRef({});
-  latest.current = { run, paused, calm, skin, flag, onFrame, onEvent, onOver, onReady };
+  latest.current = { run, rival, paused, calm, skin, flag, onFrame, onEvent, onOver, onReady };
   const [failed, setFailed] = useState(false);
   const [low, setLow] = useState(() => detectTier(window) === "low");
 
@@ -30,7 +32,7 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
     let alive = true, frame, cleanUp = () => {};
     setFailed(false);
 
-    loadLion({ low }).then((parts) => {
+    loadLion({ low, withGhost: withRival }).then((parts) => {
       if (!alive) return;
       const canvas = canvasRef.current;
       const words = { gates: [0, 1, 2, 3].map((i) => t(`lionStage_${i}`).toLocaleUpperCase("vi-VN")), scrolls: [t("lionScroll_0"), t("lionScroll_1")] };
@@ -39,10 +41,14 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
       const observer = new ResizeObserver(stage.resize);
       observer.observe(canvas);
       stage.resize();
-      stage.lay(seedOfDay());
+      let friend = latest.current.rival;
+      const seedOfMenu = () => friend?.seed ?? seedOfDay();
+      stage.lay(seedOfMenu());
       stage.plantFlag(latest.current.flag);
+      stage.invite(friend);
       latest.current.onReady?.();
 
+      let ghost = null, race = null;
       let current = null, game = null, presses = [], waiting = [], held = 0, early = 0, left = 0, hold = 0, wasPaused = false;
       let last = performance.now() / 1000, shake = 0, overAt = 0, told = false, slow = 0, rolledAt = 0, lived = 1;
 
@@ -79,6 +85,8 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
 
       const hear = ({ type, isPerfect, combo, isGold, isHit, isGood, beat, taps, ending }) => {
         if (["jump", "stretch", "hang", "climb", "party", "stage", "dodge", "guest", "saved"].includes(type)) playLion(type);
+        else if (type === "pass" || type === "above") playLion(type === "pass" ? "climb" : "guest");
+        else if (type === "beaten") playLion("party");
         else if (type === "bite") playLion("bite", isGold);
         else if (type === "grab") playLion("grab", taps);
         else if (type === "beat") {
@@ -116,10 +124,16 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
         }
         const { run, paused, onFrame, onEvent, onOver, flag } = latest.current;
 
-        if (run !== current) {
+        if (run !== current || friend !== latest.current.rival) {
+          if (friend !== latest.current.rival) {
+            friend = latest.current.rival;
+            stage.invite(friend);
+          }
           current = run;
           game = run && createClimb(run.seed);
-          stage.lay(run ? run.seed : seedOfDay());
+          ghost = run && friend?.seed === run.seed ? createReplay(friend.seed, friend.presses) : null;
+          race = ghost && createRace(friend.score);
+          stage.lay(run ? run.seed : seedOfMenu());
           stage.plantFlag(flag);
           stage.restart();
           [presses, waiting, held, early, left, hold, wasPaused, shake, overAt, told] = [[], [], 0, 0, 0, 0, false, 0, 0, false];
@@ -137,16 +151,20 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
         if (hold > 0 && !paused) hold -= passed;
         else if (!paused && !game.over) {
           left += passed;
+          const tell = (event) => {
+            if (event.type === "over") overAt = lived;
+            hear(event);
+            stage.hear(event, game, lived);
+            onEvent?.(event, game);
+          };
           while (left >= STEP && !game.over) {
             left -= STEP;
             const input = nextInput();
             if (input !== NOTHING) presses.push(packInput(game.tick + 1, input));
-            step(game, input).forEach((event) => {
-              if (event.type === "over") overAt = lived;
-              hear(event);
-              stage.hear(event, game, lived);
-              onEvent?.(event, game);
-            });
+            step(game, input).forEach(tell);
+            if (!ghost) continue;
+            if (!ghost.game.over) ghost.advance();
+            race(game, ghost.game).forEach(tell);
           }
           setBand(game.mode === "pluck" ? -1 : game.party ? 2 : game.combo >= 3 ? 1 : 0);
           // The drummer hurries as the jump grows.
@@ -158,12 +176,17 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
             }
           }
         }
+        else if (!paused && ghost) {
+          // The friend goes on while the player looks at the end of this climb.
+          left += passed;
+          for (; left >= STEP; left -= STEP) if (!ghost.game.over) ghost.advance();
+        }
         // The picture stands still in a pause, but it is drawn, or a turned phone would show nothing.
         if (!paused) lived += passed;
-        const tick = game.tick + (game.over ? 0 : Math.min(1, left / STEP));
-        stage.draw({ game, tick, time: lived, dt: paused ? 0 : passed, beat, shake });
+        const between = Math.min(1, left / STEP), tickOf = (one) => one.tick + (one.over ? 0 : between);
+        stage.draw({ game, tick: tickOf(game), time: lived, dt: paused ? 0 : passed, beat, shake, rival: ghost && { game: ghost.game, tick: tickOf(ghost.game) } });
         if (paused) return undefined;
-        onFrame?.({ game, head: stage.headOnScreen(), count: hold > 0 ? Math.ceil(hold) : 0 });
+        onFrame?.({ game, ghost: ghost?.game, head: stage.headOnScreen(), count: hold > 0 ? Math.ceil(hold) : 0 });
         if (game.over && !told && lived - overAt > LAST_LOOK[game.ending]) {
           told = true;
           const { score, ending, jump, perfects, bestCombo, envelopes, dodged, guests, plucks, lives } = game;
@@ -187,7 +210,7 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
       cancelAnimationFrame(frame);
       cleanUp();
     };
-  }, [low, calm]);
+  }, [low, calm, withRival]);
 
   useEffect(() => {
     stageRef.current?.recolour(skin);
@@ -209,7 +232,7 @@ const LionCanvas = ({ run, paused, muted, calm, skin, flag, handRef, onFrame, on
   };
   return (
     <canvas
-      key={`${low}${calm}`} // a canvas keeps the graphics context it was first given
+      key={`${low}${calm}${withRival}`} // a canvas keeps the graphics context it was first given
       ref={canvasRef}
       className="block size-full"
       role="img"

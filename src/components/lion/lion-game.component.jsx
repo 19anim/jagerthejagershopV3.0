@@ -1,19 +1,24 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import GameResult from "../game/game-result.component";
 import { RewardTickets } from "../game/reward-ticket.component";
 import NightBoard from "../night/night-board.component";
 import SceneBoundary from "../showroom3d/scene-boundary.component";
 import LionCanvas from "./lion-canvas.component";
+import LionInvite from "./lion-invite.component";
+import LionShare from "./lion-share.component";
 import LionSkins from "./lion-skins.component";
+import { LionCompare, LionVersus } from "./lion-versus.component";
 import { useLocale } from "../../context/locale.context";
 import { UserContext } from "../../context/user.context";
+import { useChallenge } from "../../hooks/useChallenge.hook";
 import { useGameConfig } from "../../hooks/useGameConfig.hook";
 import { useGameRun } from "../../hooks/useGameRun.hook";
 import { SHOP_MODE, useShopMode } from "../../hooks/useShopMode.hook";
 import { gameApi } from "../../services/game.api";
 import { fillTickets, rewardText, rewardValue } from "../../utils/game/rewards";
 import { isMuted, setMuted } from "../../utils/game/sound";
+import { PARAM, withName } from "../../utils/lion/challenge";
 import { addClimb, daysToTet, isCalm, readAlbum, saveAlbum } from "../../utils/lion/album";
 import { CLIMB_TAPS, JUMPS, LEFT, LIVES, PARTY_AT, PARTY_JUMPS, PLUCKS, RIGHT, STAGES, dayOf, seedOfDay, sinkLeft, stageOf, targetOf, wouldHit } from "../../utils/lion/engine";
 import { playLion } from "../../utils/lion/sound";
@@ -33,8 +38,14 @@ const LionGame = ({ onBusy }) => {
   const { localize, t } = useLocale();
   const { mode } = useShopMode();
   const { isLoggedIn } = useContext(UserContext);
-  const config = useGameConfig();
+  const shopConfig = useGameConfig();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { status: asked, rival, reload } = useChallenge(params.get(PARAM));
+  // Posts of another day are climbed for fun: nothing is promised for them.
+  const isOld = Boolean(rival) && rival.seed !== seedOfDay();
+  const config = isOld ? { ...shopConfig, rewardsEnabled: false } : shopConfig;
+  const them = rival?.name || t("lionThem");
   const { outcome, screen, run, paused, isStarting, isPlaying, setPaused, start, finish, showResult, retry, quit } =
     useGameRun({ game: "lion", config, sendAll: isLoggedIn, onBusy, localSeed: seedOfDay });
 
@@ -44,6 +55,7 @@ const LionGame = ({ onBusy }) => {
   const [album, setAlbum] = useState(readAlbum);
   const [board, setBoard] = useState(null);
   const [notice, setNotice] = useState(null); // { text, tone, id }
+  const friend = useMemo(() => rival && { ...rival, name: withName("{name}", them) }, [rival, them]);
   const hand = useRef({ down: () => {}, up: () => {} });
   const calm = isCalm(album);
   const tet = daysToTet();
@@ -71,12 +83,17 @@ const LionGame = ({ onBusy }) => {
     playLion("stage");
     reached.current = 0;
     setNotice(null);
-    start();
+    start(rival?.seed);
+  };
+  const playToday = () => {
+    navigate(localize("/game"), { replace: true });
+    quit();
   };
 
   // These change too often for React, so they are written straight to the page.
   const scoreRef = useRef(null), comboRef = useRef(null), nextRef = useRef(null), railRef = useRef(null), reached = useRef(0);
   const wayRef = useRef(null), stageRef = useRef(null), livesRef = useRef(null), drumRef = useRef(null), coachRef = useRef(null), forkRef = useRef(null), tapsRef = useRef(null), countRef = useRef(null), popsRef = useRef(null), guardRef = useRef(null), beatsRef = useRef(null), head = useRef(null);
+  const ghostRef = useRef(null), leadRef = useRef(null);
   const write = (ref, text) => {
     if (ref.current && ref.current.textContent !== text) ref.current.textContent = text;
   };
@@ -106,6 +123,8 @@ const LionGame = ({ onBusy }) => {
     else if (type === "hit") pop(t("lionHit"), "bad");
     else if (type === "guest" && isNew) say(t("lionGuest"), "stage");
     else if (type === "saved") say(t("lionSaved"), "stage");
+    else if (type === "pass" || type === "above") say(withName(t(type === "pass" ? "lionPass" : "lionAbove"), them), "ghost");
+    else if (type === "beaten") say(withName(t("lionBeaten"), them), "party");
     else if (type === "pluck") {
       beatsRef.current?.children[beat]?.setAttribute("data-hit", isGood ? "good" : isHit ? "ok" : "miss");
       if (isGood || !isHit) pop(t(isGood ? "lionOnBeat" : "lionOffBeat"), isGood ? "combo" : "bad");
@@ -135,7 +154,7 @@ const LionGame = ({ onBusy }) => {
     return does === "stand" ? t("lionCoachHold") : does === "charge" ? t("lionCoachLetGo") : "";
   };
 
-  const onFrame = ({ game, head: at, count }) => {
+  const onFrame = ({ game, ghost, head: at, count }) => {
     head.current = at;
     if (!scoreRef.current) return;
     write(scoreRef, game.score.toLocaleString("vi-VN"));
@@ -144,6 +163,12 @@ const LionGame = ({ onBusy }) => {
     write(coachRef, lesson(game));
     write(stageRef, t(`lionStage_${stageOf(Math.min(game.jump, JUMPS - 1))}`));
     wayRef.current.style.setProperty("--done", game.jump / JUMPS);
+    if (ghost && ghostRef.current) {
+      const lead = game.jump - ghost.jump, who = lead > 0 ? "me" : lead < 0 ? "them" : "even";
+      ghostRef.current.style.left = `${(ghost.jump / JUMPS) * 100}%`;
+      set(leadRef, "who", who);
+      write(leadRef, withName(t(`lionLead_${who}`), them).replace("{n}", Math.abs(lead)));
+    }
     if (livesRef.current.dataset.left !== String(game.lives)) {
       livesRef.current.dataset.left = game.lives;
       livesRef.current.setAttribute("aria-label", t("lionLives").replace("{n}", game.lives));
@@ -165,9 +190,9 @@ const LionGame = ({ onBusy }) => {
   };
 
   const onOver = (climb) => {
-    const { album: next, isBest, opened } = addClimb({ ...climb, day: dayOf() });
+    const { album: next, isBest, opened } = addClimb({ ...climb, day: isOld ? 0 : dayOf() });
     setAlbum(next);
-    finish({ ...climb, isBest, opened, wish: Math.floor(Math.random() * WISHES) });
+    finish({ ...climb, seed: run.seed, skin: album.skin, rival, isBest, opened, wish: Math.floor(Math.random() * WISHES) });
     showResult();
   };
 
@@ -211,12 +236,14 @@ const LionGame = ({ onBusy }) => {
   if (!hasWebGL) return <div className="game lion" data-theme="lion">{failure}</div>;
 
   const { ending, jump = 0, perfects, bestCombo, envelopes, dodged, plucks, opened } = outcome || {};
+  const versus = outcome?.rival; // the friend this climb was against
+  const isAsked = ["loading", "ready", "failed"].includes(asked);
 
   return (
     <div className="game lion" data-theme="lion" data-screen={screen}>
       <SceneBoundary fallback={failure}>
         <div className="game-stage">
-          <LionCanvas run={isPlaying ? run : null} paused={paused} muted={muted} calm={calm} skin={album.skin} flag={today} handRef={hand} onFrame={onFrame} onEvent={onEvent} onOver={onOver} onReady={() => setIsReady(true)} />
+          <LionCanvas run={isPlaying ? run : null} rival={friend} withRival={Boolean(params.get(PARAM))} paused={paused} muted={muted} calm={calm} skin={album.skin} flag={isOld ? 0 : today} handRef={hand} onFrame={onFrame} onEvent={onEvent} onOver={onOver} onReady={() => setIsReady(true)} />
         </div>
         <div className="lion-shade" aria-hidden="true" />
 
@@ -225,6 +252,7 @@ const LionGame = ({ onBusy }) => {
             <div className="pointer-events-none">
               <p className="game-score" aria-label={t("gameScore")} ref={scoreRef}>0</p>
               <p className="night-combo" ref={comboRef}></p>
+              {rival && <p className="lion-goal">{withName(t("lionGoal"), them).replace("{points}", rival.score.toLocaleString("vi-VN"))}</p>}
               {config.rewardsEnabled && <p className="ticket-rail" ref={railRef} aria-hidden="true">{config.tiers.map((tier) => <i key={tier.score}>{rewardValue(tier)}</i>)}</p>}
               <p className="game-next" ref={nextRef}></p>
             </div>
@@ -234,7 +262,8 @@ const LionGame = ({ onBusy }) => {
           {isPlaying && (
             <div className="lion-status">
               <p ref={stageRef} className="lion-stage"></p>
-              <p ref={wayRef} className="lion-way" aria-hidden="true"><i></i>{STAGES.slice(1).map((from) => <b key={from} style={{ left: `${(from / JUMPS) * 100}%` }}></b>)}</p>
+              <p ref={wayRef} className="lion-way" aria-hidden="true"><i></i>{STAGES.slice(1).map((from) => <b key={from} style={{ left: `${(from / JUMPS) * 100}%` }}></b>)}{rival && <u ref={ghostRef}></u>}</p>
+              {rival && <p ref={leadRef} className="lion-lead" data-who="even"></p>}
               <div>
                 <p ref={livesRef} className="game-hearts" role="img" data-left={LIVES} aria-label={t("lionLives").replace("{n}", LIVES)}>
                   {Array.from({ length: LIVES }, (_, i) => <ion-icon key={i} name="heart" aria-hidden="true"></ion-icon>)}
@@ -267,10 +296,14 @@ const LionGame = ({ onBusy }) => {
           </>
         )}
 
-        {screen === "menu" && (
+        {screen === "menu" && isAsked && config.enabled && (
+          <LionInvite status={asked} rival={rival} isOld={isOld} isStarting={isStarting || !isReady} onStart={begin} onReload={reload} onLeave={playToday} />
+        )}
+        {screen === "menu" && !(isAsked && config.enabled) && (
           <main className="game-menu lion-menu">
             <div>
               <h1 className="game-title">{t("gameTitle_lion")}</h1>
+              {(asked === "gone" || asked === "changed") && <p role="status" className="lion-sorry">{t(asked === "gone" ? "lionInviteGone" : "lionInviteChanged")}</p>}
               <p className="game-how">{t(config.enabled ? "lionHow" : "gameClosed")}</p>
               {config.enabled && config.rewardsEnabled && (
                 <section className="game-tiers">
@@ -320,7 +353,9 @@ const LionGame = ({ onBusy }) => {
               config={config}
               onReplay={begin}
               onRetry={retry}
-              heading={ending && (
+              again={versus ? "lionClimbAgain" : undefined}
+              actions={outcome.presses && outcome.score > 0 && <LionShare climb={outcome} rival={versus} name={versus && (versus.name || t("lionThem"))} isMain={Boolean(versus)} />}
+              heading={versus ? <LionVersus mine={outcome} theirs={versus} name={versus.name || t("lionThem")} /> : ending && (
                 <header className="night-ending" data-ending={ending === "top" ? "won" : ending}>
                   <h2>{ending === "top" ? t("lionEnd_top") : `${t("lionEnd_fell")} ${t(`lionStage_${stageOf(Math.min(jump, JUMPS - 1))}`)}`}</h2>
                   <p>{ending === "top" ? t("lionTopHelp") : t("lionLeft").replace("{n}", JUMPS - jump)}</p>
@@ -329,13 +364,14 @@ const LionGame = ({ onBusy }) => {
             >
               {ending && (
                 <>
+                  {versus && <LionCompare mine={outcome} theirs={versus} name={versus.name || t("lionThem")} />}
                   <section className="lion-wish" aria-labelledby="lion-wish">
                     <h2 id="lion-wish">{t("lionWishTitle")}</h2>
                     <p>{t(`lionWish_${outcome.wish}`)}</p>
                   </section>
-                  <dl className="lion-facts">
+                  {!versus && <dl className="lion-facts">
                     {[["lionPosts", `${jump}/${JUMPS}`], ["lionPerfects", perfects], ["lionBestCombo", bestCombo], ["lionEnvelopes", envelopes], ["lionDodged", dodged], ["lionPlucks", `${plucks}/${PLUCKS}`]].map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}
-                  </dl>
+                  </dl>}
                   {opened?.map((skin) => <p key={skin} role="status" className="lion-opened">{t(`lionOpened_${skin}`)}</p>)}
                 </>
               )}

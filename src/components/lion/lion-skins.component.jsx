@@ -4,7 +4,7 @@ import teal from "../../assets/lion/lion-teal.webp";
 import { useLocale } from "../../context/locale.context";
 import { TEAL_ENVELOPES, isOpen } from "../../utils/lion/album";
 
-const PHOTOS = { red, gold, teal };
+export const PHOTOS = { red, gold, teal };
 
 // The three lions. Two of them have to be earned, and say how.
 const LionSkins = ({ album, onChoose }) => {
