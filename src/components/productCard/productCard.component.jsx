@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import AddButton from "../add-button/add-button.component";
 import ProductPhoto from "../product-photo/product-photo.component";
+import { CardRating } from "../reviews/stars.component";
 import { useLocale } from "../../context/locale.context";
 import { getProductDetailPath, getProductStock, productTitle, LOW_STOCK } from "../../utils/product.utils";
 import "../catalogue/catalogue.css";
@@ -22,6 +23,7 @@ const ProductCard = ({ product }) => {
           {stock === 0 && <em>{t("soldOut")}</em>}
           {stock > 0 && stock < LOW_STOCK && <em>{t("onlyLeft")} {stock}</em>}
         </p>
+        <CardRating rating={product.rating} />
         <div className="product-foot">
           <strong>{product.price}</strong>
           <AddButton product={product} />

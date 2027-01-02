@@ -1,11 +1,13 @@
 import { CartContext } from "../../context/cart.context";
 import { useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import CartItem from "../cart-dropdown/cart-item.component";
 import EstimatedTransferFee from "./estimatedTransferFee.component";
 import { CartSuggestion } from "../offers/cart-offers.component";
 import GiftChoice from "../card/gift-choice.component";
+import ScheduleNotice from "../schedule/schedule-notice.component";
 import OrderSummary from "./orderSummary.component";
+import ReorderNote from "../reorder/reorder-note.component";
 import { useLocale } from "../../context/locale.context";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
 
@@ -14,6 +16,7 @@ const CartCheckout = () => {
   const { localize, t, locale } = useLocale();
   const { mode } = useShopMode();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const is3D = mode === SHOP_MODE.THREE_D;
   return (
     <section className="wrap grid items-start gap-5 py-10 lg:grid-cols-[1fr_400px]">
@@ -36,8 +39,10 @@ const CartCheckout = () => {
             </Link>
           )}
         </div>
+        {state?.reorder && cartItems.length > 0 && <ReorderNote lines={state.reorder} />}
         {cartItems.length === 0 ? <p className="text-soft">{t("emptyCart")}</p> : <div>{cartItems.map((item) => <CartItem key={item._id} cartItem={item} size="large" />)}</div>}
         <CartSuggestion className="mt-5" />
+        <ScheduleNotice className="mt-6" />
       </div>
       {cartItems.length > 0 && <GiftChoice />}
       </div>

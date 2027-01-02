@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import CartItem from "./cart-item.component";
 import { CartSuggestion, OfferLines } from "../offers/cart-offers.component";
+import ScheduleNotice from "../schedule/schedule-notice.component";
 import RunnerImage from "../game/runner-image.component";
 import { CartContext } from "../../context/cart.context";
 import { useLocale } from "../../context/locale.context";
@@ -51,6 +52,7 @@ const CartDropdown = ({ inStore = false }) => {
                   {t("gameCartHint")}
                 </Link>
               )}
+              <ScheduleNotice className="mb-4" />
               <Link to={localize("/cartCheckout")} onClick={toggleIsCartOpen} className="brand-button w-full">{t("checkout")}</Link>
             </>
           )}

@@ -34,7 +34,7 @@ const OrderDetailItem = ({ orderItem }) => {
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div className="gap-5 flex flex-col">
         {items &&
-          items.map((item) => {
+          items.filter(({ item }) => item).map((item) => {
             return <ItemDetail key={item._id} cartItem={item} />;
           })}
       </div>

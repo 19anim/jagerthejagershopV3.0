@@ -7,7 +7,9 @@ import { ProductCombos } from "../components/offers/combo-list.component";
 import LoadingSpinner from "../components/loading-spinner/loading-spinner.component";
 import ProductCard from "../components/productCard/productCard.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
+import ProductReviews, { ProductRating } from "../components/reviews/product-reviews.component";
 import QuantityStepper from "../components/quantity-stepper/quantity-stepper.component";
+import ScheduleNotice from "../components/schedule/schedule-notice.component";
 import ShareButton from "../components/share-button/share-button.component";
 import { useLocale } from "../context/locale.context";
 import { rememberForHead } from "../hooks/usePageHead.hook";
@@ -82,6 +84,7 @@ const ProductDetailPage = () => {
         <div>
           <h1 className="section-title">{productTitle(product)}</h1>
           {product.vol && <p className="mt-3 text-lg text-soft">{product.vol}</p>}
+          <ProductRating rating={product.rating} />
           {tier ? (
             <p className="mt-6 font-heading text-4xl font-bold">{formatPrice(tier.price)} <s className="text-xl font-normal text-soft">{product.price}</s></p>
           ) : (
@@ -107,6 +110,7 @@ const ProductDetailPage = () => {
             </dl>
           )}
           <p className="mt-5 text-sm text-soft">{t("bulkAsk")} <Link className="inline-block py-2 font-semibold text-cream underline underline-offset-4" to={localize("/so-luong-lon")}>{t("bulkLink")}</Link></p>
+          <ScheduleNotice className="mt-6 max-w-[65ch]" />
           <GameInvite />
           {(detail.descriptionTitle || detail.description) && (
             <div className="mt-9 max-w-[65ch] border-t border-edge pt-7">
@@ -117,6 +121,7 @@ const ProductDetailPage = () => {
         </div>
       </div>
       <ProductCombos productId={product._id} />
+      {product.rating && <ProductReviews key={product._id} product={product} />}
       {relatedProducts.length > 0 && (
         <div className="mt-20">
           <h2 className="mb-6 font-heading text-3xl font-bold">{t("relatedProducts")}</h2>

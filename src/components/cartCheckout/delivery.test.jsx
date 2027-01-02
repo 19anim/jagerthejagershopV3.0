@@ -10,7 +10,7 @@ import { UserContext } from "../../context/user.context";
 import { deliveryApi } from "../../services/delivery.api";
 import { findProvince, isCity, searchWards } from "../../utils/ward.utils";
 
-vi.mock("../../services/delivery.api", () => ({ deliveryApi: { config: vi.fn(), estimate: vi.fn() } }));
+vi.mock("../../services/delivery.api", () => ({ deliveryApi: { config: vi.fn(), estimate: vi.fn(), schedule: vi.fn() } }));
 
 const wards = [
   { name: "Phường Bến Thành", old: "Bến Thành, Phạm Ngũ Lão", district: "Quận 1", km: 6.1, fee: 33000 },
@@ -68,6 +68,7 @@ describe("delivery at checkout", () => {
   beforeEach(() => {
     localStorage.setItem("cart_items", JSON.stringify([{ _id: "p1", name: "Chai nhỏ", priceInInteger: 60000, stock: 9, quantity: 2 }]));
     deliveryApi.config.mockReset().mockResolvedValue({ wards, provinces });
+    deliveryApi.schedule.mockReset().mockRejectedValue(new Error("an older server"));
     deliveryApi.estimate.mockReset().mockImplementation(async ({ city, ward: name }, items) => {
       if (city === "Hà Nội") return { deliveryPrice: 43000 + items[0].quantity * 1000, isPending: false, by: "GHN", grams: 500, quote: "signed Hà Nội" };
       const { fee, by = "GRAB" } = wards.find((ward) => ward.name === name);
