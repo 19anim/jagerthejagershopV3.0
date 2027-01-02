@@ -49,14 +49,14 @@ const ComboForm = ({ combo, products, isBusy, onSave, onCancel }) => {
   };
 
   return (
-    <form onSubmit={submit} className="mt-5 grid gap-6 rounded-[20px] bg-night p-4 md:p-6" aria-label={t(combo._id ? "adminComboEdit" : "adminComboNew")}>
+    <form onSubmit={submit} className="mt-5 grid grid-cols-1 gap-6 rounded-[20px] bg-night p-4 md:p-6" aria-label={t(combo._id ? "adminComboEdit" : "adminComboNew")}>
       <Field label={t("adminComboName")}>
         <input className="field w-full text-base" maxLength={60} required value={form.name} onChange={({ target }) => set({ name: target.value })} />
         {form.name.trim() && <span>{fill(t("adminComboNameHint"), { name: comboTitle(form.name.trim(), t) })}</span>}
       </Field>
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="mb-2 font-semibold">{t("adminComboItems")}</legend>
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {products.map((product) => {
             const quantity = quantityOf(product._id);
             return (

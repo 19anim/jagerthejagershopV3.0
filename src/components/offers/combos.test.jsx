@@ -108,9 +108,9 @@ describe("a bottle in an old order", () => {
   const LocaleWrap = ({ children }) => <MemoryRouter initialEntries={["/vi"]}><LocaleProvider>{children}</LocaleProvider></MemoryRouter>;
 
   it("keeps the price it was bought at", () => {
-    show({ item: big, quantity: 6, price: 420000, amount: 2400000 });
+    show({ item: big, quantity: 6, price: 420000, amount: 2400000 /* after a combo, which has its own line */ });
     expect(screen.getByText("Giá: 420.000 VNĐ")).toBeInTheDocument();
-    expect(screen.getByText(/2\.400\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/2\.520\.000/)).toBeInTheDocument();
   });
 
   it("shows the price of today when none was kept", () => {
