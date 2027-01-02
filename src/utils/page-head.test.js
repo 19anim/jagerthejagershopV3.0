@@ -24,7 +24,7 @@ describe("which page an address is", () => {
   it.each([
     ["/", "home"], ["/vi", "home"], ["/en/", "home"], ["/vi/products", "products"], ["/vi/products/all", "products"],
     ["/en/products/Jagermeister-Original", "category"], ["/vi/products/Jagermeister-Original/jagermeister-original-700ml", "product"],
-    ["/vi/game", "game"], ["/vi/shop3d", "shop3d"], ["/vi/nothing-here", "home"], ["/vi/thiep", "cardMaker"], ["/en/thiep/", "cardMaker"],
+    ["/vi/game", "game"], ["/vi/shop3d", "shop3d"], ["/en/so-luong-lon", "bulk"], ["/vi/nothing-here", "home"], ["/vi/thiep", "cardMaker"], ["/en/thiep/", "cardMaker"],
   ])("%s is public: %s", (address, kind) => {
     expect(pageOf(address)).toMatchObject({ kind, isPrivate: false });
   });

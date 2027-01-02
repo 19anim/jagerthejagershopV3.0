@@ -7,6 +7,7 @@ import Hero from "../components/home/hero.component";
 import BestSellers from "../components/home/best-sellers.component";
 import SpecialLine from "../components/home/special-line.component";
 import ShowroomBanner from "../components/home/showroom-banner.component";
+import { HomeCombos } from "../components/offers/combo-list.component";
 import { useLocale } from "../context/locale.context";
 import { useProducts } from "../hooks/useProducts.hook";
 import { categoryKind } from "../utils/category.utils";
@@ -33,6 +34,7 @@ const HomePage = () => {
       <CategoryTiles products={isLoading || hasError ? null : products} />
       <CardBand />
       {hasError && <p role="alert" className="wrap pt-14 text-soft">{t("productsLoadFailed")}</p>}
+      <HomeCombos />
       <BestSellers products={best} isLoading={isLoading} />
       <SpecialLine products={special} />
       <ShowroomBanner />

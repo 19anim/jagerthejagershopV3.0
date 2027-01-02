@@ -5,7 +5,10 @@ import { useLocale } from "../../context/locale.context";
 
 const ItemDetail = ({ cartItem }) => {
   const { item, quantity } = cartItem;
-  const { category, priceInInteger, image } = item;
+  const { category, image } = item;
+  // What it cost then. Older orders did not keep that, so they show the price of today. What a combo took off stands
+  // once, on its own line of the order.
+  const price = cartItem.price ?? item.priceInInteger;
   const { t } = useLocale();
   return (
     <div className="grid grid-cols-[96px_1fr] gap-4 md:grid-cols-[150px_1fr]">
@@ -16,8 +19,8 @@ const ItemDetail = ({ cartItem }) => {
         <p className="font-heading text-lg font-bold md:text-2xl">{productTitle(item)}</p>
         <p className="text-soft">{categoryTitle(category) || "-"}</p>
         <p>{t("quantity")}: {quantity}</p>
-        <p>{t("price")}: {formatPrice(priceInInteger)}</p>
-        <p>{t("total")}: {formatPrice(priceInInteger * quantity)}</p>
+        <p>{t("price")}: {formatPrice(price)}</p>
+        <p>{t("total")}: {formatPrice(price * quantity)}</p>
       </div>
     </div>
   );
