@@ -28,7 +28,7 @@ const OrderProgress = ({ order }) => {
   return (
     <div>
       <p role="status" className="max-w-[60ch] text-lg">
-        {t(now).replace("{phone}", order.phone || phoneText(order.phoneNumber)).replace("{code}", orderCode(order))}
+        {t(now).replace("{phone}", order.phone || phoneText(order.gift?.phone || order.phoneNumber)).replace("{code}", orderCode(order))}
       </p>
       <ol className="mt-7">
         {orderSteps(order).map(({ name, at, isDone, isCurrent }, index, all) => (
