@@ -1,13 +1,16 @@
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { apiUrl } from "../../utils/api.utils";
-import { useContext, useEffect, useState } from "react";
+import { Suspense, lazy, useContext, useEffect, useState } from "react";
 import OrderProgress from "./orderProgress.component";
 import OrderDetailItem from "./orderDetailItem.component";
 import { useLocale } from "../../context/locale.context";
 import { UserContext } from "../../context/user.context";
 import { orderCode } from "../../utils/order.utils";
 import AdminOrderStatus from "../admin-order-status/admin-order-status.component";
+import GiftNote from "../card/gift-note.component";
+
+const CardShare = lazy(() => import("../card/card-share.component"));
 
 const OrderDetail = ({ embedded = false }) => {
   const GETORDERBYORDERID_API_URL = apiUrl("/api/orders/getOrderByOrderId");
@@ -31,6 +34,11 @@ const OrderDetail = ({ embedded = false }) => {
         </div>
       )}
       {orderItem._id && <div className="mb-8 border-b border-edge pb-8"><OrderProgress order={orderItem} /></div>}
+      {orderItem.gift && (
+        <div className="mb-8">
+          {isAdmin ? <GiftNote gift={orderItem.gift} /> : <Suspense fallback={null}><CardShare gift={orderItem.gift} /></Suspense>}
+        </div>
+      )}
       <OrderDetailItem orderItem={orderItem} />
     </div>
   );

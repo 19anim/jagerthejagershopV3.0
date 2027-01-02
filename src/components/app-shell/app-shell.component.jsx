@@ -5,13 +5,13 @@ import GamePopup from "../game/game-popup.component";
 import App from "../../App.jsx";
 import { useShopMode, SHOP_MODE } from "../../hooks/useShopMode.hook";
 
-// The 3D shop (in 3D mode or by a direct link) and the mini game fill the viewport with no
+// The 3D shop (in 3D mode or by a direct link) , the mini game and the cards fill the viewport with no
 // navbar/footer; otherwise the usual navbar + footer wrap the routed content.
 const AppShell = () => {
   const { mode } = useShopMode();
   const { pathname } = useLocation();
 
-  if (mode === SHOP_MODE.THREE_D || /^\/(vi|en)\/(shop3d|game)/.test(pathname)) {
+  if (mode === SHOP_MODE.THREE_D || /^\/(vi|en)\/(shop3d|game|thiep)/.test(pathname)) {
     return (
       <main className="h-screen w-screen overflow-hidden">
         <App />
