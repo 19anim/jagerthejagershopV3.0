@@ -44,7 +44,7 @@ const CardMaker = ({ gift, onChange, isFree = false }) => {
         </fieldset>
         <div className="grid gap-5 sm:grid-cols-2">
           <FloattingInput labelName={t("cardToLabel")} inputOption={{ type: "text", name: "cardTo", autoComplete: "off", maxLength: LIMITS.to, placeholder: t("cardToExample"), value: gift.to, onChange: ({ target }) => change({ to: target.value }) }} />
-          <FloattingInput labelName={t("cardFromLabel")} inputOption={{ type: "text", name: "cardFrom", autoComplete: "off", maxLength: LIMITS.from, placeholder: t("cardFromExample"), value: gift.from, onChange: ({ target }) => change({ from: target.value }) }} />
+          <FloattingInput labelName={t(isFree ? "cardSenderLabel" : "cardFromLabel")} inputOption={{ type: "text", name: "cardFrom", autoComplete: "off", maxLength: LIMITS.from, placeholder: t("cardFromExample"), value: gift.from, onChange: ({ target }) => change({ from: target.value }) }} />
         </div>
         <div>
           <p id="card-wishes" className="mb-2 text-sm font-medium text-soft">{t("cardWishes")}</p>

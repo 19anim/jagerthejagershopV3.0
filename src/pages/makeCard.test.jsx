@@ -35,7 +35,7 @@ afterEach(() => vi.useRealTimers());
 describe("a card without an order", () => {
   const write = () => {
     type("Thiệp gửi", "Dì Bảy");
-    type("Người tặng", "Tuấn");
+    type("Người gửi", "Tuấn");
     press("Bạn bè");
     fireEvent.click(screen.getByRole("radio", { name: "Lân mừng xuân" }));
   };
@@ -55,7 +55,7 @@ describe("a card without an order", () => {
     expect(myCards(Date.parse("2027-05-01"))).toEqual([]);
     press("Viết tấm khác");
     expect(screen.getByLabelText("Thiệp gửi")).toHaveValue("");
-    expect(screen.getByLabelText("Người tặng")).toHaveValue("Tuấn");
+    expect(screen.getByLabelText("Người gửi")).toHaveValue("Tuấn");
     expect(screen.getByRole("link", { name: "Gửi Dì Bảy" })).toHaveAttribute("href", `/vi/thiep/${KEY}`);
   });
 

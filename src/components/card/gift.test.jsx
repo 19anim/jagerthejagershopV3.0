@@ -48,7 +48,7 @@ describe("buying as a gift", () => {
     expect(order()).toBeDisabled();
     expect(screen.getByText("Thiệp chưa có tên người nhận.")).toBeInTheDocument();
     type("Thiệp gửi", "Dì Bảy");
-    expect(screen.getByText("Thiệp chưa có tên người tặng.")).toBeInTheDocument();
+    expect(screen.getByText("Thiệp chưa có tên người gửi.")).toBeInTheDocument();
     type("Người tặng", "Tuấn");
     expect(screen.getByText("Thiệp chưa có lời chúc.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cô chú, dì dượng" }));
