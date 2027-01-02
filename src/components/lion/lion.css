@@ -218,6 +218,10 @@
 .lion-compare small { color: var(--mist); font-size: 0.72em; font-weight: 500; }
 .lion .game-side .lion-compare + .lion-wish { margin-top: 24px; }
 
+.lion-menu-dare { display: grid; gap: 8px; max-width: 420px; }
+.lion-menu-dare .lion-dare { background: rgb(var(--shade) / 0.86); }
+.lion-menu-dare > p { color: #a9f2e6; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.lion-menu-dare .lion-share { background: rgb(var(--shade) / 0.9); }
 .lion-share { display: grid; gap: 12px; border-radius: 20px; background: rgb(255 255 255 / 0.06); padding: 18px 20px 20px; user-select: text; -webkit-user-select: text; }
 .lion-share h2 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .lion-share form { display: grid; gap: 8px; }
@@ -281,15 +285,16 @@
 }
 /* Phones held upright: the name, then the lion itself, then what can be won and the drum. The rest is a scroll away. */
 @media (max-width: 767px) and (min-height: 560px) {
-  .lion { --view: clamp(140px, 100dvh - 500px, 330px); }
+  .lion { --view: clamp(140px, 100dvh - 556px, 330px); }
   .lion .lion-menu { gap: 14px; }
   .lion-menu > :first-child { display: contents; }
   .lion-menu > * { order: 3; }
   .lion-menu .game-title { max-width: 9em; margin-bottom: var(--view); font-size: 42px; }
   .lion-menu .game-tiers { order: 1; margin-top: 0; }
   .lion-menu .game-go { width: 100%; }
-  .lion-menu > :nth-child(2) { order: 2; }
-  .lion-menu .game-how { order: 2; margin-top: 0; }
+  .lion-menu > :nth-child(2),
+  .lion-menu .lion-menu-dare { order: 2; }
+  .lion-menu .game-how { order: 3; margin-top: 0; }
   .lion[data-screen="menu"] .lion-shade {
     background: linear-gradient(rgb(12 6 12 / 0.84), rgb(12 6 12 / 0.6) 130px, transparent 190px, transparent calc(76px + var(--view)), rgb(12 6 12 / 0.86) calc(144px + var(--view)));
   }

@@ -37,7 +37,7 @@ const refused = (status) => Object.assign(new Error("no"), { response: { status,
 
 const open = async ({ link = true, rewards = false, isLoggedIn = true } = {}) => {
   gameApi.config.mockResolvedValue({ enabled: true, theme: "lion", rewardsEnabled: rewards, orderBonus: true, voucherDays: 7, tiers: TIERS });
-  render(
+  const page = render(
     <MemoryRouter initialEntries={[link ? `/vi/game?thach=${KEY}` : "/vi/game"]}>
       <LocaleProvider>
         <UserContext.Provider value={{ isLoggedIn, isAuthLoading: false }}><LionGame /></UserContext.Provider>
@@ -45,6 +45,7 @@ const open = async ({ link = true, rewards = false, isLoggedIn = true } = {}) =>
     </MemoryRouter>
   );
   await act(async () => {});
+  return page;
 };
 const begin = async (name) => {
   fireEvent.click(screen.getByRole("button", { name }));
@@ -208,6 +209,20 @@ describe("daring a friend", () => {
     expect(screen.getByRole("alert")).not.toBeEmptyDOMElement();
     await share("An");
     expect(screen.getByText("Lời thách đã sẵn sàng")).toBeInTheDocument();
+  });
+
+  it("is there on the start screen too: first how it works, then with the best climb of today", async () => {
+    const first = await open({ link: false });
+    expect(screen.getByText(/^Thách bạn bè: leo xong một lượt/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Thách bạn bè" })).toBeNull();
+    await begin("Nổi trống");
+    await end({ score: 900 });
+    first.unmount();
+    await open({ link: false });
+    expect(screen.getByText("Gửi lượt hay nhất hôm nay: 900 điểm.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Thách bạn bè" }));
+    await share("An");
+    expect(gameApi.shareClimb).toHaveBeenCalledWith(expect.objectContaining({ seed: THEIRS.seed, presses: MINE.presses, name: "An" }));
   });
 
   it("is not offered for a climb without points", async () => {

@@ -1,9 +1,10 @@
 // What the browser remembers about the climbs: the best score, how far today's course was climbed, the
 // envelopes caught so far and which lions they have opened. Nothing here is worth money.
-import { STAGES } from "./engine";
+import { STAGES, dayOf, isPressList } from "./engine";
 import { SKIN_NAMES } from "./figure";
 
 const KEY = "lion_album";
+const CLIMB_KEY = "lion_climb";
 export const GOLD_JUMP = STAGES[3]; // reaching New Year's Eve opens the golden lion
 export const TEAL_ENVELOPES = 40;
 
@@ -48,6 +49,20 @@ export const addClimb = ({ score, jump, envelopes, dodged = 0, guests = 0, day }
     ...(day && { day, today: Math.max(before.day === day ? before.today : 0, jump) }),
   });
   return { album, isBest: score > before.best, opened: SKIN_NAMES.filter((skin) => isOpen(skin, album) && !isOpen(skin, before)) };
+};
+
+// The best climb on today's posts, kept whole so that a friend can be dared with it from the start screen.
+export const readClimb = () => {
+  try {
+    const { day, seed, presses, score, jump, ending, skin } = JSON.parse(localStorage.getItem(CLIMB_KEY)) || {};
+    const isWhole = [seed, score, jump].every(Number.isInteger) && score > 0 && isPressList(presses) && SKIN_NAMES.includes(skin);
+    return isWhole && day === dayOf() ? { seed, presses, score, jump, ending, skin } : null;
+  } catch (_error) {
+    return null;
+  }
+};
+export const keepClimb = ({ seed, presses, score, jump, ending, skin }) => {
+  if (score > (readClimb()?.score || 0)) localStorage.setItem(CLIMB_KEY, JSON.stringify({ day: dayOf(), seed, presses, score, jump, ending, skin }));
 };
 
 // Whoever asked their device for less motion starts with it.
