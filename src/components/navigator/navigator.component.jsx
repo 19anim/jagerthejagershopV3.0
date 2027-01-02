@@ -45,6 +45,7 @@ const Navigator = () => {
                 <Link to="/admin/products">{t("adminCatalog")}</Link>
                 <Link to="/admin/product-details">{t("adminProductDetails")}</Link>
                 <Link to="/admin/orders">{t("adminOrders")}</Link>
+                <Link to="/admin/offers">{t("adminOffers")}</Link>
                 <Link to="/admin/delivery">{t("adminDelivery")}</Link>
                 <Link to="/admin/assets">{t("adminAssets")}</Link>
                 <Link to="/admin/game">{t("adminGame")}</Link>

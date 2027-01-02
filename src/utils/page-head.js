@@ -19,6 +19,7 @@ export const PAGES = [
   { kind: "challenge", path: /^game$/, query: "thach", isPrivate: true }, // a friend's challenge: /vi/game?thach=<key>
   { kind: "game", path: /^game$/ },
   { kind: "shop3d", path: /^shop3d$/ },
+  { kind: "bulk", path: /^so-luong-lon$/ },
   { kind: "card", path: /^thiep(?:\/.*)?$/, isPrivate: true }, // a Tết greeting card: /vi/thiep/<key>
   { kind: "order", path: /^order(?:\/.*)?$/, isPrivate: true },
   { kind: "cart", path: /^cartCheckout(?:\/.*)?$/, isPrivate: true },
@@ -169,6 +170,7 @@ export const headFor = ({ pathname, search = "", origin, data = {} }) => {
   } else {
     Object.assign(head, text(kind));
     if (kind === "products") head.rest = "products";
+    if (kind === "bulk") head.rest = "so-luong-lon";
     if (kind === "home") head.jsonLd.push(shopData(origin), { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: link("") });
   }
 
@@ -244,6 +246,7 @@ export const sitemapXml = ({ origin, data = {} }) => {
     ...products.filter(({ slug }) => slug).map((product) => [productPath(product), product.updatedAt]),
     ["game"],
     ["shop3d"],
+    ["so-luong-lon"],
   ];
   const urls = entries.flatMap(([rest, changed]) => {
     const address = (locale) => escapeHtml(`${origin}/${locale}${rest && `/${rest}`}`);

@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import axios from "axios";
 import VoucherPicker from "./voucherPicker.component";
 import Button from "../button/button.component";
+import { OfferLines } from "../offers/cart-offers.component";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../context/user.context";
 import { useLocale } from "../../context/locale.context";
@@ -16,7 +17,7 @@ import { formatPrice, getProductStock } from "../../utils/product.utils";
 // What the order costs, and the one button that sends it. The website takes no payment: the order goes to the shop,
 // which calls the buyer.
 const OrderSummary = () => {
-  const { cartItems, setCartItems, refreshCartItemsWithProducts, setDelivery, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, subtotal, voucher, total } = useContext(CartContext);
+  const { cartItems, setCartItems, refreshCartItemsWithProducts, setDelivery, askDeliveryAgain, deliveryPrice, deliveryQuote, isDeliveryPending, isPricing, offers, subtotal, voucher, total } = useContext(CartContext);
   const { userInfor, isLoggedIn, updateUserInfor } = useContext(UserContext);
   const { locale, t } = useLocale();
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const OrderSummary = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const hasInvalidStock = cartItems.some((cartItem) => cartItem.quantity > getProductStock(cartItem));
   const hasReceiver = userInfor.receipentName?.trim() && userInfor.address?.trim() && isPhone(userInfor.phoneNumber);
-  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired") || (gift && cardProblem(gift));
+  const missing = (hasInvalidStock && "cartStockInvalid") || (!hasReceiver && "deliveryDetailsRequired") || (!deliveryQuote && "deliveryRequired") || (!userInfor.ward?.trim() && "deliveryWardRequired") || (gift && cardProblem(gift)) || (isPricing && "offerCounting");
   const canPlaceOrder = cartItems.length > 0 && !missing;
 
   const sendOrder = async () => {
@@ -63,6 +64,7 @@ const OrderSummary = () => {
           <p>{t("subtotal")}</p>
           <p>{formatPrice(subtotal)}</p>
         </div>
+        <OfferLines offers={offers} />
         <div className="flex justify-between">
           <p>{t("deliveryFee")}</p>
           <p>

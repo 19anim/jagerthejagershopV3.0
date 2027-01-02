@@ -1,4 +1,5 @@
 import { createContext, useEffect, useState } from "react";
+import { offersApi } from "../services/offers.api";
 import { clampQuantityToStock, getProductStock } from "../utils/product.utils";
 
 const addCartItem = (cartItems, productToAdd, quantity) => {
@@ -53,6 +54,9 @@ const normalizeCartItemsWithStock = (cartItems) =>
     .map((cartItem) => ({ ...cartItem, quantity: clampQuantityToStock(cartItem.quantity, cartItem.stock) }))
     .filter((cartItem) => cartItem.quantity > 0);
 
+// What the server says this cart costs. `key` tells which goods it is for.
+const NO_PRICE = { key: "", offers: [], discount: 0, suggestion: null };
+
 const NO_DELIVERY = { price: 0, quote: "", isPending: false, by: null, grams: null, slow: null, key: "" };
 
 export const CartContext = createContext({
@@ -60,6 +64,7 @@ export const CartContext = createContext({
   toggleIsCartOpen: () => {},
   cartItems: [],
   addItemToCart: () => {},
+  addItemsToCart: () => {},
   setCartItems: () => {},
   modifyCartItemInCartDropdown: () => {},
   delivery: NO_DELIVERY,
@@ -73,6 +78,10 @@ export const CartContext = createContext({
   setVoucher: () => {},
   total: 0,
   subtotal: 0,
+  goodsTotal: 0,
+  offers: [],
+  suggestion: null,
+  isPricing: false,
   cartValidationMessage: "",
   refreshCartItemsWithProducts: () => {},
 });
@@ -102,15 +111,42 @@ export const CartProvider = ({ children }) => {
     );
   }, [cartItems]);
 
+  // Combos and quantity prices: the server finds them in the cart. Without an answer the goods cost their own prices,
+  // and the order is refused if that is wrong.
+  const itemsKey = cartItems.map((item) => `${item._id}:${item.quantity}:${item.priceInInteger}`).join();
+  const [pricing, setPricing] = useState(NO_PRICE);
+  useEffect(() => {
+    if (!itemsKey) {
+      setPricing(NO_PRICE);
+      return undefined;
+    }
+    let isCurrent = true;
+    const show = ({ offers, discount, suggestion } = {}) => {
+      if (isCurrent) setPricing(Array.isArray(offers) ? { key: itemsKey, offers, discount, suggestion } : { ...NO_PRICE, key: itemsKey });
+    };
+    offersApi.price(cartItems).then(show).catch(() => show());
+    return () => {
+      isCurrent = false;
+    };
+  }, [itemsKey, deliveryAsk]);
+  const isPricing = pricing.key !== itemsKey;
+  const { offers, discount, suggestion } = isPricing ? NO_PRICE : pricing;
+  const goodsTotal = subtotal - discount;
+
   // What a code takes off depends on the goods and the fee, so any change there starts over.
   const cartKey = [deliveryPrice, ...cartItems.map((item) => `${item._id}:${item.quantity}:${item.priceInInteger}`)].join();
   useEffect(() => setVoucher(null), [cartKey]);
-  const total = subtotal + deliveryPrice - (voucher?.discount || 0);
+  const total = goodsTotal + deliveryPrice - (voucher?.discount || 0);
 
   const toggleIsCartOpen = () => setIsCartOpen((currentValue) => !currentValue);
 
   const addItemToCart = (productToAdd, quantity) => {
     setCartItems(addCartItem(cartItems, productToAdd, quantity));
+  };
+
+  // Several products at once, as [[product, quantity], ...].
+  const addItemsToCart = (list) => {
+    setCartItems((items) => list.reduce((all, [product, quantity]) => addCartItem(all, product, quantity), items));
   };
 
   const modifyCartItemInCartDropdown = (productToModify, typeOfModify) => {
@@ -148,6 +184,7 @@ export const CartProvider = ({ children }) => {
     cartItems,
     setCartItems,
     addItemToCart,
+    addItemsToCart,
     modifyCartItemInCartDropdown,
     delivery,
     deliveryPrice,
@@ -161,6 +198,10 @@ export const CartProvider = ({ children }) => {
     setVoucher,
     total,
     subtotal,
+    goodsTotal,
+    offers,
+    suggestion,
+    isPricing,
     refreshCartItemsWithProducts,
   };
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

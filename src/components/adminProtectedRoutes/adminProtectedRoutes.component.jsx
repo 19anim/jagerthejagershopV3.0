@@ -12,6 +12,7 @@ import AdminProductDetailsPage from "../../pages/adminProductDetails.page";
 import AdminAssetsPage from "../../pages/adminAssets.page";
 import AdminGamePage from "../../pages/adminGame.page";
 import AdminDeliveryPage from "../../pages/adminDelivery.page";
+import AdminOffersPage from "../../pages/adminOffers.page";
 
 const AdminProtectedRoutes = () => {
   const { isAdmin, isAuthLoading } = useContext(UserContext);
@@ -31,6 +32,7 @@ const AdminProtectedRoutes = () => {
       <Route path="/assets" element={<AdminAssetsPage />} />
       <Route path="/game" element={<AdminGamePage />} />
       <Route path="/delivery" element={<AdminDeliveryPage />} />
+      <Route path="/offers" element={<AdminOffersPage />} />
       <Route path="/orders" element={<AdminOrdersList />}/>
       <Route path="/orders/:orderId" element={<OrderDetail />}/>
     </Routes>

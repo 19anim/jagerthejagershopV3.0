@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import AddButton from "../components/add-button/add-button.component";
 import GameInvite from "../components/game/game-invite.component";
+import { ProductCombos } from "../components/offers/combo-list.component";
 import LoadingSpinner from "../components/loading-spinner/loading-spinner.component";
 import ProductCard from "../components/productCard/productCard.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
@@ -12,7 +13,8 @@ import { useLocale } from "../context/locale.context";
 import { rememberForHead } from "../hooks/usePageHead.hook";
 import { apiUrl } from "../utils/api.utils";
 import { categoryTitle } from "../utils/category.utils";
-import { clampQuantityToStock, getProductCategorySlug, getProductDetailPath, getProductStock, productFlavour, productTitle, shopText } from "../utils/product.utils";
+import { fill, tierFor, tiersOf } from "../utils/offers/offers";
+import { clampQuantityToStock, formatPrice, getProductCategorySlug, getProductDetailPath, getProductStock, productFlavour, productTitle, shopText } from "../utils/product.utils";
 
 const ProductDetailPage = () => {
   const { productSlug } = useParams();
@@ -61,6 +63,8 @@ const ProductDetailPage = () => {
   const stock = getProductStock(product);
   const isSoldOut = stock <= 0;
   const detail = product.description || {};
+  const tiers = tiersOf(product);
+  const tier = tierFor(product, quantity);
 
   return (
     <section className="wrap pb-20 pt-6 md:pt-8">
@@ -78,7 +82,11 @@ const ProductDetailPage = () => {
         <div>
           <h1 className="section-title">{productTitle(product)}</h1>
           {product.vol && <p className="mt-3 text-lg text-soft">{product.vol}</p>}
-          <p className="mt-6 font-heading text-4xl font-bold">{product.price}</p>
+          {tier ? (
+            <p className="mt-6 font-heading text-4xl font-bold">{formatPrice(tier.price)} <s className="text-xl font-normal text-soft">{product.price}</s></p>
+          ) : (
+            <p className="mt-6 font-heading text-4xl font-bold">{product.price}</p>
+          )}
           <p className="mt-2 text-soft">{isSoldOut ? t("soldOut") : `${t("stock")}: ${stock}`}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             {!isSoldOut && (
@@ -91,6 +99,14 @@ const ProductDetailPage = () => {
             <AddButton product={product} quantity={quantity} text />
             <ShareButton title={`${productTitle(product)} ${product.vol || ""}`.trim()} path={getProductDetailPath(product)} />
           </div>
+          {tiers.length > 0 && (
+            <dl className="tier-list" aria-label={t("tierTitle")}>
+              {tiers.map(({ from, price }) => (
+                <div key={from} data-on={tier?.from === from || undefined}><dt>{fill(t("tierRow"), { from })}</dt><dd>{fill(t("tierEach"), { price: formatPrice(price) })}</dd></div>
+              ))}
+            </dl>
+          )}
+          <p className="mt-5 text-sm text-soft">{t("bulkAsk")} <Link className="inline-block py-2 font-semibold text-cream underline underline-offset-4" to={localize("/so-luong-lon")}>{t("bulkLink")}</Link></p>
           <GameInvite />
           {(detail.descriptionTitle || detail.description) && (
             <div className="mt-9 max-w-[65ch] border-t border-edge pt-7">
@@ -100,6 +116,7 @@ const ProductDetailPage = () => {
           )}
         </div>
       </div>
+      <ProductCombos productId={product._id} />
       {relatedProducts.length > 0 && (
         <div className="mt-20">
           <h2 className="mb-6 font-heading text-3xl font-bold">{t("relatedProducts")}</h2>
