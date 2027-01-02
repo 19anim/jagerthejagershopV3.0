@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import { rememberForHead } from "../hooks/usePageHead.hook";
 import { apiUrl } from "../utils/api.utils";
 
 export const CategoriesContext = createContext({
@@ -17,6 +18,7 @@ export const CategoriesProvider = ({ children }) => {
     try {
       const response = await axios.get(API_GET_CATEGORIES);
       setCategories(response.data);
+      if (Array.isArray(response.data)) rememberForHead({ categories: response.data, hasAllCategories: true });
     } finally {
       setIsCategoriesLoaded(true);
     }
