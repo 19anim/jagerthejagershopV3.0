@@ -93,7 +93,8 @@ const breadcrumbs = (trail) => ({
   itemListElement: trail.map(([name, item], index) => ({ "@type": "ListItem", position: index + 1, name, item })),
 });
 
-// Only facts the shop has: no ratings, no reviews.
+// Only facts the shop has. A rating is there when buyers of this product wrote reviews that are on its page, which shows
+// the same two numbers: https://developers.google.com/search/docs/appearance/structured-data/review-snippet
 const productData = ({ product, locale, url, image, origin }) => ({
   "@context": "https://schema.org",
   "@type": "Product",
@@ -103,6 +104,9 @@ const productData = ({ product, locale, url, image, origin }) => ({
   ...(product.slug && { sku: product.slug }),
   ...(product.category && { category: categoryTitle(product.category) }),
   ...(product.vol && { size: product.vol }),
+  ...(product.rating?.count > 0 && {
+    aggregateRating: { "@type": "AggregateRating", ratingValue: product.rating.average, ratingCount: product.rating.count, bestRating: 5, worstRating: 1 },
+  }),
   offers: {
     "@type": "Offer",
     url,

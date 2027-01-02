@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePageHead } from "../hooks/usePageHead.hook";
+import { reviewTexts } from "../utils/reviews/texts";
 import { overviewTexts } from "../utils/overview/texts";
 import { scheduleTexts } from "../utils/schedule/texts";
 
 const translations = {
   vi: {
     ...overviewTexts.vi,
+    ...reviewTexts.vi,
     ...scheduleTexts.vi,
     home: "Trang chủ",
     mainMenu: "Menu chính",
@@ -843,6 +845,7 @@ const translations = {
   },
   en: {
     ...overviewTexts.en,
+    ...reviewTexts.en,
     ...scheduleTexts.en,
     home: "Home",
     mainMenu: "Main menu",

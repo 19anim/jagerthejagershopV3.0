@@ -69,6 +69,12 @@ describe("a product", () => {
     expect(ld(at(address), "BreadcrumbList").itemListElement.map(({ name }) => name)).toEqual(["JagerTheJager Shop", "Tất cả sản phẩm", "Original", "Thuốc ho con hươu 700ml"]);
   });
 
+  it("gives stars only to a product with real reviews, as Google asks for them", () => {
+    const rated = { ...data, products: data.products.map((product) => (product.slug === "jagermeister-original-700ml" ? { ...product, rating: { average: 4.5, count: 2 } } : product)) };
+    expect(ld(at(address, rated), "Product").aggregateRating).toEqual({ "@type": "AggregateRating", ratingValue: 4.5, ratingCount: 2, bestRating: 5, worstRating: 1 });
+    expect(ld(at("/vi/products/x/jagermeister-original-20ml", rated), "Product").aggregateRating).toBeUndefined();
+  });
+
   it("says nothing about price or stock when those are not certain", () => {
     const html = headHtml(at(address, { ...data, isLive: false }));
     expect(html).toContain("Thuốc ho con hươu 700ml");
