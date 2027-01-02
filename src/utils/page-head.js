@@ -226,16 +226,12 @@ export const headHtml = (head) =>
 export const HEAD_START = "<!--page-head-->";
 export const HEAD_END = "<!--/page-head-->";
 
-// What only the home page needs at once: its big photo.
-const HOME_ONLY = /\s*<!--home-->.*?<!--\/home-->/s;
-
 // Puts the tags into the built index.html. Untouched when the marks are missing.
 export const writeHead = (html, head) => {
   const from = html.indexOf(HEAD_START);
   const to = html.indexOf(HEAD_END);
   if (from < 0 || to < from) return html;
-  const page = (html.slice(0, from) + headHtml(head) + html.slice(to + HEAD_END.length)).replace(/<html lang="[^"]*"/, `<html lang="${head.locale}"`);
-  return head.kind === "home" ? page : page.replace(HOME_ONLY, "");
+  return (html.slice(0, from) + headHtml(head) + html.slice(to + HEAD_END.length)).replace(/<html lang="[^"]*"/, `<html lang="${head.locale}"`);
 };
 
 // Every address search engines should know.
