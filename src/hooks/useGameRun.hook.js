@@ -37,15 +37,19 @@ export const useGameRun = ({ game, config, sendAll = false, onBusy, localSeed = 
     getTicket();
   }, []);
 
-  const start = async () => {
+  // `course` is the seed of a friend's climb. The server signs runs for its own course only, so a run on
+  // any other one is for fun and counts for nothing.
+  const start = async (course) => {
     setIsStarting(true);
-    const answer = config.isLoading || config.rewardsEnabled || sendAll ? await Promise.race([getTicket(), wait(TICKET_WAIT)]) : null;
+    const isOwn = course === undefined || course === localSeed();
+    const signed = isOwn && (config.isLoading || config.rewardsEnabled || sendAll) ? await Promise.race([getTicket(), wait(TICKET_WAIT)]) : null;
+    const answer = course === undefined || signed?.seed === course ? signed : null;
     ticket.current = null;
     clearPending();
     setIsStarting(false);
     setOutcome(null);
     setPaused(false);
-    setRun({ seed: answer?.seed ?? localSeed(), token: answer?.run });
+    setRun({ seed: answer?.seed ?? course ?? localSeed(), token: answer?.run });
     setScreen("play");
   };
 

@@ -127,7 +127,7 @@ const paintCloth = ({ main, second, third, scale, edge }, relief = false) => {
 const catmull = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
 
 // The cloth with rows of fringe on it. `shape(line)` lays it along seven points of the back.
-const createCloth = (skin, low) => {
+const createCloth = (skin, low, spirit) => {
   const across = ROUND + 1, count = (LONG + 1) * across;
   const at = new Float32Array(count * 3), normals = new Float32Array(count * 3), uv = new Float32Array(count * 2), index = [];
   for (let i = 0; i <= LONG; i += 1) {
@@ -144,9 +144,7 @@ const createCloth = (skin, low) => {
   geometry.setAttribute("normal", new BufferAttribute(normals, 3));
   geometry.setAttribute("uv", new BufferAttribute(uv, 2));
   geometry.setIndex(index);
-  const map = paintCloth(skin);
-  const relief = low ? null : paintCloth(skin, true);
-  const cloth = new Mesh(geometry, new MeshStandardMaterial({ map, bumpMap: relief, bumpScale: 1.6, roughness: 0.4, metalness: 0.18, side: DoubleSide }));
+  const cloth = new Mesh(geometry, spirit ? spirit("cloth") : new MeshStandardMaterial({ map: paintCloth(skin), bumpMap: low ? null : paintCloth(skin, true), bumpScale: 1.6, roughness: 0.4, metalness: 0.18, side: DoubleSide }));
 
   // Tufts: rings round the back, and a skirt along both hems.
   const tufts = [];
@@ -193,7 +191,7 @@ const createCloth = (skin, low) => {
   fringe.setAttribute("normal", new BufferAttribute(fNormals, 3));
   fringe.setAttribute("color", new BufferAttribute(fColours, 3));
   fringe.setIndex(fIndex);
-  const fur = new Mesh(fringe, makeFur(new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })));
+  const fur = new Mesh(fringe, spirit ? spirit("tuft") : makeFur(new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })));
   [cloth, fur].forEach((mesh) => { mesh.frustumCulled = false; mesh.castShadow = !low; mesh.receiveShadow = !low; });
 
   const WIDTHS = [0.96, 1.02, 0.98, 1, 1, 0.94, 0.62]; // of the back, from the neck to the tail
@@ -264,7 +262,8 @@ const createCloth = (skin, low) => {
   } };
 };
 
-export const createLion = (model, { skin = "red", low = false } = {}) => {
+/** `spirit(kind)` gives other materials for all of it: a lion made of light, which has no skin to change. */
+export const createLion = (model, { skin = "red", low = false, spirit } = {}) => {
   const root = new Group(), tinted = {};
   const part = (name) => {
     const one = model.getObjectByName(name).clone();
@@ -275,8 +274,8 @@ export const createLion = (model, { skin = "red", low = false } = {}) => {
       mesh.receiveShadow = !low;
       const { name: kind } = mesh.material;
       if (!tinted[kind]) {
-        tinted[kind] = mesh.material.clone();
-        if (kind === "fur") makeFur(tinted[kind]);
+        tinted[kind] = spirit ? spirit(kind) : mesh.material.clone();
+        if (kind === "fur" && !spirit) makeFur(tinted[kind]);
       }
       mesh.material = tinted[kind];
     });
@@ -306,7 +305,7 @@ export const createLion = (model, { skin = "red", low = false } = {}) => {
     root.add(thigh);
     return { end, side, thigh, shin };
   });
-  const cloth = createCloth(SKINS[skin], low);
+  const cloth = createCloth(SKINS[skin], low, spirit);
   root.add(head, tail, ...cloth.parts);
 
   const recolour = (name) => {
@@ -316,7 +315,7 @@ export const createLion = (model, { skin = "red", low = false } = {}) => {
     tinted.third.color.set(third);
     tinted.fur.color.set(fur);
   };
-  recolour(skin);
+  if (!spirit) recolour(skin);
 
   // What it is doing now, and what follows behind it.
   const now = JSON.parse(JSON.stringify(POSES.stand));

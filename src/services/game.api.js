@@ -15,6 +15,8 @@ export const gameApi = {
   claim: (result, score) => post("claim", { result, score }),
   board: (game) => get(`board?game=${game}`),
   saveScore: (result) => post("board", { result }),
+  shareClimb: (climb) => post("challenges", climb),
+  challenge: (key) => get(`challenges/${encodeURIComponent(key)}`),
   vouchers: () => get("vouchers"),
   vouchersForCart: (items, shippingFee) => post("vouchers/cart", { items: toLines(items), shippingFee }),
   voucherByCode: (code, items, shippingFee) => post("vouchers/code", { code, items: toLines(items), shippingFee }),
