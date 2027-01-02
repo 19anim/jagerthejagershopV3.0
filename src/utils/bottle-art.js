@@ -1,5 +1,5 @@
-import { formOf } from "./bottle-forms";
-import { normalizeText } from "./text.utils";
+import { formOf } from "./bottle-forms.js";
+import { normalizeText } from "./text.utils.js";
 
 // Which 3D bottle stands for a product. A model is "<style>-<volume>"; its label is
 // src/assets/bottles/label-<model>.webp and its colours are in showroom3d/bottle.jsx.

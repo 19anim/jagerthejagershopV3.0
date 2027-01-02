@@ -1,5 +1,5 @@
-import { isDrinkCategory } from "./category.utils";
-import { normalizeText } from "./text.utils";
+import { isDrinkCategory } from "./category.utils.js";
+import { normalizeText } from "./text.utils.js";
 
 export const DEFAULT_PRODUCT_SORT = "best-selling";
 export const PRODUCT_SORTS = ["best-selling", "newest", "price-asc", "price-desc"];
