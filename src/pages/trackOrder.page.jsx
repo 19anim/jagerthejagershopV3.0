@@ -1,5 +1,6 @@
 import { Suspense, lazy, useContext, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { OfferLines } from "../components/offers/cart-offers.component";
 import OrderProgress from "../components/orderHistory/orderProgress.component";
 import ProductPhoto from "../components/product-photo/product-photo.component";
 import ReorderButton from "../components/reorder/reorder-button.component";
@@ -67,7 +68,7 @@ const TrackOrderPage = () => {
     );
   }
 
-  const { items, total, shippingFee, shippingPending, voucherCode, voucherDiscount, paymentMethod, receipentName, phone, ward, city, gift } = order;
+  const { items, total, shippingFee, shippingPending, offers, voucherCode, voucherDiscount, paymentMethod, receipentName, phone, ward, city, gift } = order;
   const status = currentStatus(order);
   const isOver = canReorder(status);
   const canReview = status === "COMPLETED" && !isAdmin;
@@ -102,6 +103,7 @@ const TrackOrderPage = () => {
             </li>
           ))}
         </ul>
+        {offers?.length > 0 && <div className="mt-5 grid gap-3 border-t border-edge pt-5"><OfferLines offers={offers} /></div>}
         <dl className="mt-5 grid gap-3 border-t border-edge pt-5">
           <Line label={t("deliveryFee")}>{shippingPending ? t("deliveryFeeLater") : formatPrice(shippingFee)}</Line>
           {voucherCode && <Line label={t("voucherOff")}>-{formatPrice(voucherDiscount)}</Line>}

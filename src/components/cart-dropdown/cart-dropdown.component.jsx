@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import CartItem from "./cart-item.component";
+import { CartSuggestion, OfferLines } from "../offers/cart-offers.component";
 import ScheduleNotice from "../schedule/schedule-notice.component";
 import RunnerImage from "../game/runner-image.component";
 import { CartContext } from "../../context/cart.context";
@@ -10,7 +11,7 @@ import { formatPrice } from "../../utils/product.utils";
 
 // `inStore`: opened over the 3D shop, where browsing on just means closing the drawer.
 const CartDropdown = ({ inStore = false }) => {
-  const { cartItems, isCartOpen, subtotal, toggleIsCartOpen } = useContext(CartContext);
+  const { cartItems, goodsTotal, isCartOpen, offers, toggleIsCartOpen } = useContext(CartContext);
   const { localize, t } = useLocale();
   const { enabled, rewardsEnabled } = useGameConfig();
   const isEmpty = cartItems.length === 0;
@@ -31,6 +32,7 @@ const CartDropdown = ({ inStore = false }) => {
         </div>
         <div className="flex-1 overflow-y-auto p-5">
           {isEmpty ? <p className="text-soft">{t("emptyCart")}</p> : cartItems.map((item) => <CartItem key={item._id} cartItem={item} />)}
+          <CartSuggestion className="mt-4" />
         </div>
         <div className="border-t border-edge p-5">
           {isEmpty && inStore ? (
@@ -39,9 +41,10 @@ const CartDropdown = ({ inStore = false }) => {
             <Link to={localize("/products")} onClick={toggleIsCartOpen} className="brand-button w-full">{t("viewProducts")}</Link>
           ) : (
             <>
+              <OfferLines offers={offers} className="mb-2 text-sm text-soft" />
               <p className="mb-4 flex justify-between text-lg font-bold">
                 <span>{t("total")}</span>
-                <span className="tabular-nums">{formatPrice(subtotal)}</span>
+                <span className="tabular-nums">{formatPrice(goodsTotal)}</span>
               </p>
               {enabled && rewardsEnabled && (
                 <Link to={localize("/game")} onClick={toggleIsCartOpen} className="mb-4 flex items-center gap-3 rounded-[14px] bg-[#46101a] px-4 py-2 font-semibold text-[#ffc65a]">

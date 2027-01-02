@@ -1,5 +1,7 @@
 import { useLocale } from "../../context/locale.context";
+import { comboTitle } from "../../utils/offers/offers";
 import { fill, money } from "../../utils/overview/format";
+import { shopText } from "../../utils/product.utils";
 import DayChart from "./day-chart.component";
 
 // The difference as a plain amount: with a handful of orders a percentage says little.
@@ -41,6 +43,22 @@ const BarList = ({ title, unit, rows }) => {
           </li>
         ))}
       </ul>
+    </div>
+  );
+};
+
+// Orders with a combo or a quantity price. Nothing while there are none.
+const Offers = ({ offers }) => {
+  const { t } = useLocale();
+  if (!offers?.orders) return null;
+  const rows = offers.rows.map(({ kind, name, count, discount }) => ({
+    key: kind + name, name: kind === "COMBO" ? comboTitle(name, t) : shopText(name), value: discount,
+    text: fill(t(kind === "COMBO" ? "ovOfferCombo" : "ovOfferQuantity"), { n: count }), note: `-${money(discount)}`,
+  }));
+  return (
+    <div className="grid gap-4">
+      <p className="max-w-[72ch] text-soft">{fill(t("ovOffersSum"), { used: offers.orders, money: money(offers.money), discount: money(offers.discount) })}</p>
+      <div className="max-w-2xl"><BarList title={t("ovOffers")} rows={rows} /></div>
     </div>
   );
 };
@@ -96,6 +114,7 @@ const Sales = ({ sales, period }) => {
             <BarList title={t("ovAreas")} rows={split(areas, areaName)} />
             <BarList title={t("ovMethods")} rows={split(methods, methodName)} />
           </div>
+          <Offers offers={sales.offers} />
         </>
       )}
       <div className="border-t border-edge pt-5 text-sm text-soft">

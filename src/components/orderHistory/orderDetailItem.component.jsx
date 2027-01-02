@@ -2,6 +2,7 @@ import OrderDetailItemHeader from "./orderDetailItemHeader.component";
 import ItemDetail from "./itemDetail.component";
 import { formatPrice } from "../../utils/product.utils";
 import { useLocale } from "../../context/locale.context";
+import { offerText } from "../../utils/offers/offers";
 import { paymentText, phoneText } from "../../utils/order.utils";
 
 const OrderDetailItem = ({ orderItem }) => {
@@ -22,6 +23,7 @@ const OrderDetailItem = ({ orderItem }) => {
     shippingGrams,
     voucherCode,
     voucherDiscount,
+    offers,
   } = orderItem;
   const { t } = useLocale();
   const buyAt = new Date(createdAt);
@@ -43,6 +45,7 @@ const OrderDetailItem = ({ orderItem }) => {
         {shippingPending && <OrderDetailItemHeader label={t("deliveryFee")} value={`${t("deliveryFeeLater")}. ${t("deliveryNotIncluded")}.`} />}
         {shippingMethod === "GRAB_4H" && <OrderDetailItemHeader label={t("deliveryCarrier")} value={t("deliverySlow")} />}
         {shippingMethod === "GHN" && <OrderDetailItemHeader label={t("deliveryCarrier")} value={t("deliveryGhnWeight").replace("{kg}", (shippingGrams / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 }))} />}
+        {offers?.map((offer) => <OrderDetailItemHeader key={`${offer.kind}${offer.ref}`} label={offerText(offer, t)} value={`-${formatPrice(offer.saving)}`} />)}
         {voucherCode && <OrderDetailItemHeader label={t("voucherPick")} value={`${voucherCode}: -${formatPrice(voucherDiscount)}`} />}
         <OrderDetailItemHeader label={t("paymentMethod")} value={paymentText(paymentMethod, t)} />
         <OrderDetailItemHeader label={t("recipientName")} value={[receipentName, phoneText(phoneNumber)].filter(Boolean).join(", ")} />

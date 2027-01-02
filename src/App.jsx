@@ -6,6 +6,7 @@ import AuthPage from "./pages/auth.page";
 import UserPage from "./pages/user.page";
 import CartCheckoutPage from "./pages/cartCheckout.page";
 import TrackOrderPage from "./pages/trackOrder.page";
+import BulkOrderPage from "./pages/bulkOrder.page";
 import AdminProtectedRoutes from "./components/adminProtectedRoutes/adminProtectedRoutes.component";
 import { UserContext } from "./context/user.context";
 import { afterSignIn } from "./utils/after-sign-in";
@@ -44,6 +45,7 @@ const LocalizedRoutes = () => {
       <Route path="user/*" element={<UserPage />} />
       <Route path="cartCheckout/*" element={<CartCheckoutPage />} />
       <Route path="order/:key" element={<TrackOrderPage />} />
+      <Route path="so-luong-lon" element={<BulkOrderPage />} />
       <Route
         path="shop3d"
         element={
