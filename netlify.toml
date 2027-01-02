@@ -1,4 +1,7 @@
-# The build command and the publish folder are set in Netlify itself; redirects are in public/_redirects.
+# The publish folder is set in Netlify itself; redirects are in public/_redirects.
+[build]
+  command = "npm run build"
+
 [functions]
   # sharp brings its own binary, and the pictures need their fonts and photos.
   external_node_modules = ["sharp"]

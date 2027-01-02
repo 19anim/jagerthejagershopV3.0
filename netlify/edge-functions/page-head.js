@@ -11,6 +11,7 @@ const isVisitor = (headers) =>
 
 export default async (request, context) => {
   const response = await context.next();
+  if (!["GET", "HEAD"].includes(request.method)) return response;
   if (!response.headers.get("content-type")?.includes("text/html")) return response;
 
   const url = new URL(request.url);
@@ -36,4 +37,4 @@ export default async (request, context) => {
 };
 
 // Should this ever fail, the plain page is served as if it were not here.
-export const config = { path: ["/", "/vi", "/vi/*", "/en", "/en/*", "/admin", "/admin/*"], method: ["GET", "HEAD"], onError: "bypass" };
+export const config = { path: ["/", "/vi", "/vi/*", "/en", "/en/*", "/admin", "/admin/*"], onError: "bypass" };
